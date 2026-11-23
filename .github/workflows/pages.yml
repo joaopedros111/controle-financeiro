@@ -1,4 +1,4 @@
-name: Publicar Controle Financeiro 1.1.21
+name: Publicar Controle Financeiro
 
 on:
   push:
@@ -28,10 +28,36 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Verificar arquivos aprovados
+        shell: bash
         run: |
+          set -euo pipefail
+
+          version=$(node -p "require('./published-site/version.json').version")
+
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Versao invalida: $version"
+            exit 1
+          fi
+
+          manifest="release-${version}.sha256"
+
+          if [[ ! -f "$manifest" ]]; then
+            echo "Manifesto ausente: $manifest"
+            exit 1
+          fi
+
           cd published-site
-          sha256sum -c ../release-1.1.21.sha256
-          node -e "const v=require('./version.json'); if(v.version!=='1.1.21') process.exit(1)"
+          sha256sum -c "../$manifest"
+
+          expected=$(find . -type f | wc -l)
+          actual=$(wc -l < "../$manifest")
+
+          if [[ "$expected" -ne "$actual" ]]; then
+            echo "Quantidade de arquivos diferente do manifesto."
+            exit 1
+          fi
+
+          echo "Release $version validada com sucesso."
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5

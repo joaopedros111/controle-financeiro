@@ -1,17 +1,17 @@
-import { migrarFonteDaConta } from './account-local-migration.js?_release=1.1.21';
-import { BarreiraPersistencia } from './update-persistence-barrier.js?_release=1.1.21';
-import { AccountDataPolicy, ACCOUNT_NOTICE_KEY } from './account-data-policy.js?_release=1.1.21';
-import { criarRecuperacaoFinanceira, storage as storagePadrao, capturarDependenciasAplicacao } from "./storage.js?_release=1.1.21";
-import { abrirPersistenciaFinanceira } from "./indexeddb-persistence.js?_release=1.1.21";
-import { ServicoFinanceiroAtomico } from "./financial-atomic-service.js?_release=1.1.21";
-import { CATEGORIAS_PADRAO, CATEGORIA_FIXA, normalizarEstado as normalizarEstadoCore, normalizarValorMonetario, mesFinanceiroValido, validarBackup, validarTotaisMonetarios, migrarDadosLegados, calcularExpressao, somarCentavos, gerarCsv, agruparDespesasPorCategoria, agruparLancamentosComOrcamento, renomearCategoriaOrcamentos, removerCategoriaOrcamentos, criarSerieReceitas, listarReceitasDaSerie, editarReceita, excluirReceita } from "./finance-core.js?_release=1.1.21";
-import { apresentarValorFinanceiro, calcularEspacamentosDensidade, normalizarPreferenciasMenu, resolverTelaInicial } from "./preferences.js?_release=1.1.21";
-import { criarConfirmacaoAtualizacao, criarVerificadorAutomatico, instalarAtualizacao, lerVersaoControlador, lerVersaoInstalada, lerVersaoPublicada, validarVersaoAplicacao, verificarComConfirmacao, lerVersaoAguardando, atualizarComPersistencia, TIMEOUT_INSTALACAO_SERVICE_WORKER_MS, TIMEOUT_FLUXO_ATUALIZACAO_MS } from "./update-manager.js?_release=1.1.21";
-import { aplicarIdioma, formatarMoeda as formatarMoedaLocalizada, LOCALES, textoTraduzido } from "./localization.js?_release=1.1.21";
-import { firebaseConfig, firebaseConfigurado } from "./firebase-config.js?_release=1.1.21";
-import { AutomaticFinanceSync } from "./automatic-finance-sync.js?_release=1.1.21";
-import { financeSettings, captureRejectedLocalEdit } from "./automatic-sync-policy.js?_release=1.1.21";
-import { chaveLocalConta, registrosFinanceiros, combinarRegistros, migrationBackup, operationId, jsonCanonico, recordsEquivalent, coalesceOutbox, flushSyncQueue, createSyncSessionGuard, validateRemoteSettings, mergeRemoteSettings, validRemoteTombstone, reconcileRemoteConflicts, validateRemoteConflicts, snapshotConfirmed, recordEntityKey, inspectRemoteKeys, validConflictRecord, readSyncMetadata, blockedConflictKeys, validSyncIdentity, financialStatesEquivalent, functionalSettings, settingsEquivalent, equivalentConflict, pendingConflictCount } from "./sync-core.js?_release=1.1.21";
+import { migrarFonteDaConta } from './account-local-migration.js?_release=1.1.22';
+import { BarreiraPersistencia } from './update-persistence-barrier.js?_release=1.1.22';
+import { AccountDataPolicy, ACCOUNT_NOTICE_KEY } from './account-data-policy.js?_release=1.1.22';
+import { criarRecuperacaoFinanceira, storage as storagePadrao, capturarDependenciasAplicacao } from "./storage.js?_release=1.1.22";
+import { abrirPersistenciaFinanceira } from "./indexeddb-persistence.js?_release=1.1.22";
+import { ServicoFinanceiroAtomico } from "./financial-atomic-service.js?_release=1.1.22";
+import { CATEGORIAS_PADRAO, CATEGORIA_FIXA, normalizarEstado as normalizarEstadoCore, normalizarValorMonetario, mesFinanceiroValido, validarBackup, validarTotaisMonetarios, migrarDadosLegados, calcularExpressao, somarCentavos, gerarCsv, agruparDespesasPorCategoria, agruparLancamentosComOrcamento, renomearCategoriaOrcamentos, removerCategoriaOrcamentos, criarSerieReceitas, listarReceitasDaSerie, editarReceita, excluirReceita } from "./finance-core.js?_release=1.1.22";
+import { apresentarValorFinanceiro, calcularEspacamentosDensidade, normalizarPreferenciasMenu, resolverTelaInicial } from "./preferences.js?_release=1.1.22";
+import { criarConfirmacaoAtualizacao, criarVerificadorAutomatico, instalarAtualizacao, lerVersaoControlador, lerVersaoInstalada, lerVersaoPublicada, validarVersaoAplicacao, verificarComConfirmacao, lerVersaoAguardando, atualizarComPersistencia, TIMEOUT_INSTALACAO_SERVICE_WORKER_MS, TIMEOUT_FLUXO_ATUALIZACAO_MS } from "./update-manager.js?_release=1.1.22";
+import { aplicarIdioma, formatarMoeda as formatarMoedaLocalizada, LOCALES, textoTraduzido } from "./localization.js?_release=1.1.22";
+import { firebaseConfig, firebaseConfigurado } from "./firebase-config.js?_release=1.1.22";
+import { AutomaticFinanceSync } from "./automatic-finance-sync.js?_release=1.1.22";
+import { financeSettings, captureRejectedLocalEdit } from "./automatic-sync-policy.js?_release=1.1.22";
+import { chaveLocalConta, registrosFinanceiros, combinarRegistros, migrationBackup, operationId, jsonCanonico, recordsEquivalent, coalesceOutbox, flushSyncQueue, createSyncSessionGuard, validateRemoteSettings, mergeRemoteSettings, validRemoteTombstone, reconcileRemoteConflicts, validateRemoteConflicts, snapshotConfirmed, recordEntityKey, inspectRemoteKeys, validConflictRecord, readSyncMetadata, blockedConflictKeys, validSyncIdentity, financialStatesEquivalent, functionalSettings, settingsEquivalent, equivalentConflict, pendingConflictCount } from "./sync-core.js?_release=1.1.22";
 
 const barreiraPersistencia = new BarreiraPersistencia();
 let tentativaAtualizacao = null;
@@ -751,7 +751,7 @@ function salvar() {
                 const durable = await db.ler(`estado:${uid}`);
                 if (!current()) return;
                 estado = normalizarEstado(durable.dados); idbBase = structuredClone(estadoParaSalvar()); renderTudo(false);
-                avisar('Alteração concorrente preservada no histórico. Sincronizando automaticamente.');
+                avisar('Alteração concorrente preservada no histórico. Consulte a recuperação em Opções.');
                 controller.localChanged(); return;
             } catch { /* Keep the original persistence failure visible below. */ }
         }
@@ -1785,9 +1785,8 @@ function renderAvisosFinanceiros(meta) {
     }
     const recovery = document.getElementById('aviso-recuperacao-financeira');
     if (recovery) {
-        recovery.hidden = avisosFinanceiros.length === 0 && confirmacoesPendentes === 0;
+        recovery.hidden = avisosFinanceiros.length === 0;
         const messages = [];
-        if (confirmacoesPendentes) messages.push('Há operações com confirmação inconclusiva. Elas continuam preservadas. Reveja a confirmação por leitura ou baixe o histórico para recuperação.');
         if (avisosFinanceiros.some(item => item.code === 'rejected-edit')) messages.push(textoTraduzido('A edição não foi aplicada porque ocorreu uma restauração ou incompatibilidade. A cópia está disponível em Baixar histórico.'));
         if (avisosFinanceiros.some(item => item.code === 'archived-offline')) messages.push(textoTraduzido('Alterações locais anteriores à restauração ou atualização foram arquivadas sem aplicação. Estão disponíveis em Baixar histórico.'));
         const paragraph = recovery.querySelector('p'), text = messages.join(' ');
@@ -1795,7 +1794,7 @@ function renderAvisosFinanceiros(meta) {
     }
     const compatibility = document.getElementById('aviso-compatibilidade-financeira');
     const recheck = document.getElementById('rever-confirmacoes-financeiras');
-    if (recheck) recheck.hidden = confirmacoesPendentes === 0;
+    if (recheck) recheck.hidden = recovery?.hidden !== false || confirmacoesPendentes === 0;
     if (compatibility) compatibility.hidden = !atualizacaoObrigatoria;
     const selectors = '.receita input,.receita button,.despesa input,.despesa button,#adicionar-receita,#adicionar-despesa,#form-receita input,#form-receita button[type="submit"],#form-despesa input,#form-despesa select,#form-despesa button[type="submit"],#lista-orcamentos input,#lista-orcamentos button,#lista-categorias button,#adicionar-categoria,#nova-categoria,#limpar-mes,#importar-backup';
     document.querySelectorAll(selectors).forEach(element => {
@@ -3639,7 +3638,7 @@ function importarBackup(arquivo) {
                 estado = normalizarEstado(imported); idbBase = structuredClone(estadoParaSalvar());
                 ultimaRemocao = null; renderTudo(false);
                 registrarOperacaoDados("Backup restaurado em " + new Date().toLocaleString("pt-BR") + ".");
-                avisar("Backup salvo localmente. Sincronizando automaticamente.");
+                /* Sincronizacao automatica: sem notificacao rotineira. */
             } catch (error) {
                 if (sessaoBackupValida()) avisar(error.message || "Falha ao persistir; dados anteriores preservados.");
                 else if (error.code === 'persistence/cancelled') avisar("Sessão alterada durante a restauração.");
@@ -4294,6 +4293,19 @@ function solicitarVerificacaoAutomatica() {
         ui.statusAtualizacao.textContent = `Não foi possível verificar a atualização. ${erro.message || "Tente novamente quando houver conexão."}`;
     });
 }
+
+// Verificacao periodica de novas versoes.
+// Nao ativa atualizacoes sem passar pelo fluxo seguro existente.
+const INTERVALO_VERIFICACAO_ATUALIZACAO_MS = 5 * 60 * 1000;
+
+setInterval(() => {
+    if (document.visibilityState !== "visible") return;
+    if (!navigator.onLine) return;
+
+    solicitarVerificacaoAutomatica();
+}, INTERVALO_VERIFICACAO_ATUALIZACAO_MS);
+
+// Verifica novamente quando a conexao retornar.
 
 ui.atualizarApp.addEventListener("click", () => { void verificarAtualizacao(); });
 $('cancelar-atualizacao')?.addEventListener('click', () => {
@@ -5777,7 +5789,7 @@ if (!IDB_HOMOLOGACAO && $("entrar-google") && $("sair-google") && firebaseConfig
         event.currentTarget.disabled = true;
         try {
             await controller.reverConfirmacoes();
-            if (controller.session === session) avisar('Confirmações revistas sem reenviar operações.');
+            /* Revisao concluida sem notificacao rotineira. */
         } catch (cause) { if (controller.session === session) avisar(cause.message || 'Operações preservadas para recuperação.'); }
         finally { const button = $('rever-confirmacoes-financeiras'); if (button) button.disabled = false; }
     });
