@@ -237,3 +237,22 @@ main.container { padding-bottom: calc(var(--menu-tamanho, 58px) + max(20px, env(
 .ferramentas-alternativas:empty { display: none; }
 .aviso { bottom: calc(var(--menu-tamanho, 58px) + max(20px, env(safe-area-inset-bottom)) + 8px); }
 body[data-posicao-menu="arrastavel"] .ajustes-botao { z-index: 1001; }
+
+/* Settings navigation. */
+#dialogo-ajustes [hidden] { display: none !important; }
+#dialogo-ajustes .ajustes-inicio { display: grid; gap: 10px; }
+#dialogo-ajustes .ajustes-categoria { display: flex; align-items: center; justify-content: space-between; text-align: left; min-height: 56px; }
+#dialogo-ajustes .ajustes-categoria span { font-size: 1.5rem; line-height: 1; }
+#dialogo-ajustes #voltar-ajustes { flex: 0 0 auto; }
+#dialogo-ajustes .bloco-topo h2 { flex: 1; min-width: 0; }
+
+/* Settings header and section hierarchy. */
+#dialogo-ajustes[open] { scroll-padding-top: 96px; }
+#dialogo-ajustes .ajustes-corpo > .bloco-topo { top: 0; display: flex; align-items: center; gap: 8px; padding: 12px 0; margin-top: -12px; }
+#dialogo-ajustes .bloco-topo h2 { overflow-wrap: anywhere; line-height: 1.2; }
+#dialogo-ajustes #voltar-ajustes, #dialogo-ajustes #fechar-ajustes { min-height: 44px; flex-shrink: 0; }
+#dialogo-ajustes .ajustes-grupo-titulo { margin: 12px 0 2px; }
+#dialogo-ajustes .animacoes-interface-painel > .ajustes-grupo-titulo { margin-bottom: 10px; }
+#dialogo-ajustes [data-ajustes-painel="dados"] .acoes-ferramentas { margin-bottom: 8px; }
+#dialogo-ajustes [data-ajustes-painel="dados"] .nota { line-height: 1.5; }
+#dialogo-ajustes #diagnostico-dados { border-top: 1px solid var(--borda); padding-top: 14px; }

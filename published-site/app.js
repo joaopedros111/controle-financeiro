@@ -1,17 +1,17 @@
-import { migrarFonteDaConta } from './account-local-migration.js?_release=1.1.22';
-import { BarreiraPersistencia } from './update-persistence-barrier.js?_release=1.1.22';
-import { AccountDataPolicy, ACCOUNT_NOTICE_KEY } from './account-data-policy.js?_release=1.1.22';
-import { criarRecuperacaoFinanceira, storage as storagePadrao, capturarDependenciasAplicacao } from "./storage.js?_release=1.1.22";
-import { abrirPersistenciaFinanceira } from "./indexeddb-persistence.js?_release=1.1.22";
-import { ServicoFinanceiroAtomico } from "./financial-atomic-service.js?_release=1.1.22";
-import { CATEGORIAS_PADRAO, CATEGORIA_FIXA, normalizarEstado as normalizarEstadoCore, normalizarValorMonetario, mesFinanceiroValido, validarBackup, validarTotaisMonetarios, migrarDadosLegados, calcularExpressao, somarCentavos, gerarCsv, agruparDespesasPorCategoria, agruparLancamentosComOrcamento, renomearCategoriaOrcamentos, removerCategoriaOrcamentos, criarSerieReceitas, listarReceitasDaSerie, editarReceita, excluirReceita } from "./finance-core.js?_release=1.1.22";
-import { apresentarValorFinanceiro, calcularEspacamentosDensidade, normalizarPreferenciasMenu, resolverTelaInicial } from "./preferences.js?_release=1.1.22";
-import { criarConfirmacaoAtualizacao, criarVerificadorAutomatico, instalarAtualizacao, lerVersaoControlador, lerVersaoInstalada, lerVersaoPublicada, validarVersaoAplicacao, verificarComConfirmacao, lerVersaoAguardando, atualizarComPersistencia, TIMEOUT_INSTALACAO_SERVICE_WORKER_MS, TIMEOUT_FLUXO_ATUALIZACAO_MS } from "./update-manager.js?_release=1.1.22";
-import { aplicarIdioma, formatarMoeda as formatarMoedaLocalizada, LOCALES, textoTraduzido } from "./localization.js?_release=1.1.22";
-import { firebaseConfig, firebaseConfigurado } from "./firebase-config.js?_release=1.1.22";
-import { AutomaticFinanceSync } from "./automatic-finance-sync.js?_release=1.1.22";
-import { financeSettings, captureRejectedLocalEdit } from "./automatic-sync-policy.js?_release=1.1.22";
-import { chaveLocalConta, registrosFinanceiros, combinarRegistros, migrationBackup, operationId, jsonCanonico, recordsEquivalent, coalesceOutbox, flushSyncQueue, createSyncSessionGuard, validateRemoteSettings, mergeRemoteSettings, validRemoteTombstone, reconcileRemoteConflicts, validateRemoteConflicts, snapshotConfirmed, recordEntityKey, inspectRemoteKeys, validConflictRecord, readSyncMetadata, blockedConflictKeys, validSyncIdentity, financialStatesEquivalent, functionalSettings, settingsEquivalent, equivalentConflict, pendingConflictCount } from "./sync-core.js?_release=1.1.22";
+import { migrarFonteDaConta } from './account-local-migration.js?_release=1.1.23';
+import { BarreiraPersistencia } from './update-persistence-barrier.js?_release=1.1.23';
+import { AccountDataPolicy, ACCOUNT_NOTICE_KEY } from './account-data-policy.js?_release=1.1.23';
+import { criarRecuperacaoFinanceira, storage as storagePadrao, capturarDependenciasAplicacao } from "./storage.js?_release=1.1.23";
+import { abrirPersistenciaFinanceira } from "./indexeddb-persistence.js?_release=1.1.23";
+import { ServicoFinanceiroAtomico } from "./financial-atomic-service.js?_release=1.1.23";
+import { CATEGORIAS_PADRAO, CATEGORIA_FIXA, normalizarEstado as normalizarEstadoCore, normalizarValorMonetario, mesFinanceiroValido, validarBackup, validarTotaisMonetarios, migrarDadosLegados, calcularExpressao, somarCentavos, gerarCsv, agruparDespesasPorCategoria, agruparLancamentosComOrcamento, renomearCategoriaOrcamentos, removerCategoriaOrcamentos, criarSerieReceitas, listarReceitasDaSerie, editarReceita, excluirReceita } from "./finance-core.js?_release=1.1.23";
+import { apresentarValorFinanceiro, calcularEspacamentosDensidade, normalizarPreferenciasMenu, resolverTelaInicial } from "./preferences.js?_release=1.1.23";
+import { criarConfirmacaoAtualizacao, criarVerificadorAutomatico, instalarAtualizacao, lerVersaoControlador, lerVersaoInstalada, lerVersaoPublicada, validarVersaoAplicacao, verificarComConfirmacao, lerVersaoAguardando, atualizarComPersistencia, TIMEOUT_INSTALACAO_SERVICE_WORKER_MS, TIMEOUT_FLUXO_ATUALIZACAO_MS } from "./update-manager.js?_release=1.1.23";
+import { aplicarIdioma, formatarMoeda as formatarMoedaLocalizada, LOCALES, textoTraduzido } from "./localization.js?_release=1.1.23";
+import { firebaseConfig, firebaseConfigurado } from "./firebase-config.js?_release=1.1.23";
+import { AutomaticFinanceSync } from "./automatic-finance-sync.js?_release=1.1.23";
+import { financeSettings, captureRejectedLocalEdit } from "./automatic-sync-policy.js?_release=1.1.23";
+import { chaveLocalConta, registrosFinanceiros, combinarRegistros, migrationBackup, operationId, jsonCanonico, recordsEquivalent, coalesceOutbox, flushSyncQueue, createSyncSessionGuard, validateRemoteSettings, mergeRemoteSettings, validRemoteTombstone, reconcileRemoteConflicts, validateRemoteConflicts, snapshotConfirmed, recordEntityKey, inspectRemoteKeys, validConflictRecord, readSyncMetadata, blockedConflictKeys, validSyncIdentity, financialStatesEquivalent, functionalSettings, settingsEquivalent, equivalentConflict, pendingConflictCount } from "./sync-core.js?_release=1.1.23";
 
 const barreiraPersistencia = new BarreiraPersistencia();
 let tentativaAtualizacao = null;
@@ -4102,12 +4102,35 @@ const encerrarArrastoMenu = () => {
 };
 ui.abrirAjustes.addEventListener("pointerup", encerrarArrastoMenu);
 ui.abrirAjustes.addEventListener("pointercancel", encerrarArrastoMenu);
+const inicioAjustes = $("inicio-ajustes");
+const voltarAjustes = $("voltar-ajustes");
+const tituloAjustes = $("titulo-ajustes");
+const paineisAjustes = [...ui.dialogoAjustes.querySelectorAll("[data-ajustes-painel]")];
+function mostrarPaginaAjustes(pagina, focar = true) {
+    const botao = inicioAjustes.querySelector(`[data-ajustes-abrir="${pagina}"]`);
+    inicioAjustes.hidden = !!botao;
+    voltarAjustes.hidden = !botao;
+    paineisAjustes.forEach(painel => { painel.hidden = painel.dataset.ajustesPainel !== pagina; });
+    tituloAjustes.textContent = botao ? botao.childNodes[0].textContent.trim() : "Configurações";
+    ui.dialogoAjustes.scrollTop = 0;
+    if (focar) (botao ? voltarAjustes : inicioAjustes.querySelector("button")).focus();
+}
+inicioAjustes.addEventListener("click", evento => {
+    const botao = evento.target.closest("[data-ajustes-abrir]");
+    if (botao) mostrarPaginaAjustes(botao.dataset.ajustesAbrir);
+});
+voltarAjustes.addEventListener("click", () => {
+    const pagina = paineisAjustes.find(painel => !painel.hidden)?.dataset.ajustesPainel;
+    mostrarPaginaAjustes(null, false);
+    inicioAjustes.querySelector(`[data-ajustes-abrir="${pagina}"]`)?.focus();
+});
 ui.abrirAjustes.addEventListener("click", (evento) => {
     if (menuFoiArrastado) {
         evento.preventDefault();
         menuFoiArrastado = false;
         return;
     }
+    mostrarPaginaAjustes(null, false);
     abrirDialogoModal(ui.dialogoAjustes);
 });
 ui.fecharAjustes.addEventListener("click", () => ui.dialogoAjustes.close());

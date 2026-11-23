@@ -92,6 +92,10 @@
 
     const painelAnimacoes = document.createElement("div");
     painelAnimacoes.className = "animacoes-interface-painel";
+    const tituloGrupoAnimacoes = document.createElement("h3");
+    tituloGrupoAnimacoes.className = "ajustes-grupo-titulo";
+    tituloGrupoAnimacoes.textContent = "Anima\u00e7\u00f5es";
+    painelAnimacoes.append(tituloGrupoAnimacoes);
 
     const botaoAnimacoes = document.createElement("button");
     botaoAnimacoes.id = "abrir-configuracoes-animacoes";
@@ -116,6 +120,12 @@
     grupoAnimacoes.append(tituloAnimacoes);
     grupoAnimacoes.append(painel);
     for (const [id, descricao] of TIPOS_ANIMACAO) {
+        if (id === "botoes") {
+            const tituloEfeitos = document.createElement("h3");
+            tituloEfeitos.className = "ajustes-grupo-titulo";
+            tituloEfeitos.textContent = "Efeitos visuais";
+            grupoAnimacoes.append(tituloEfeitos);
+        }
         const linha = document.createElement("label");
         linha.className = "ajuste-linha ajuste-controle ajuste-alternancia animacao-interface-linha";
         const texto = document.createElement("span");
