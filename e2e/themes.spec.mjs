@@ -86,21 +86,55 @@ for (const theme of official) {
     });
 }
 
+test('MotoCore geometry keeps 26px cards, 16px controls and 30px dialogs at iPhone XR width', async ({ context, page }) => {
+    await prepare(context, page);
+    await page.setViewportSize({ width: 414, height: 896 });
+    await expect(page.locator('.resumo')).toHaveCSS('border-top-left-radius', '26px');
+    await expect(page.locator('#adicionar-receita')).toHaveCSS('border-top-left-radius', '16px');
+
+    await page.locator('#abrir-ajustes').click();
+    await expect(page.locator('#dialogo-ajustes')).toHaveCSS('border-top-left-radius', '30px');
+    await expect(page.locator('#idioma-interface')).toHaveCSS('border-top-left-radius', '16px');
+    await page.locator('#fechar-ajustes').click();
+
+    await page.locator('#adicionar-receita').click();
+    await expect(page.locator('#dialogo-receita')).toHaveCSS('border-top-left-radius', '30px');
+    await expect(page.locator('#receita-nome')).toHaveCSS('border-top-left-radius', '16px');
+});
+
 test('four-theme selection persists across reloads and changes chart colors without changing financial output', async ({ context, page }) => {
     await prepare(context, page);
     const totals = () => page.locator('#total-receitas, #total-despesas, #saldo-valor, #valor-pendente, #taxa-economia, .grafico-categoria-valor, .grafico-categoria-percentual').allTextContents();
     const before = await totals();
     const colors = new Set();
+    const expectedColors = {
+        claro: 'rgb(37, 99, 235)', escuro: 'rgb(172, 155, 255)',
+        rosa: 'rgb(181, 77, 114)', pangolim: 'rgb(138, 93, 21)'
+    };
     await page.locator('#abrir-ajustes').click();
     for (const theme of [...official, 'claro']) {
         if (theme !== 'claro' || colors.size) await page.locator('#alternar-tema').click();
         await expect(page.locator('html')).toHaveAttribute('data-tema', theme);
-        colors.add(await page.locator('.categoria-barra').first().evaluate(el => getComputedStyle(el).backgroundColor));
+        const firstBar = page.locator('.categoria-barra').first();
+        await expect.poll(() => firstBar.evaluate(el => getComputedStyle(el).backgroundColor)).toBe(expectedColors[theme]);
+        colors.add(expectedColors[theme]);
         expect(await totals()).toEqual(before);
     }
-    expect(colors.size).toBe(4);
+    expect([...colors]).toHaveLength(4);
     await page.locator('#alternar-tema').click();
     await page.locator('#alternar-tema').click();
+    await expect.poll(() => page.evaluate(() => new Promise(resolve => {
+        const opening = indexedDB.open('controleFinanceiro:integridade:v1');
+        opening.onerror = () => resolve(null);
+        opening.onsuccess = () => {
+            const db = opening.result;
+            const transaction = db.transaction('documents', 'readonly');
+            const request = transaction.objectStore('documents').get('estado:local');
+            request.onsuccess = () => resolve(request.result?.dados?.tema ?? null);
+            request.onerror = () => resolve(null);
+            transaction.oncomplete = () => db.close();
+        };
+    }))).toBe('rosa');
     await page.reload();
     await expect(page.locator('html')).not.toHaveClass(/app-inicializando/);
     await expect(page.locator('html')).toHaveAttribute('data-tema', 'rosa');

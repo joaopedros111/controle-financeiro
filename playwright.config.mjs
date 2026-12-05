@@ -19,6 +19,24 @@ export default defineConfig({
     outputDir: `${process.env.LOCAL_TEST_OUTPUT}/browser-results`,
     use: { baseURL: process.env.LOCAL_TEST_BASE_URL, serviceWorkers: "block", trace: "retain-on-failure" },
     projects: process.platform === "win32"
-        ? ["msedge", "chrome"].map((channel) => ({ name: channel, use: { channel } }))
-        : [{ name: "chromium", use: { browserName: "chromium" } }]
+        ? [
+            ...["msedge", "chrome"].map((channel) => ({ name: channel, use: { channel } })),
+            {
+                name: "webkit",
+                testMatch: process.env.LOCAL_TEST_EPOCH_REALTIME === '1'
+                    ? '**/epoch-realtime.spec.mjs'
+                    : process.env.LOCAL_TEST_EPOCH_BROWSER === '1'
+                    ? '**/epoch-queue.spec.mjs'
+                    : process.env.LOCAL_TEST_COMPATIBILITY === '1'
+                    ? '**/client-compatibility.spec.mjs'
+                    : process.env.LOCAL_TEST_GOOGLE_ACCOUNT === '1'
+                    ? '**/google-account-policy.spec.mjs'
+                    : ["**/themes.spec.mjs", "**/responsive.spec.mjs"],
+                use: { browserName: "webkit" }
+            }
+        ]
+        : [
+            { name: "chromium", use: { browserName: "chromium" } },
+            { name: "webkit", use: { browserName: "webkit" } }
+        ]
 });

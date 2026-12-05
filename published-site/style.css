@@ -199,7 +199,7 @@
             max-height: min(86dvh, 600px);
             margin: 0;
             border: 1px solid var(--borda);
-            border-radius: var(--raio);
+            border-radius: var(--raio-dialogo);
             padding: 0;
             transform: translateX(-50%);
         }
@@ -251,7 +251,7 @@
             width: min(100% - 28px, 420px);
             max-height: min(88dvh, 680px);
             border: 1px solid var(--borda);
-            border-radius: var(--raio);
+            border-radius: var(--raio-dialogo);
             padding-bottom: 0;
             transform: translateX(-50%);
         }
@@ -266,8 +266,9 @@
 @layer base {
     /* Shared geometry and semantic tokens; theme IDs remain compatible with saved preferences. */
     :root {
-        --raio: 18px;
-        --raio-menor: 12px;
+        --raio: 26px;
+        --raio-menor: 16px;
+        --raio-dialogo: 30px;
         --espaco-1: 4px;
         --espaco-2: 8px;
         --espaco-3: 12px;
@@ -1522,7 +1523,7 @@ dialog#dialogo-receita #campo-recebido-receita { grid-column: 1 / -1; }
     .vazio { padding: 16px 14px; }
     .barra-texto { margin-top: 10px; }
     .receita button, .despesa button { border-radius: var(--raio-menor); background: var(--acao-fundo, var(--superficie-suave)); }
-    dialog { border-radius: var(--raio); box-shadow: var(--sombra-dialogo); }
+    dialog { border-radius: var(--raio-dialogo); box-shadow: var(--sombra-dialogo); }
     a { color: var(--primaria-texto); text-underline-offset: 3px; }
     ::selection { color: var(--texto); background: var(--primaria-suave); }
     @media (prefers-reduced-motion: reduce) { .btn, body { transition: none; } }
@@ -1852,7 +1853,7 @@ dialog[open] {
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
     border: 1px solid var(--borda);
-    border-radius: var(--raio);
+    border-radius: var(--raio-dialogo);
     background: var(--superficie);
     box-shadow: var(--sombra-dialogo);
     transform: translate(-50%, -50%);

@@ -70,7 +70,7 @@ jobs:
           node --input-type=commonjs <<'NODE' | tee "$RUNNER_TEMP/homologacao/logs/dependencias.log"
           const assert = require('node:assert/strict');
           for (const [file, expected] of [
-            ['./node_modules/firebase-tools/package.json', '15.34.0'],
+            ['./node_modules/firebase-tools/package.json', '15.38.1'],
             ['./node_modules/body-parser/package.json', '1.20.9'],
             ['./node_modules/@modelcontextprotocol/sdk/node_modules/body-parser/package.json', '2.4.0'],
             ['./node_modules/fast-uri/package.json', '3.1.9']
@@ -83,7 +83,7 @@ jobs:
 
       - name: Preparar Chromium exigido pela suite global
         run: |
-          node node_modules/@playwright/test/cli.js install --with-deps chromium 2>&1 | tee "$RUNNER_TEMP/homologacao/logs/playwright-install.log"
+          node node_modules/@playwright/test/cli.js install --with-deps chromium webkit 2>&1 | tee "$RUNNER_TEMP/homologacao/logs/playwright-install.log"
 
       - name: Verificacoes de sintaxe
         run: npm run check 2>&1 | tee "$RUNNER_TEMP/homologacao/logs/check.log"

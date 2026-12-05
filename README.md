@@ -55,7 +55,7 @@ Abra `http://localhost:8000`. Para instalar o PWA em outros dispositivos, publiq
 
 O procedimento completo e as limitações conhecidas estão em [docs/HOMOLOGACAO.md](docs/HOMOLOGACAO.md). `npm run test:rules` agora executa em cópia temporária externa e preserva os logs do repositório. `npm run test:e2e` prepara um site sintético com Auth/Firestore Emulator e executa Playwright nos navegadores instalados, sem usar a configuração Firebase real.
 
-Para desenvolvimento e testes automatizados, é necessário Node.js 20 ou superior. Execute os testes e a verificação sintática definidos no projeto:
+Para desenvolvimento e testes automatizados, é necessário Node.js 22 ou superior. O `tar` corrigido usado pela CLI do Firebase requer Node.js 22; o workflow de homologação fixa Node.js 24.21.0. Execute os testes e a verificação sintática definidos no projeto:
 
 ```sh
 node --test
