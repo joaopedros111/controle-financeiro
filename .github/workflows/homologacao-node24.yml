@@ -17,7 +17,7 @@ jobs:
   homologacao:
     if: >-
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/security/cofre-local-etapa1') ||
-      (github.event_name == 'pull_request' && github.head_ref == 'security/cofre-local-etapa1' &&
+      (github.event_name == 'pull_request' && (github.head_ref == 'security/cofre-local-etapa1' || github.head_ref == 'feat/layout-arredondado-motocore') &&
        github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 35
