@@ -220,7 +220,7 @@ test('entry and expense action colors and interaction states match across themes
             }));
             expect(styles).toHaveLength(4);
             for (const { edit: editing, contrast, ...style } of styles) {
-                expect(style, `${width}px / ${theme}`).toEqual({ ...(editing ? edit : remove), radius: '12px', width: 44, height: 44 });
+                expect(style, `${width}px / ${theme}`).toEqual({ ...(editing ? edit : remove), radius: '16px', width: 44, height: 44 });
                 expect(contrast).toBeGreaterThanOrEqual(4.5);
             }
             if (theme === 'escuro') await page.screenshot({ path: `${process.env.LOCAL_TEST_OUTPUT}/acoes-${width}-escuro.png`, fullPage: true });

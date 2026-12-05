@@ -41,7 +41,7 @@ Meses, IDs, nomes, valores e registros aninhados são validados antes de aplicar
 
 ## Comandos
 
-Requisitos: Node >=20, dependências do lock e Java >=21. O ambiente Windows desta revisão usa os canais Edge e Chrome já instalados. Nenhum browser é baixado pelo runner. Em outro sistema, Playwright precisa de Chromium previamente disponível.
+Requisitos: Node >=22, dependências do lock e Java >=21. O ambiente Windows desta revisão usa Edge e Chrome para E2E completo e WebKit para os cenários de tema/layout; os testes visuais cobrem 414×896 CSS pixels (iPhone XR). O workflow instala Chromium e WebKit no Ubuntu.
 
 ```powershell
 npm.cmd test
@@ -101,6 +101,27 @@ Antes de conectar um ambiente remoto, aprovar explicitamente um projeto separado
 Ainda são necessários: login Google real/redirect em domínio autorizado; Safari/iOS e Firefox/Android; encerramento abrupto e concorrência entre abas do mesmo perfil; revisão dos contratos de IDs, precisão e agregado; tratamento operacional dos alertas da cadeia de desenvolvimento. Os emuladores não comprovam comportamento integral da infraestrutura remota ou do provedor Google.
 
 Critérios de liberação: matriz de navegadores executada, cenários offline/recarga/conflito/UID recuperáveis, regras revisadas sem concessões gerais, contratos pendentes decididos, política de backup/recuperação validada, ausência de bloqueios relevantes e aprovação explícita da publicação. Passar testes automatizados não autoriza produção.
+
+## Release 1.1.24 — regressão do PWA corrigida e homologada — 05/12/2026
+
+Na primeira execução do smoke, a abertura da página concluía, mas um reload permanecia em `app-inicializando`. O console mostrava respostas 503 para módulos requisitados com `_release=1.1.23`: o HTML e `app.js` já apontavam para 1.1.24, enquanto imports transitivos dos módulos e ícones do manifesto ainda apontavam para 1.1.23. O service worker v35 recusou corretamente esses recursos por não pertencerem à identidade da release. A falha era uma regressão real do artefato, reproduzida em Chromium e WebKit.
+
+A correção alinhou 28 referências transitivas e referências de ícones para 1.1.24 e regenerou o mapa de integridade interno e o manifesto SHA-256 externo. Não houve alteração na lógica financeira, no Firebase ou nos dados; o artefato continuou com o mesmo conjunto de 32 arquivos e cache v35.
+
+| Verificação | Resultado |
+|---|---|
+| Smoke PWA em Chromium e WebKit, viewport 414 × 896 | Aprovado; sem erros de console ou HTTP |
+| Primeira abertura, reload, force reload e reabertura | Inicialização concluída em todos os cenários |
+| Offline e reconexão | Inicialização concluída; dados sintéticos preservados |
+| Atualização service worker 1.1.23 → 1.1.24 | v34 → v35, ativação confirmada; registro financeiro sintético preservado |
+| Geometria do artefato | Cards 26 px, controles 16 px, diálogos 30 px; sem overflow horizontal |
+| `npm test` | 1034 aprovados, 0 reprovados, 20 ignorados (sem aumento) |
+| `npm run check` | Código de saída 0 |
+| `npm audit` | 14 moderadas, 0 altas, 0 críticas |
+| `npm audit --omit=dev` | 0 vulnerabilidades |
+| Integridade do artefato | 32 arquivos; mapa interno e manifesto SHA-256 válidos |
+
+O smoke usa somente perfis temporários em loopback, em modo de homologação IndexedDB ou com registros sintéticos sem autenticação. Requisições externas, incluindo endpoints Firebase, são bloqueadas. A atualização, o reload offline e a reconexão não alteraram dados financeiros reais.
 
 ## Evidências desta rodada — 21/10/2026
 

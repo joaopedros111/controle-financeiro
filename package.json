@@ -24,18 +24,22 @@
     "node": ">=20"
   },
   "dependencies": {
-    "firebase": "^13.0.0"
+    "firebase": "13.4.0"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",
     "@playwright/test": "^1.64.1",
     "esbuild": "^0.28.2",
-    "firebase-tools": "15.34.0"
+    "firebase-tools": "15.38.1"
   },
   "overrides": {
     "@grpc/grpc-js": "^1.14.6",
     "body-parser@^1.0.0": "1.20.9",
     "body-parser@^2.0.0": "2.4.0",
-    "fast-uri@^3.0.0": "3.1.9"
+    "fast-uri@^3.0.0": "3.1.9",
+    "websocket-driver": "0.8.3",
+    "cross-spawn": "7.1.1",
+    "tar": "8.1.2",
+    "ws": "8.23.1"
   }
 }
