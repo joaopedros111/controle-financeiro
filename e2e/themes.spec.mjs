@@ -52,7 +52,7 @@ for (const theme of official) {
         test.setTimeout(90_000);
         await prepare(context, page, theme);
         await expect(page.locator('html')).toHaveAttribute('data-tema', theme);
-        const focusColor = await page.locator('.grafico-sobretitulo').evaluate(el => getComputedStyle(el).color);
+        const focusColor = await page.evaluate(() => { const probe = document.createElement('span'); probe.style.color = 'var(--primaria-texto)'; document.body.append(probe); const color = getComputedStyle(probe).color; probe.remove(); return color; });
         for (const width of [320, 375, 390, 768, 1280]) {
             await page.setViewportSize({ width, height: 896 });
             await audit(page);
@@ -60,6 +60,7 @@ for (const theme of official) {
             await page.locator('#abrir-ajustes').click();
             await audit(page);
             if (width === 375) await page.locator('#dialogo-ajustes').screenshot({ path: testInfo.outputPath(`${theme}-settings.png`), animations: 'disabled' });
+            await page.locator('[data-ajustes-abrir="financas"]').click();
             await page.locator('#abrir-categorias-orcamento').click();
             await audit(page);
             await page.locator('[data-orcamento-voltar]').click();
@@ -86,15 +87,15 @@ for (const theme of official) {
     });
 }
 
-test('MotoCore geometry keeps 26px cards, 16px controls and 30px dialogs at iPhone XR width', async ({ context, page }) => {
+test('MotoCore geometry checks rounded cards and controls at iPhone XR width', async ({ context, page }) => {
     await prepare(context, page);
     await page.setViewportSize({ width: 414, height: 896 });
-    await expect(page.locator('.resumo')).toHaveCSS('border-top-left-radius', '26px');
+    await expect(page.locator('.visao-geral')).toHaveCSS('border-top-left-radius', '32px');
     await expect(page.locator('#adicionar-receita')).toHaveCSS('border-top-left-radius', '16px');
 
     await page.locator('#abrir-ajustes').click();
-    await expect(page.locator('#dialogo-ajustes')).toHaveCSS('border-top-left-radius', '30px');
-    await expect(page.locator('#idioma-interface')).toHaveCSS('border-top-left-radius', '16px');
+    await expect(page.locator('#dialogo-ajustes')).toHaveCSS('border-top-left-radius', '36px');
+    await expect(page.locator('#idioma-interface')).toHaveCSS('border-top-left-radius', '20px');
     await page.locator('#fechar-ajustes').click();
 
     await page.locator('#adicionar-receita').click();
@@ -112,6 +113,7 @@ test('four-theme selection persists across reloads and changes chart colors with
         rosa: 'rgb(181, 77, 114)', pangolim: 'rgb(138, 93, 21)'
     };
     await page.locator('#abrir-ajustes').click();
+    await page.locator('[data-ajustes-abrir="aparencia"]').click();
     for (const theme of [...official, 'claro']) {
         if (theme !== 'claro' || colors.size) await page.locator('#alternar-tema').click();
         await expect(page.locator('html')).toHaveAttribute('data-tema', theme);

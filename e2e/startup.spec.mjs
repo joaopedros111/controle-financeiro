@@ -41,6 +41,7 @@ test('restored mobile session reveals the account cache before remote synchroniz
     const uid = (await response.json()).localId;
     await page.goto('/');
     await page.locator('#abrir-ajustes').click();
+    if (await page.locator('[data-ajustes-abrir="conta"]').isVisible()) await page.locator('[data-ajustes-abrir="conta"]').click();
     await page.locator('#entrar-google').click();
     await expect(page.locator('#estado-sincronizacao')).toHaveText('Sincronizado');
     const month = `${await page.locator('#ano').inputValue()}-${(await page.locator('#mes').inputValue()).padStart(2, '0')}`;

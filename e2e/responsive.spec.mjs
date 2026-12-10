@@ -64,12 +64,17 @@ test('all supported widths and languages keep the page and settings controls ins
         await expectResponsive(page, `${viewport.name}: main page`);
         for (const language of languages) {
             await page.locator('#abrir-ajustes').click();
+    await page.locator('[data-ajustes-abrir="preferencias"]').click();
             await page.locator('#idioma-interface').selectOption(language);
             await expect(page.locator('#exportar-historico-recuperacao')).toHaveText({
                 'pt-BR': 'Baixar histórico', en: 'Download history', es: 'Descargar historial',
                 fr: 'Télécharger l’historique', de: 'Verlauf herunterladen', ja: '履歴をダウンロード'
             }[language]);
             await expectResponsive(page, `${viewport.name}/${language}: settings`);
+            await page.locator('#voltar-ajustes').click();
+            await page.locator('[data-ajustes-abrir="dados"]').click();
+            await expect(page.locator('#exportar-historico-recuperacao')).toBeVisible();
+            await expectResponsive(page, `${viewport.name}/${language}: recovery settings`);
             const target = await page.locator('#exportar-historico-recuperacao').boundingBox();
             expect(target.width, `${viewport.name}/${language}: recovery button width`).toBeLessThanOrEqual(viewport.width - 28);
             expect(target.height, `${viewport.name}/${language}: recovery button touch target`).toBeGreaterThanOrEqual(44);
@@ -104,9 +109,12 @@ test('dialogs, long financial content, long categories and messages remain usabl
     for (const viewport of viewports) {
         await page.setViewportSize(viewport);
         await page.locator('#abrir-ajustes').click();
+    await page.locator('[data-ajustes-abrir="preferencias"]').click();
         await page.locator('#idioma-interface').selectOption('de');
         await expectResponsive(page, `${viewport.name}: long German settings`);
 
+        await page.locator('#voltar-ajustes').click();
+        await page.locator('[data-ajustes-abrir="financas"]').click();
         await page.locator('#abrir-categorias-orcamento').click();
         if (viewport.width === 320) {
             await page.locator('#nova-categoria').fill('Sehr lange Kategorie für Haushaltsausgaben');

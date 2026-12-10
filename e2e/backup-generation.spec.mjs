@@ -6,6 +6,7 @@ async function prepare(context, page, email) {
     await page.addInitScript(email => { window.__testEmail = email; }, email);
     await page.goto(new URL('/', process.env.LOCAL_TEST_BASE_URL).href);
     await page.locator('#abrir-ajustes').click();
+    if (await page.locator('[data-ajustes-abrir="conta"]').isVisible()) await page.locator('[data-ajustes-abrir="conta"]').click();
     await page.locator('#entrar-google').click();
     await expect(page.locator('#estado-sincronizacao')).toHaveText('Sincronizado');
     await page.locator('#fechar-ajustes').click();
@@ -61,6 +62,7 @@ test('offline full restore activates atomically, survives reload and fences an o
         await context.setOffline(true);
         page.once('dialog', dialog => dialog.accept());
         await page.locator('#abrir-ajustes').click();
+    if (await page.locator('[data-ajustes-abrir="dados"]').isVisible()) await page.locator('[data-ajustes-abrir="dados"]').click();
         await page.locator('#arquivo-backup').setInputFiles({ name: 'synthetic-full-restore.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
         await expect.poll(async () => Boolean((await stored(page, `fila:${uid}`))?.restoreJob)).toBe(true);
         await page.locator('#fechar-ajustes').click(); await page.locator('#ano').selectOption('2026'); await page.locator('#mes').selectOption('10'); await expand(page);

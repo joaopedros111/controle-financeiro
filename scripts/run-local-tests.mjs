@@ -57,7 +57,22 @@ if (browser) {
         env.LOCAL_TEST_EPOCH_BROWSER = '1';
         if (realtimeBrowser) env.LOCAL_TEST_EPOCH_REALTIME = '1';
     } else {
-    await prepararArtefatoPages({ diretorioFonte: root, diretorioSaida: site, numeroExecucao: "1" });
+    if (process.env.CF_TEST_PUBLISHED_SITE === "1" && process.argv[2] === "browser") {
+        const { cp } = await import("node:fs/promises");
+        await cp(path.join(root, "published-site"), site, { recursive: true });
+
+        const release = JSON.parse(
+            await readFile(path.join(site, "version.json"), "utf8")
+        ).version;
+
+        console.log("Artefato publicado em homologacao: " + release);
+
+        if (release !== process.env.CF_EXPECTED_RELEASE) {
+            throw new Error("Versao de homologacao incorreta: " + release);
+        }
+    } else {
+        await prepararArtefatoPages({ diretorioFonte: root, diretorioSaida: site, numeroExecucao: "1" });
+    }
     const originalHTML = await readFile(path.join(site, "index.html"), "utf8");
     // Enable the intentionally commented feature only in the synthetic test copy.
     const testHTML = originalHTML.replace(/<!--\s*(<section class="ajustes-secao" aria-labelledby="titulo-sincronizacao">[\s\S]*?<\/section>)\s*-->/, "$1");

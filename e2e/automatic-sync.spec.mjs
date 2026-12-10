@@ -20,6 +20,7 @@ async function prepare(context, page, email) {
     });
     await page.goto('/');
     await page.locator('#abrir-ajustes').click();
+    await page.locator('[data-ajustes-abrir="conta"]').click();
     await expect(page.locator('#entrar-google')).toBeEnabled(); await page.locator('#entrar-google').click();
     await expect(page.locator('#conta-sincronizacao')).toContainText(email);
     await expect(page.locator('#estado-sincronizacao')).toHaveText('Sincronizado');

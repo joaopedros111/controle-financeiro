@@ -101,6 +101,7 @@ test('income rows share one expense-style box and keep salary aligned at mobile 
         await page.setViewportSize({ width, height: 896 });
         for (const language of ['pt-BR', 'en', 'es', 'fr', 'de', 'ja']) {
             await page.locator('#abrir-ajustes').click();
+    await page.locator('[data-ajustes-abrir="preferencias"]').click();
             await page.locator('#idioma-interface').selectOption(language);
             await page.keyboard.press('Escape');
             const received = ['pt-BR', 'es', 'de'].includes(language);
@@ -192,6 +193,7 @@ test('entry and expense action colors and interaction states match across themes
         for (const theme of ['claro', 'escuro', 'rosa', 'pangolim']) {
             if (await page.locator('html').getAttribute('data-tema') !== theme) {
                 await page.locator('#abrir-ajustes').click();
+    await page.locator('[data-ajustes-abrir="aparencia"]').click();
                 await page.locator('#alternar-tema').click();
                 await page.keyboard.press('Escape');
             }
@@ -263,6 +265,7 @@ test('receipt status synchronizes between isolated devices and another tab using
             await target.addInitScript(value => { window.__testEmail = value; }, email);
             await prepare(ctx, target, new URL('/', process.env.LOCAL_TEST_BASE_URL).href);
             await target.locator('#abrir-ajustes').click();
+    if (await target.locator('[data-ajustes-abrir="conta"]').isVisible()) await target.locator('[data-ajustes-abrir="conta"]').click();
             await target.locator('#entrar-google').click();
             await expect(target.locator('#estado-sincronizacao')).toHaveText('Sincronizado');
             await target.locator('#fechar-ajustes').click();
