@@ -103,6 +103,29 @@ jobs:
         run: |
           node scripts/prepare-pages.mjs "$GITHUB_WORKSPACE" "$RUNNER_TEMP/homologacao/site" "$GITHUB_RUN_NUMBER" 2>&1 | tee "$RUNNER_TEMP/homologacao/logs/pages-build.log"
 
+      - name: Preparar e verificar release candidata
+        if: github.head_ref == 'feat/padronizacao-visual-1.1.26' || github.ref == 'refs/heads/feat/padronizacao-visual-1.1.26'
+        run: |
+          node scripts/prepare-release-1.1.26.mjs
+          (cd published-site && sha256sum -c ../release-1.1.26.sha256)
+          test "$(find published-site -type f | wc -l)" -eq "$(wc -l < release-1.1.26.sha256)"
+      - name: Preservar candidata preparada sem deploy
+        if: github.head_ref == 'feat/padronizacao-visual-1.1.26' || github.ref == 'refs/heads/feat/padronizacao-visual-1.1.26'
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidata-1.1.26
+          path: |
+            published-site/
+            release-1.1.26.sha256
+          include-hidden-files: true
+          if-no-files-found: error
+      - name: Testar interface da release em Chromium e WebKit
+        if: github.head_ref == 'feat/padronizacao-visual-1.1.26' || github.ref == 'refs/heads/feat/padronizacao-visual-1.1.26'
+        env:
+          CF_TEST_PUBLISHED_SITE: '1'
+          CF_EXPECTED_RELEASE: '1.1.26'
+        run: npm run test:e2e -- padronizacao-visual.spec.mjs 2>&1 | tee "$RUNNER_TEMP/homologacao/logs/padronizacao-visual.log"
+
       - name: Auditorias completas e de producao
         if: always() && !cancelled()
         run: |
