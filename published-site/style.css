@@ -2763,7 +2763,7 @@ body .despesa, body .receita { padding-block: 4px; }
 }
 
 /* ==================================================
-   IDENTIDADE VISUAL 1.1.25
+   IDENTIDADE VISUAL 1.1.26
    Inspirada no MotoCore
    ================================================== */
 
@@ -2882,9 +2882,9 @@ textarea,
     }
 }
 
-/* FIM IDENTIDADE VISUAL 1.1.25 */
+/* FIM IDENTIDADE VISUAL 1.1.26 */
 
-/* REFINAMENTO VISUAL 1.1.25 */
+/* REFINAMENTO VISUAL 1.1.26 */
 
 :root {
     --cf-raio-card: 32px;
@@ -2989,4 +2989,110 @@ dialog#dialogo-ajustes {
     }
 }
 
-/* FIM REFINAMENTO VISUAL 1.1.25 */
+/* FIM REFINAMENTO VISUAL 1.1.26 */
+
+/* 1.1.26 - alinhamento dos cabecalhos e marcadores financeiros. */
+#secao-despesas,
+#secao-entradas {
+    --cf-section-inset: clamp(12px, 3.4vw, 20px);
+    padding: var(--cf-section-inset);
+    width: 100%;
+    min-width: 0;
+}
+#secao-despesas > .bloco-topo,
+#secao-entradas > .bloco-topo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+#secao-despesas:has(> #conteudo-despesas[hidden]) > .bloco-topo,
+#secao-entradas:has(> #conteudo-receitas[hidden]) > .bloco-topo {
+    margin-bottom: 0;
+}
+#secao-despesas .bloco-titulo-retratil,
+#secao-entradas .bloco-titulo-retratil {
+    gap: 4px;
+    min-width: 0;
+}
+#secao-despesas .bloco-titulo-retratil h2,
+#secao-entradas .bloco-titulo-retratil h2 {
+    min-width: 0;
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+}
+#secao-despesas .bloco-retrair,
+#secao-entradas .bloco-retrair {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 44px;
+}
+#secao-despesas .despesas-acoes-topo { margin: 0; }
+#secao-despesas #adicionar-despesa,
+#secao-entradas #adicionar-receita {
+    box-sizing: border-box;
+    width: clamp(108px, 30vw, 148px);
+    min-width: 0;
+    min-height: 44px;
+    height: auto;
+    padding: 8px 10px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+#lista-despesas .despesa > input.pago-despesa,
+#lista-receitas .receita > input.recebido-receita {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    min-height: 22px;
+    margin: 0;
+    padding: 0;
+    border: 2px solid var(--texto-secundario);
+    border-radius: 50%;
+    background: var(--superficie);
+    display: grid;
+    place-content: center;
+    cursor: pointer;
+}
+#lista-despesas .despesa > input.pago-despesa:checked,
+#lista-receitas .receita > input.recebido-receita:checked {
+    background: var(--verde);
+    border-color: var(--verde);
+}
+#lista-despesas .despesa > input.pago-despesa:checked::before,
+#lista-receitas .receita > input.recebido-receita:checked::before {
+    content: "";
+    width: 6px;
+    height: 11px;
+    border: solid var(--superficie);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-1px) rotate(45deg);
+}
+#lista-despesas .despesa > input.pago-despesa:focus-visible,
+#lista-receitas .receita > input.recebido-receita:focus-visible {
+    outline: 2px solid var(--primaria-texto);
+    outline-offset: 2px;
+}
+#lista-despesas .despesa > input.pago-despesa:disabled,
+#lista-receitas .receita > input.recebido-receita:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+@media (forced-colors: active) {
+    #lista-despesas .despesa > input.pago-despesa,
+    #lista-receitas .receita > input.recebido-receita {
+        -webkit-appearance: auto;
+        appearance: auto;
+    }
+    #lista-despesas .despesa > input.pago-despesa:checked::before,
+    #lista-receitas .receita > input.recebido-receita:checked::before { content: none; }
+}
