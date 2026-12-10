@@ -14,6 +14,52 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  incorporar-candidata:
+    if: github.event_name == 'pull_request' && github.head_ref == 'feat/padronizacao-visual-1.1.26' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: homologacao
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/padronizacao-visual-1.1.26
+          fetch-depth: 0
+      - name: Confirmar HEAD e base homologados
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+          EXPECTED_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$EXPECTED_BASE"
+          git merge-base --is-ancestor "$EXPECTED_BASE" HEAD
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidata-1.1.26
+          path: ${{ runner.temp }}/candidata
+      - name: Incorporar somente os arquivos aprovados
+        run: |
+          set -euo pipefail
+          candidate="$RUNNER_TEMP/candidata"
+          test -f "$candidate/release-1.1.26.sha256"
+          test "$(node -p "require('$candidate/published-site/version.json').version")" = "1.1.26"
+          (cd "$candidate/published-site" && sha256sum -c ../release-1.1.26.sha256)
+          test "$(find "$candidate/published-site" -type f | wc -l)" -eq "$(wc -l < "$candidate/release-1.1.26.sha256")"
+          cp -a "$candidate/published-site/." published-site/
+          cp "$candidate/release-1.1.26.sha256" .
+          (cd published-site && sha256sum -c ../release-1.1.26.sha256)
+          test "$(find published-site -type f | wc -l)" -eq "$(wc -l < release-1.1.26.sha256)"
+          git add -- published-site release-1.1.26.sha256
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'release: incorpora candidata 1.1.26 homologada'
+          git push origin HEAD:refs/heads/feat/padronizacao-visual-1.1.26
+          git rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"
+
   homologacao:
     if: >-
       (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/security/cofre-local-etapa1' || github.ref == 'refs/heads/feat/padronizacao-visual-1.1.26')) ||
