@@ -2761,3 +2761,232 @@ body .despesa, body .receita { padding-block: 4px; }
     .periodo { grid-template-columns: 44px minmax(0, 1fr) 60px 40px 44px; gap: 3px; }
     .periodo #hoje { grid-column: 4; grid-row: 1; width: 40px; min-width: 40px; justify-self: end; padding-inline: 4px; }
 }
+
+/* ==================================================
+   IDENTIDADE VISUAL 1.1.25
+   Inspirada no MotoCore
+   ================================================== */
+
+:root {
+    --cf-raio-card: 32px;
+    --cf-raio-dialogo: 36px;
+    --cf-raio-saldo: 26px;
+    --cf-raio-indicador: 24px;
+    --cf-raio-categoria: 28px;
+    --cf-raio-campo: 20px;
+    --cf-raio-botao: 999px;
+    --cf-raio-icone: 50%;
+}
+
+/* Cartoes principais */
+.topo,
+.bloco,
+.visao-geral {
+    border-radius: var(--cf-raio-card);
+}
+
+/* Painel financeiro */
+.resumo {
+    border-radius: var(--cf-raio-card);
+}
+
+.visao-geral .resumo,
+body .visao-geral .grafico-bloco {
+    border-radius: 0;
+}
+
+.indicadores > div {
+    border-radius: var(--cf-raio-indicador);
+}
+
+/* Navegacao mensal */
+.periodo,
+.periodo select,
+.periodo #hoje {
+    border-radius: var(--cf-raio-botao);
+}
+
+/* Botoes de acao */
+.btn,
+dialog .acoes-dialogo .btn {
+    border-radius: var(--cf-raio-botao);
+}
+
+/* Botoes de icones */
+.btn-icone,
+.periodo .btn-icone,
+.periodo .resumo-acoes .btn-icone,
+.tema-botao,
+.resumo-calendario {
+    border-radius: var(--cf-raio-icone);
+}
+
+/* Categorias financeiras */
+.despesa-grupo {
+    border-radius: var(--cf-raio-categoria);
+}
+
+/* Janelas e configuracoes */
+dialog {
+    border-radius: var(--cf-raio-dialogo);
+}
+
+.ajuste-linha {
+    border-radius: var(--cf-raio-indicador);
+}
+
+button.ajuste-linha {
+    border-radius: var(--cf-raio-botao);
+}
+
+/* Campos de preenchimento */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea,
+.ajuste-controle select,
+.orcamento-campo input {
+    border-radius: var(--cf-raio-campo);
+}
+
+.periodo select {
+    border-radius: var(--cf-raio-botao);
+}
+
+/* Bordas mais suaves */
+.visao-geral,
+.bloco,
+.periodo,
+.indicadores > div {
+    border-color: color-mix(
+        in srgb,
+        var(--borda) 85%,
+        transparent
+    );
+}
+
+/* Animacao de abertura */
+@keyframes cf-dialogo-entrada {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    dialog[open] {
+        animation: cf-dialogo-entrada .18s ease-out;
+    }
+}
+
+/* FIM IDENTIDADE VISUAL 1.1.25 */
+
+/* REFINAMENTO VISUAL 1.1.25 */
+
+:root {
+    --cf-raio-card: 32px;
+    --cf-raio-dialogo: 36px;
+}
+
+/* Cartao de saldo */
+.visao-geral .indicadores > div:has(#saldo-valor) {
+    border-radius: var(--cf-raio-saldo);
+}
+
+/* Entradas e despesas */
+.visao-geral .indicadores > div:has(#total-receitas),
+.visao-geral .indicadores > div:has(#total-despesas) {
+    border-radius: var(--cf-raio-indicador);
+}
+
+/* Valores pendentes */
+.visao-geral .indicadores > div:has(#valor-pendente) {
+    border-radius: var(--cf-raio-botao);
+}
+
+/* Janela de configuracoes */
+dialog#dialogo-ajustes {
+    border-radius: var(--cf-raio-dialogo);
+}
+
+/* Sete opcoes principais do menu */
+#dialogo-ajustes .ajustes-inicio .ajustes-categoria {
+    border-radius: var(--cf-raio-botao);
+    transition: background-color .18s ease,
+                border-color .18s ease;
+}
+
+/* Botoes do menu */
+#dialogo-ajustes #voltar-ajustes,
+#dialogo-ajustes .ajustes-secao button:not(.btn-icone) {
+    border-radius: var(--cf-raio-botao);
+}
+
+/* Botao de fechar */
+#dialogo-ajustes #fechar-ajustes {
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+}
+
+/* Cartoes internos das configuracoes */
+#dialogo-ajustes .ajuste-linha {
+    border-radius: var(--cf-raio-indicador);
+}
+
+/* Campos das configuracoes */
+#dialogo-ajustes select {
+    border-radius: var(--cf-raio-campo);
+}
+
+/* Categorias e entradas */
+.despesa-grupo,
+#lista-receitas:not(:empty) {
+    border-radius: var(--cf-raio-categoria);
+}
+
+/* Botao flutuante de opcoes */
+#abrir-ajustes {
+    border-radius: 50%;
+}
+
+/* Transicao das configuracoes */
+@media (prefers-reduced-motion: no-preference) {
+    @supports (transition-behavior: allow-discrete) {
+        #dialogo-ajustes {
+            opacity: 0;
+            scale: .98;
+            transition: opacity .18s ease,
+                        scale .18s ease,
+                        display .18s allow-discrete,
+                        overlay .18s allow-discrete;
+        }
+
+        #dialogo-ajustes[open] {
+            opacity: 1;
+            scale: 1;
+            animation: none;
+        }
+
+        @starting-style {
+            #dialogo-ajustes[open] {
+                opacity: 0;
+                scale: .98;
+            }
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #dialogo-ajustes,
+    #dialogo-ajustes .ajustes-categoria {
+        animation: none;
+        transition: none;
+    }
+}
+
+/* FIM REFINAMENTO VISUAL 1.1.25 */

@@ -35,6 +35,7 @@ async function prepare(context, page, email) {
 async function login(page, account, { keepSeparate = false } = {}) {
     await page.evaluate((email) => { window.__testEmail = email; }, account.email);
     await page.locator("#abrir-ajustes").click();
+    if (await page.locator('[data-ajustes-abrir="conta"]').isVisible()) await page.locator('[data-ajustes-abrir="conta"]').click();
     await page.locator("#entrar-google").click();
     await expect(page.locator("#conta-sincronizacao")).toContainText(account.email);
     if (keepSeparate) {
@@ -145,7 +146,8 @@ test("C: logout e troca de conta não apresentam dados ou fila de outro UID", as
     if (!await page.locator("#conteudo-receitas").isVisible()) await page.locator('[aria-controls="conteudo-receitas"]').click();
     await page.getByRole("button", { name: "Remover entrada Remover somente Alice", exact: true }).click();
     await expect(page.locator(".aviso-acao")).toHaveText("Desfazer");
-    await page.locator("#abrir-ajustes").click(); await page.locator("#sair-google").click();
+    await page.locator("#abrir-ajustes").click();
+    if (await page.locator('[data-ajustes-abrir="conta"]').isVisible()) await page.locator('[data-ajustes-abrir="conta"]').click(); await page.locator("#sair-google").click();
     await page.locator('#sair-keep').click();
     await expect(page.locator("#conta-sincronizacao")).toContainText("Modo local");
     await expect(page.locator(".aviso-acao")).toHaveCount(0);
@@ -309,7 +311,8 @@ test('L: blocked Auth persistence preserves anonymous sources, denies unauthoriz
  await expect(page.locator('#estado-sincronizacao')).toHaveText('Sincronizado');
  expect(await incomes(page,account.localId)).toHaveLength(1);
  expect(await remoteRecords(request,account)).toHaveLength(1);
- await page.locator('#abrir-ajustes').click();await page.locator('#sair-google').click();
+ await page.locator('#abrir-ajustes').click();
+    if (await page.locator('[data-ajustes-abrir="conta"]').isVisible()) await page.locator('[data-ajustes-abrir="conta"]').click();await page.locator('#sair-google').click();
  await page.locator('#sair-delete-confirmed').click();
  await expect(page.locator('#conta-sincronizacao')).toBeEmpty();
  await expect(page.locator('#adicionar-receita')).toBeDisabled();

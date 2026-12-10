@@ -64,6 +64,7 @@ test('all supported widths and languages keep the page and settings controls ins
         await expectResponsive(page, `${viewport.name}: main page`);
         for (const language of languages) {
             await page.locator('#abrir-ajustes').click();
+    await page.locator('[data-ajustes-abrir="preferencias"]').click();
             await page.locator('#idioma-interface').selectOption(language);
             await expect(page.locator('#exportar-historico-recuperacao')).toHaveText({
                 'pt-BR': 'Baixar histórico', en: 'Download history', es: 'Descargar historial',
@@ -104,6 +105,7 @@ test('dialogs, long financial content, long categories and messages remain usabl
     for (const viewport of viewports) {
         await page.setViewportSize(viewport);
         await page.locator('#abrir-ajustes').click();
+    await page.locator('[data-ajustes-abrir="preferencias"]').click();
         await page.locator('#idioma-interface').selectOption('de');
         await expectResponsive(page, `${viewport.name}: long German settings`);
 

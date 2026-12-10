@@ -19,13 +19,14 @@ test('Panorama keeps savings in the summary and readable category bars on mobile
     await expect(page.locator('.resumo .indicadores dt')).toHaveCount(4);
     await expect(page.locator('#variacao-despesas, #variacao-periodo, .categoria-total')).toHaveCount(0);
     await expect(page.locator('.grafico-bloco #taxa-economia, #total-grafico-categorias, .panorama-indicadores')).toHaveCount(0);
-    await expect(page.locator('.resumo .compromisso-legenda #taxa-economia')).toHaveCount(1);
-    await expect(page.locator('#titulo-grafico')).toHaveText('Gastos por categoria');
+    await expect(page.locator('.resumo .economia-saldo #taxa-economia')).toHaveCount(1);
+    await expect(page.locator('#titulo-grafico')).toContainText('Detalhamento de gastos');
     await expect(page.locator('.categoria-trilho').first()).toHaveCSS('height', '8px');
     for (const width of [320, 375, 390, 414, 1280]) {
         await page.setViewportSize({ width, height: 896 });
         for (const language of ['pt-BR', 'en', 'es', 'fr', 'de', 'ja']) {
             await page.locator('#abrir-ajustes').click();
+    await page.locator('[data-ajustes-abrir="preferencias"]').click();
             await page.locator('#idioma-interface').selectOption(language);
             await page.keyboard.press('Escape');
             const layout = await page.evaluate(() => {

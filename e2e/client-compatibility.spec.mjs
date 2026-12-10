@@ -29,7 +29,8 @@ test('offline published transport upgrades in the same browser storage and flush
     });
     await page.addInitScript(email => window.__testEmail = email, email);
     await page.goto('/'); await expect(page.locator('html')).not.toHaveClass(/app-inicializando/);
-    await page.locator('#abrir-ajustes').click(); await expect(page.locator('#entrar-google')).toBeEnabled(); await page.locator('#entrar-google').click();
+    await page.locator('#abrir-ajustes').click();
+    if (await page.locator('[data-ajustes-abrir="conta"]').isVisible()) await page.locator('[data-ajustes-abrir="conta"]').click(); await expect(page.locator('#entrar-google')).toBeEnabled(); await page.locator('#entrar-google').click();
     await expect(page.locator('#estado-sincronizacao')).toHaveText('Sincronizado'); await page.locator('#fechar-ajustes').click();
     await context.setOffline(true);
     await page.locator('#adicionar-receita').click(); await page.locator('#receita-nome').fill('Synthetic upgrade'); await page.locator('#receita-valor').fill('19');
