@@ -3114,3 +3114,34 @@ dialog#dialogo-ajustes {
 @media (max-width: 360px) {
     .resumo-cabecalho .resumo-acoes-1120 { gap: 2px; }
 }
+
+/* Interface compacta: preserva os indicadores da Visão geral. */
+.acoes-financeiras-inicio { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.acoes-financeiras-inicio > button { min-width: 0; }
+body #lista-despesas .despesa, body #lista-receitas .receita {
+    display:grid; grid-template-columns: 24px minmax(0,1fr) auto;
+    grid-template-rows:auto; align-items:center; gap:8px; position:relative;
+    padding:8px; cursor:pointer;
+}
+body #lista-despesas .despesa > .pago-despesa,
+body #lista-receitas .receita > .recebido-receita {grid-column:1;grid-row:1;position:relative;z-index:2;}
+body #lista-despesas .despesa > .despesa-nome,
+body #lista-receitas .receita > .receita-identificacao {grid-column:2;grid-row:1;min-width:0;flex-wrap:wrap;}
+body #lista-despesas .despesa > .valor-despesa,
+body #lista-receitas .receita > .valor-receita {grid-column:3;grid-row:1;white-space:nowrap;}
+body #lista-despesas .despesa > .situacao,
+body #lista-receitas .receita > .situacao {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;}
+body #lista-despesas .despesa > .remover-despesa,
+body #lista-receitas .receita > .remover-receita {display:none;}
+body #lista-despesas .despesa > .editar-despesa,
+body #lista-receitas .receita > .editar-receita {
+    position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:1;cursor:pointer;
+}
+body #lista-despesas .despesa:focus-within,
+body #lista-receitas .receita:focus-within {outline:2px solid var(--primaria-texto);outline-offset:2px;}
+.opcoes-lancamento, .diagnostico-avancado {grid-column:1/-1;min-width:0;padding:8px 0;}
+.opcoes-lancamento > summary, .diagnostico-avancado > summary {cursor:pointer;min-height:44px;align-content:center;color:var(--texto-secundario);}
+.opcoes-lancamento[open] > label {margin-top:8px;}
+#form-receita .acoes-dialogo, #form-despesa .acoes-dialogo {flex-wrap:wrap;}
+#excluir-edicao-receita, #excluir-edicao-despesa {min-height:44px;}
+#excluir-edicao-receita[hidden], #excluir-edicao-despesa[hidden] {display:none!important;}
