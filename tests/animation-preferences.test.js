@@ -6,16 +6,20 @@ import { Script } from "node:vm";
 const ler = arquivo => readFileSync(new URL("../" + arquivo, import.meta.url), "utf8");
 const tipos = ["barras", "contadores", "mes", "botoes", "lancamentos", "cartoes3d", "skeleton"];
 
-test("Cubo 3D e sete controles independentes em Aparência", () => {
+test("Deslizamento horizontal sem cubo e sete controles independentes em Aparência", () => {
     const codigo = ler("published-site/cube3d-preview.js");
     assert.doesNotThrow(() => new Script(codigo));
     for (const tipo of tipos) assert.ok(codigo.includes('["' + tipo + '",'), tipo);
-    assert.match(codigo, /grupoAnimacoes\.append\(painel\)/);
+    assert.doesNotMatch(codigo, /grupoAnimacoes\.append\(painel\)|cubo3d-controle|startViewTransition|rotateY/);
+    assert.match(codigo, /translateX\(/);
+    assert.match(codigo, /Deslizamento entre meses/);
+    const css = ler("published-site/cube3d-preview.css");
+    assert.doesNotMatch(css, /finance-cube|rotateY\(|perspective:|cubo3d-controle/);
     assert.match(codigo, /painelAnimacoes\.append\(botaoAnimacoes, grupoAnimacoes\)/);
     assert.match(codigo, /linhaTema\.insertAdjacentElement\("afterend", painelAnimacoes\)/);
     assert.match(codigo, /botaoAnimacoes\.setAttribute\("aria-expanded", String\(expandir\)\)/);
     assert.match(codigo, /grupoAnimacoes\.hidden = true/);
-    assert.match(codigo, /localStorage\.setItem\(CHAVE, habilitado \? "ligado" : "desligado"\)/);
+    assert.match(codigo, /localStorage\.removeItem\("controleFinanceiro:cubo3d-preview"\)/);
     assert.match(codigo, /campo\.type = "checkbox"/);
     assert.match(codigo, /localStorage\.setItem\(CHAVE_ANIMACOES/);
     assert.match(codigo, /CustomEvent\("controle-financeiro:animacoes-atualizadas"/);
