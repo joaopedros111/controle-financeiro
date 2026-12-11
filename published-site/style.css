@@ -2763,7 +2763,7 @@ body .despesa, body .receita { padding-block: 4px; }
 }
 
 /* ==================================================
-   IDENTIDADE VISUAL 1.1.30
+   IDENTIDADE VISUAL 1.1.31
    Inspirada no MotoCore
    ================================================== */
 
@@ -2873,9 +2873,9 @@ textarea,
     dialog[open] { animation: cf-dialogo-entrada .18s ease-out; }
 }
 
-/* FIM IDENTIDADE VISUAL 1.1.30 */
+/* FIM IDENTIDADE VISUAL 1.1.31 */
 
-/* REFINAMENTO VISUAL 1.1.30 */
+/* REFINAMENTO VISUAL 1.1.31 */
 
 :root {
     --cf-raio-card: 32px;
@@ -2980,9 +2980,9 @@ dialog#dialogo-ajustes {
     }
 }
 
-/* FIM REFINAMENTO VISUAL 1.1.30 */
+/* FIM REFINAMENTO VISUAL 1.1.31 */
 
-/* 1.1.30 - alinhamento dos cabecalhos e marcadores financeiros. */
+/* 1.1.31 - alinhamento dos cabecalhos e marcadores financeiros. */
 #secao-despesas,
 #secao-entradas {
     --cf-section-inset: clamp(12px, 3.4vw, 20px);
@@ -3088,7 +3088,7 @@ dialog#dialogo-ajustes {
     #lista-receitas .receita > input.recebido-receita:checked::before { content: none; }
 }
 
-/* 1.1.30 - interface simplificada */
+/* 1.1.31 - interface simplificada */
 .acoes-financeiras-inicio {
     display: grid;
     gap: 8px;
@@ -3137,7 +3137,7 @@ body #lista-receitas .receita:focus-within {outline:2px solid var(--primaria-tex
 #excluir-edicao-receita, #excluir-edicao-despesa {min-height:44px;}
 #excluir-edicao-receita[hidden], #excluir-edicao-despesa[hidden] {display:none!important;}
 
-/* 1.1.30: abertura estável e ajustes de apresentação. */
+/* 1.1.31: abertura estável e ajustes de apresentação. */
 body dialog[open] {
     transform: translate(-50%, -50%);
     scale: 1;
@@ -3184,3 +3184,58 @@ body #dialogo-ajustes [aria-labelledby="titulo-tela-inicial"] input[type="checkb
     outline-offset: 3px;
 }
 body #dialogo-ajustes .ajustes-secao-grupo:has([aria-labelledby="titulo-sincronizacao"]) { margin-top: 16px; }
+
+/* 1.1.31: alinhamento de controles e acabamento glass MotoCore 10%. */
+body #dialogo-ajustes [aria-labelledby="titulo-tela-inicial"] .ajuste-alternancia {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    min-height:44px;
+    padding-block:10px;
+    padding-inline:12px;
+}
+body #dialogo-ajustes [aria-labelledby="titulo-tela-inicial"] .ajuste-alternancia > span {
+    margin:0;
+    padding:0;
+    line-height:1.4;
+}
+body #dialogo-ajustes [aria-labelledby="titulo-tela-inicial"] .ajuste-alternancia input { align-self:center; }
+body #dialogo-ajustes #idioma-interface,
+body #dialogo-ajustes #moeda-interface,
+body #dialogo-ajustes #escopo-csv {
+    border-radius:999px;
+    min-height:44px;
+    padding-inline:14px;
+}
+body .visao-geral .acoes-financeiras-inicio {
+    padding:0;
+    margin-block-start:var(--densidade-panorama-gap, 6px);
+    margin-block-end:0;
+    gap:var(--densidade-panorama-gap, 6px);
+}
+/* Mesmo brilho de 10% do MotoCore; preserva cor base, geometria e foco. */
+:root {
+    --cf-glass-image:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.008) 35%,transparent 55%,rgba(0,0,0,.02) 100%);
+    --cf-glass-shadow:inset 0 1.5px 2px rgba(255,255,255,.09),inset 0 -3px 5px rgba(0,0,0,.04),0 5px 12px rgba(0,0,0,.025);
+}
+body :is(button:not(.editar-despesa):not(.editar-receita):not(:disabled), .ajuste-alternancia, .despesa[data-id], .receita[data-id], .despesa-grupo-topo, .opcoes-lancamento > summary, .diagnostico-avancado > summary),
+body .acoes-financeiras-inicio > button:hover,
+body #dialogo-ajustes .btn-secundario:hover {
+    background-image:var(--cf-glass-image);
+    box-shadow:var(--cf-glass-shadow);
+}
+body :is(#idioma-interface,#moeda-interface,#escopo-csv,.periodo select) {
+    background-image:var(--cf-glass-image);
+    box-shadow:var(--cf-glass-shadow);
+}
+body :is(.categorias-retratil > summary,.opcoes-lancamento > summary,.diagnostico-avancado > summary) {
+    border-radius:var(--cf-raio-indicador);
+    background-image:var(--cf-glass-image);
+}
+body #abrir-ajustes {
+    background-image:var(--cf-glass-image);
+    box-shadow:var(--cf-glass-shadow),0 8px 24px color-mix(in srgb,var(--primaria) 40%,transparent);
+}
+@media (forced-colors:active) {
+    body button,body .ajuste-alternancia,body .despesa[data-id],body .receita[data-id] {background-image:none;box-shadow:none;}
+}
