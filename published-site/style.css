@@ -3396,3 +3396,22 @@ body .periodo {
 body .periodo :is(#mes-anterior,#mes-proximo) {
     border-radius:50%;
 }
+
+/* 1.1.36 — máscara da cor da página atrás da barra.
+   O cartão que passa por baixo não pode aparecer nos cantos da cápsula. */
+body main.container > .periodo-protecao {
+    position:sticky;
+    top:0;
+    z-index:20;
+    min-width:0;
+    isolation:isolate;
+    background:var(--fundo);
+}
+body .periodo-protecao > .periodo {
+    position:relative;
+    top:auto;
+    z-index:auto;
+    margin:0;
+    width:100%;
+    border-radius:999px;
+}
