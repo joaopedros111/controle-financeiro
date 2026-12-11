@@ -2074,6 +2074,19 @@ function salvarReceita() {
 
 ui.adicionarReceita.addEventListener("click", () => abrirDialogoReceita(null));
 
+// O cartão inteiro recolhe/expande; controles e lançamentos mantêm suas ações.
+for (const id of ["secao-despesas", "secao-entradas"]) {
+    const secao = $(id);
+    const botao = secao.querySelector("button.bloco-retrair");
+    secao.addEventListener("click", (evento) => {
+        if (!(evento.target instanceof Element) || evento.defaultPrevented) return;
+        if (evento.target.closest("button, input, select, textarea, label, a, summary, [role=button], .despesa[data-id], .receita[data-id]")) return;
+        if (window.getSelection()?.toString()) return;
+        botao.click();
+    });
+}
+
+
 document.querySelectorAll(".bloco-retrair").forEach((botao) => {
     botao.addEventListener("click", () => {
         const expandido = botao.getAttribute("aria-expanded") === "true";
