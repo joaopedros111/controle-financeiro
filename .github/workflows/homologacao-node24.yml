@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   incorporar-candidata:
-    if: github.event_name == 'pull_request' && github.head_ref == 'fix/homologacao-1.1.29' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'pull_request' && github.head_ref == 'fix/modais-interface-1.1.30' && github.event.pull_request.head.repo.full_name == github.repository
     needs: homologacao
     runs-on: ubuntu-latest
     permissions:
@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: fix/homologacao-1.1.29
+          ref: fix/modais-interface-1.1.30
           fetch-depth: 0
       - name: Confirmar HEAD e base homologados
         env:
@@ -38,32 +38,32 @@ jobs:
           git merge-base --is-ancestor "$EXPECTED_BASE" HEAD
       - uses: actions/download-artifact@v4
         with:
-          name: candidata-1.1.29
+          name: candidata-1.1.30
           path: ${{ runner.temp }}/candidata
       - name: Incorporar somente os arquivos aprovados
         run: |
           set -euo pipefail
           candidate="$RUNNER_TEMP/candidata"
-          test -f "$candidate/release-1.1.29.sha256"
-          test "$(node -p "require('$candidate/published-site/version.json').version")" = "1.1.29"
-          (cd "$candidate/published-site" && sha256sum -c ../release-1.1.29.sha256)
-          test "$(find "$candidate/published-site" -type f | wc -l)" -eq "$(wc -l < "$candidate/release-1.1.29.sha256")"
+          test -f "$candidate/release-1.1.30.sha256"
+          test "$(node -p "require('$candidate/published-site/version.json').version")" = "1.1.30"
+          (cd "$candidate/published-site" && sha256sum -c ../release-1.1.30.sha256)
+          test "$(find "$candidate/published-site" -type f | wc -l)" -eq "$(wc -l < "$candidate/release-1.1.30.sha256")"
           cp -a "$candidate/published-site/." published-site/
-          cp "$candidate/release-1.1.29.sha256" .
-          (cd published-site && sha256sum -c ../release-1.1.29.sha256)
-          test "$(find published-site -type f | wc -l)" -eq "$(wc -l < release-1.1.29.sha256)"
-          git add -- published-site release-1.1.29.sha256
+          cp "$candidate/release-1.1.30.sha256" .
+          (cd published-site && sha256sum -c ../release-1.1.30.sha256)
+          test "$(find published-site -type f | wc -l)" -eq "$(wc -l < release-1.1.30.sha256)"
+          git add -- published-site release-1.1.30.sha256
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'release: incorpora candidata 1.1.29 homologada'
-          git push origin HEAD:refs/heads/fix/homologacao-1.1.29
+          git commit -m 'release: incorpora candidata 1.1.30 homologada'
+          git push origin HEAD:refs/heads/fix/modais-interface-1.1.30
           git rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"
 
   homologacao:
     if: >-
-      (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/security/cofre-local-etapa1' || github.ref == 'refs/heads/fix/homologacao-1.1.29')) ||
-      (github.event_name == 'pull_request' && (github.head_ref == 'security/cofre-local-etapa1' || github.head_ref == 'feat/layout-arredondado-motocore' || github.head_ref == 'fix/homologacao-1.1.29') &&
+      (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/security/cofre-local-etapa1' || github.ref == 'refs/heads/fix/modais-interface-1.1.30')) ||
+      (github.event_name == 'pull_request' && (github.head_ref == 'security/cofre-local-etapa1' || github.head_ref == 'feat/layout-arredondado-motocore' || github.head_ref == 'fix/modais-interface-1.1.30') &&
        github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -150,27 +150,27 @@ jobs:
           node scripts/prepare-pages.mjs "$GITHUB_WORKSPACE" "$RUNNER_TEMP/homologacao/site" "$GITHUB_RUN_NUMBER" 2>&1 | tee "$RUNNER_TEMP/homologacao/logs/pages-build.log"
 
       - name: Preparar e verificar release candidata
-        if: github.head_ref == 'fix/homologacao-1.1.29' || github.ref == 'refs/heads/fix/homologacao-1.1.29'
+        if: github.head_ref == 'fix/modais-interface-1.1.30' || github.ref == 'refs/heads/fix/modais-interface-1.1.30'
         run: |
-          node scripts/prepare-release-1.1.29.mjs
-          (cd published-site && sha256sum -c ../release-1.1.29.sha256)
-          test "$(find published-site -type f | wc -l)" -eq "$(wc -l < release-1.1.29.sha256)"
+          node scripts/prepare-release-1.1.30.mjs
+          (cd published-site && sha256sum -c ../release-1.1.30.sha256)
+          test "$(find published-site -type f | wc -l)" -eq "$(wc -l < release-1.1.30.sha256)"
       - name: Preservar candidata preparada sem deploy
-        if: github.head_ref == 'fix/homologacao-1.1.29' || github.ref == 'refs/heads/fix/homologacao-1.1.29'
+        if: github.head_ref == 'fix/modais-interface-1.1.30' || github.ref == 'refs/heads/fix/modais-interface-1.1.30'
         uses: actions/upload-artifact@v4
         with:
-          name: candidata-1.1.29
+          name: candidata-1.1.30
           path: |
             published-site/
-            release-1.1.29.sha256
+            release-1.1.30.sha256
           include-hidden-files: true
           if-no-files-found: error
       - name: Testar interface da release em Chromium e WebKit
-        if: github.head_ref == 'fix/homologacao-1.1.29' || github.ref == 'refs/heads/fix/homologacao-1.1.29'
+        if: github.head_ref == 'fix/modais-interface-1.1.30' || github.ref == 'refs/heads/fix/modais-interface-1.1.30'
         env:
           CF_TEST_PUBLISHED_SITE: '1'
-          CF_EXPECTED_RELEASE: '1.1.29'
-        run: npm run test:e2e -- simplificacao-interface.spec.mjs interface-compacta.spec.mjs 2>&1 | tee "$RUNNER_TEMP/homologacao/logs/padronizacao-visual.log"
+          CF_EXPECTED_RELEASE: '1.1.30'
+        run: npm run test:e2e -- simplificacao-interface.spec.mjs interface-compacta.spec.mjs modais-estaveis.spec.mjs 2>&1 | tee "$RUNNER_TEMP/homologacao/logs/padronizacao-visual.log"
 
       - name: Auditorias completas e de producao
         if: always() && !cancelled()
