@@ -3310,3 +3310,34 @@ body :is(#dialogo-despesa,#dialogo-receita) .opcoes-lancamento > summary {
     border-radius:999px;
     align-content:center;
 }
+
+/* Marcadores de recebimento e pagamento: cápsula clicável e círculo. */
+body dialog .campo-check:has(> :is(#receita-recebido,#despesa-pago)) {
+    display:flex; align-items:center; gap:10px; min-height:44px;
+    padding:10px 16px; border-radius:999px;
+    background-image:var(--cf-glass-image); box-shadow:var(--cf-glass-shadow);
+    cursor:pointer;
+}
+body dialog :is(#receita-recebido,#despesa-pago) {
+    appearance:none; -webkit-appearance:none;
+    display:grid; place-content:center;
+    width:22px; height:22px; flex:0 0 22px; margin:0;
+    border:2px solid var(--borda-controle); border-radius:50%;
+    background:var(--superficie);
+}
+body dialog :is(#receita-recebido,#despesa-pago):checked {
+    background:var(--primaria); border-color:var(--primaria);
+}
+body dialog :is(#receita-recebido,#despesa-pago):checked::after {
+    content:""; width:5px; height:9px;
+    border:solid var(--texto-na-primaria); border-width:0 2px 2px 0;
+    transform:translateY(-1px) rotate(45deg);
+}
+body dialog :is(#receita-recebido,#despesa-pago):focus-visible {
+    outline:2px solid var(--primaria-texto); outline-offset:3px;
+}
+@media (forced-colors:active) {
+    body dialog :is(#receita-recebido,#despesa-pago) {appearance:auto;-webkit-appearance:auto;}
+    body dialog :is(#receita-recebido,#despesa-pago):checked::after {content:none;}
+    body dialog .campo-check:has(> :is(#receita-recebido,#despesa-pago)) {background-image:none;box-shadow:none;}
+}
