@@ -13,7 +13,7 @@ test('whole title toggles and settings shells are rounded',async({context,page})
   await expect(b).toHaveCSS('border-radius','999px');
   await expect(b.locator('svg')).toHaveCSS('box-shadow','none');
  }
- await expect(page.locator('#titulo-grafico')).toHaveCSS('padding-left','12px');
+ await expect(page.locator('#titulo-grafico')).toHaveCSS('padding-left','14px');
  await page.locator('#abrir-ajustes').click();
  for(const id of ['idioma-interface','moeda-interface','escopo-csv']){
   await expect(page.locator('label[for="'+id+'"]')).toHaveCSS('border-radius','999px');
