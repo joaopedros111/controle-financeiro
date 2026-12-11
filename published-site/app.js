@@ -1975,6 +1975,9 @@ function abrirDialogoReceita(id) {
 
 
 
+    $("excluir-edicao-receita").hidden = !receita;
+    $("opcoes-receita").open = false;
+    $("opcoes-receita").hidden = Boolean(receita);
     abrirDialogoModal(ui.dialogoReceita);
 
 }
@@ -2119,32 +2122,7 @@ ui.listaReceitas.addEventListener("change", (evento) => {
     ui.listaReceitas.querySelector('.receita[data-id="' + receita.id + '"] .recebido-receita')?.focus();
 });
 
-ui.listaReceitas.addEventListener("click", (evento) => {
-
-
-
-    const editar = evento.target.closest(".editar-receita");
-
-
-
-    if (editar) {
-
-        abrirDialogoReceita(editar.closest(".receita").dataset.id);
-
-        return;
-
-    }
-
-    const remover = evento.target.closest(".remover-receita");
-
-
-
-    if (!remover) return;
-
-
-
-    const id = remover.closest(".receita").dataset.id;
-
+function removerLancamentoReceita(id) {
     const receita = obterMes().receitas.find((r) => r.id === id);
 
 
@@ -2163,6 +2141,17 @@ ui.listaReceitas.addEventListener("click", (evento) => {
     const removida = excluirReceita(estado.meses, chaveAtual(), id);
     if (removida) registrarRemocao([{ ...removida, lista: "receitas" }], "Entrada removida.");
 
+}
+ui.listaReceitas.addEventListener("click", evento => {
+    const linha = evento.target.closest(".receita[data-id]");
+    if (!linha || evento.target.closest("input, label, a, select, textarea, button.remover-receita")) return;
+    abrirDialogoReceita(linha.dataset.id);
+});
+$("excluir-edicao-receita").addEventListener("click", () => {
+    if (!receitaEmEdicao) return;
+    const id = receitaEmEdicao;
+    ui.dialogoReceita.close();
+    removerLancamentoReceita(id);
 });
 
 
@@ -2368,6 +2357,9 @@ function abrirDialogoDespesa(id) {
 
 
 
+    $("excluir-edicao-despesa").hidden = !despesa;
+    $("opcoes-despesa").open = false;
+    $("opcoes-despesa").hidden = Boolean(despesa);
     abrirDialogoModal(ui.dialogoDespesa);
 
 }
@@ -2747,34 +2739,7 @@ ui.listaDespesas.addEventListener("change", (evento) => {
 
 
 
-ui.listaDespesas.addEventListener("click", (evento) => {
-
-
-
-    const editar = evento.target.closest(".editar-despesa");
-
-
-
-    if (editar) {
-
-        abrirDialogoDespesa(editar.closest(".despesa").dataset.id);
-
-        return;
-
-    }
-
-
-
-    const remover = evento.target.closest(".remover-despesa");
-
-
-
-    if (!remover) return;
-
-
-
-    const id = remover.closest(".despesa").dataset.id;
-
+function removerLancamentoDespesa(id) {
     const despesa = obterMes().despesas.find((d) => d.id === id);
 
 
@@ -2799,6 +2764,17 @@ ui.listaDespesas.addEventListener("click", (evento) => {
 
     removerSelecao("despesas", [{ chave: chaveAtual(), item: despesa }], "Despesa removida.");
 
+}
+ui.listaDespesas.addEventListener("click", evento => {
+    const linha = evento.target.closest(".despesa[data-id]");
+    if (!linha || evento.target.closest("input, label, a, select, textarea, button.remover-despesa")) return;
+    abrirDialogoDespesa(linha.dataset.id);
+});
+$("excluir-edicao-despesa").addEventListener("click", () => {
+    if (!despesaEmEdicao) return;
+    const id = despesaEmEdicao;
+    ui.dialogoDespesa.close();
+    removerLancamentoDespesa(id);
 });
 
 
@@ -4245,7 +4221,7 @@ function prepararInterfaceInicial() {
     aplicarPreferenciasMenu();
     aplicarPrivacidade();
     atualizarDiagnostico();
-    iniciarCartoes3D();
+    // Profundidade dos cartões removida para manter a interface plana.
     return abrirSecaoInicial();
 }
 const telaInicialAplicada = prepararInterfaceInicial();

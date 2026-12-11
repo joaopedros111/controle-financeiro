@@ -164,8 +164,8 @@
     </details>
 </section>
 <div class="acoes-financeiras-inicio" aria-label="Categorias e orçamentos">
-    <button id="abrir-categorias-orcamento" class="btn btn-secundario" type="button">Gerenciar categorias</button>
-    <button id="abrir-limites-orcamento" class="btn btn-secundario" type="button">Configurar limites de orçamento</button>
+    <button id="abrir-categorias-orcamento" class="btn btn-secundario" type="button" aria-label="Gerenciar categorias">Categorias</button>
+    <button id="abrir-limites-orcamento" class="btn btn-secundario" type="button" aria-label="Configurar limites de orçamento">Limites</button>
 </div>
 </div>
         <!-- Despesas -->
@@ -324,20 +324,20 @@
             </div>
             <p id="descricao-historico-recuperacao" class="nota">Baixa uma cópia das alterações concorrentes preservadas para recuperação.</p>
             <input id="arquivo-backup" type="file" accept="application/json,.json" hidden>
-            <p id="diagnostico-dados" class="nota" aria-live="polite"></p>
-            <p id="ultima-operacao-dados" class="nota"></p>
+            <details class="diagnostico-avancado"><summary>Detalhes técnicos</summary><p id="diagnostico-dados" class="nota" aria-live="polite"></p>
+            <p id="ultima-operacao-dados" class="nota"></p></details>
             <p class="nota">Na conta Google, importar adiciona os dados do backup e sincroniza automaticamente, sem excluir dados ausentes do arquivo.</p>
         </section>
         </div>
         <div class="ajustes-secao-grupo">
         <section class="ajustes-secao" aria-labelledby="titulo-sobre">
-            <h3 id="titulo-sobre">Sobre e diagnóstico</h3>
+            <h3 id="titulo-sobre">Sobre o aplicativo</h3>
             <p class="nota">Nome: Controle Financeiro</p>
             <p class="nota">Versão instalada: <strong id="versao-instalada">Consultando…</strong></p>
-            <p class="nota">Versão publicada: <strong id="versao-publicada">Não verificada</strong></p>
+            <details class="diagnostico-avancado"><summary>Detalhes técnicos</summary><p class="nota">Versão publicada: <strong id="versao-publicada">Não verificada</strong></p>
             <p class="nota">Última verificação: <span id="data-verificacao-atualizacao">Não registrada.</span></p>
             <p class="nota">Resultado: <span id="resultado-verificacao-atualizacao">Não verificada.</span></p>
-            <p id="diagnostico-app" class="nota"></p>
+            <p id="diagnostico-app" class="nota"></p></details>
         </section>
         <section class="ajustes-secao" aria-labelledby="titulo-atualizacoes">
             <h3 id="titulo-atualizacoes">Atualizações</h3>
@@ -417,7 +417,7 @@
 
 
 
-                <label class="campo" id="campo-tipo">
+                <details id="opcoes-despesa" class="opcoes-lancamento"><summary>Mais opções</summary><label class="campo" id="campo-tipo">
 
                     <span>Repetição</span>
 
@@ -445,7 +445,7 @@
 
                     <small class="dica">O valor acima é o de cada parcela. As demais entram nos meses seguintes.</small>
 
-                </label>
+                </label></details>
 
 
 
@@ -473,6 +473,7 @@
 
             <div class="acoes acoes-dialogo">
 
+                <button id="excluir-edicao-despesa" class="btn btn-perigo" type="button" hidden>Excluir</button>
                 <button id="cancelar-despesa" class="btn btn-secundario" type="button">Cancelar</button>
 
                 <button class="btn btn-primario" type="submit">Salvar</button>
@@ -553,10 +554,10 @@
                     <input id="receita-recebido" type="checkbox">
                     <span>Entrada recebida</span>
                 </label>
-                <label class="campo-check" id="campo-repetir-receita" hidden>
+                <details id="opcoes-receita" class="opcoes-lancamento"><summary>Mais opções</summary><label class="campo-check" id="campo-repetir-receita" hidden>
                     <input id="receita-repetir" type="checkbox">
                     <span>Repetir mensalmente por 12 meses</span>
-                </label>
+                </label></details>
 
             </div>
 
@@ -564,6 +565,7 @@
 
             <div class="acoes acoes-dialogo">
 
+                <button id="excluir-edicao-receita" class="btn btn-perigo" type="button" hidden>Excluir</button>
                 <button id="cancelar-receita" class="btn btn-secundario" type="button">Cancelar</button>
 
                 <button class="btn btn-primario" type="submit">Salvar</button>
