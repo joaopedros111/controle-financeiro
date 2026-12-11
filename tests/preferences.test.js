@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { apresentarValorFinanceiro, calcularEspacamentosDensidade, normalizarPreferenciasMenu, resolverTelaInicial } from "../preferences.js";
+import { apresentarValorFinanceiro, calcularEspacamentosDensidade, normalizarPreferenciasMenu, resolverTelaInicial } from "../published-site/preferences.js";
 import { criarArmazenamento } from "../storage.js";
 
 test("preferências antigas ou inválidas mantêm defaults sem quebrar opções existentes", () => {
@@ -11,9 +11,9 @@ test("preferências antigas ou inválidas mantêm defaults sem quebrar opções 
         escopoCsv: "invalido", mostrarGraficos: false, ocultarAoIniciar: true
     });
     assert.equal(preferencia.posicao, "centro");
-    assert.equal(preferencia.transparencia, 80);
+    assert.equal(preferencia.transparencia, 20);
     assert.equal(preferencia.x, null);
-    assert.equal(preferencia.densidade, 50);
+    assert.equal(preferencia.densidade, 0);
     assert.equal(preferencia.telaInicial, "resumo");
     assert.equal(preferencia.ultimoPeriodo, null);
     assert.equal(preferencia.escopoCsv, "mes");
@@ -21,17 +21,17 @@ test("preferências antigas ou inválidas mantêm defaults sem quebrar opções 
     assert.equal(preferencia.ocultarAoIniciar, true);
 });
 
-test("densidade contínua normaliza limites e mapeia os níveis antigos", () => {
-    assert.equal(normalizarPreferenciasMenu({}).densidade, 50);
+test("densidade fixa ignora valores antigos", () => {
+    assert.equal(normalizarPreferenciasMenu({}).densidade, 0);
     assert.equal(normalizarPreferenciasMenu({ densidade: -10 }).densidade, 0);
-    assert.equal(normalizarPreferenciasMenu({ densidade: 130 }).densidade, 100);
-    assert.equal(normalizarPreferenciasMenu({ densidade: 62.7 }).densidade, 63);
-    assert.equal(normalizarPreferenciasMenu({ densidade: "inválida" }).densidade, 50);
+    assert.equal(normalizarPreferenciasMenu({ densidade: 130 }).densidade, 0);
+    assert.equal(normalizarPreferenciasMenu({ densidade: 62.7 }).densidade, 0);
+    assert.equal(normalizarPreferenciasMenu({ densidade: "inválida" }).densidade, 0);
     for (const [legada, posicao] of [
         ["muito-compacta", 0], ["compacta", 25], ["padrao", 50],
         ["confortavel", 75], ["muito-confortavel", 100]
     ]) {
-        assert.equal(normalizarPreferenciasMenu({ densidade: legada }).densidade, posicao);
+        assert.equal(normalizarPreferenciasMenu({ densidade: legada }).densidade, 0);
     }
 });
 
@@ -95,7 +95,7 @@ test("preferências de visibilidade são independentes e persistem após recarre
     assert.equal(restauradas.mostrarResumo, false);
     assert.equal(restauradas.mostrarDespesas, true);
     assert.equal(restauradas.mostrarEntradas, false);
-    assert.equal(restauradas.densidade, 75);
+    assert.equal(restauradas.densidade, 0);
     assert.equal(restauradas.mostrarGraficos, false);
     assert.equal(restauradas.telaInicial, "graficos");
     assert.deepEqual(
@@ -104,7 +104,7 @@ test("preferências de visibilidade são independentes e persistem após recarre
     );
 });
 
-test("posição personalizada do slider de densidade persiste após recarregar", () => {
+test("densidade permanece fixa após recarregar", () => {
     const dados = new Map();
     const local = {
         getItem: (chave) => dados.get(chave) ?? null,
@@ -114,29 +114,29 @@ test("posição personalizada do slider de densidade persiste após recarregar",
     const chave = "controleFinanceiro:preferencias-menu";
     const preferencias = normalizarPreferenciasMenu({ densidade: 37 });
 
-    assert.equal(preferencias.densidade, 37);
+    assert.equal(preferencias.densidade, 0);
     assert.equal(criarArmazenamento(local).escreverJson(chave, preferencias), true);
-    assert.equal(normalizarPreferenciasMenu(criarArmazenamento(local).lerJson(chave)).densidade, 37);
+    assert.equal(normalizarPreferenciasMenu(criarArmazenamento(local).lerJson(chave)).densidade, 0);
 });
 
-test("preferência válida de posição, transparência, tela e período é preservada", () => {
+test("preferências financeiras preservadas e aparência fixa", () => {
     const preferencia = normalizarPreferenciasMenu({
         posicao: "arrastavel", transparencia: 34, x: 50, y: 90,
         densidade: "compacta", telaInicial: "lancamentos", referenciaMes: "ultimo",
         ultimoPeriodo: "2026-09", escopoCsv: "todos"
     });
 
-    test("tamanho do botão usa default e limites seguros", () => {
-        assert.equal(normalizarPreferenciasMenu({}).tamanhoBotao, 58);
-        assert.equal(normalizarPreferenciasMenu({ tamanhoBotao: 20 }).tamanhoBotao, 44);
-        assert.equal(normalizarPreferenciasMenu({ tamanhoBotao: 100 }).tamanhoBotao, 76);
-        assert.equal(normalizarPreferenciasMenu({ tamanhoBotao: "invalido" }).tamanhoBotao, 58);
-        assert.equal(normalizarPreferenciasMenu({ tamanhoBotao: 63.7 }).tamanhoBotao, 64);
+    test("tamanho do botão permanece 60px", () => {
+        assert.equal(normalizarPreferenciasMenu({}).tamanhoBotao, 60);
+        assert.equal(normalizarPreferenciasMenu({ tamanhoBotao: 20 }).tamanhoBotao, 60);
+        assert.equal(normalizarPreferenciasMenu({ tamanhoBotao: 100 }).tamanhoBotao, 60);
+        assert.equal(normalizarPreferenciasMenu({ tamanhoBotao: "invalido" }).tamanhoBotao, 60);
+        assert.equal(normalizarPreferenciasMenu({ tamanhoBotao: 63.7 }).tamanhoBotao, 60);
     });
-    assert.equal(preferencia.posicao, "arrastavel");
-    assert.equal(preferencia.transparencia, 34);
-    assert.equal(preferencia.x, 50);
-    assert.equal(preferencia.densidade, 25);
+    assert.equal(preferencia.posicao, "centro");
+    assert.equal(preferencia.transparencia, 20);
+    assert.equal(preferencia.x, null);
+    assert.equal(preferencia.densidade, 0);
     assert.equal(preferencia.telaInicial, "lancamentos");
     assert.equal(preferencia.ultimoPeriodo, "2026-09");
     assert.equal(preferencia.escopoCsv, "todos");
@@ -216,7 +216,7 @@ test("preferências existentes permanecem intactas ao normalizar a tela inicial"
         assert.equal(criarArmazenamento(local).escreverJson(chave, antes), true);
 
         const depois = normalizarPreferenciasMenu(criarArmazenamento(local).lerJson(chave));
-        assert.equal(depois.densidade, 25);
+        assert.equal(depois.densidade, 0);
         assert.equal(depois.mostrarGraficos, false);
         assert.equal(depois.ocultarAoIniciar, true);
         assert.equal(depois.telaInicial, "graficos");
@@ -225,7 +225,7 @@ test("preferências existentes permanecem intactas ao normalizar a tela inicial"
         assert.equal(depois.versaoPublicada, "1.1.0");
     });
     assert.equal(preferencias.ocultarAoIniciar, true);
-    assert.equal(preferencias.densidade, 25);
+    assert.equal(preferencias.densidade, 0);
     assert.equal(preferencias.mostrarGraficos, false);
     assert.equal(preferencias.referenciaMes, "ultimo");
     assert.equal(preferencias.ultimoPeriodo, "2026-09");
@@ -259,7 +259,7 @@ test("preferência de início oculto persiste após recarregar e preserva as dem
 
     const recarregado = normalizarPreferenciasMenu(criarArmazenamento(local).lerJson(chave));
     assert.equal(recarregado.ocultarAoIniciar, true);
-    assert.equal(recarregado.densidade, 25);
+    assert.equal(recarregado.densidade, 0);
     assert.equal(recarregado.mostrarGraficos, false);
     assert.equal(recarregado.referenciaMes, "ultimo");
     assert.equal(recarregado.ultimoPeriodo, "2026-09");
@@ -298,6 +298,6 @@ test("ocultação financeira também mascara gasto, limite e restante do orçame
 test("preferências antigas ou incompletas mantêm valores visíveis por padrão", () => {
     const antigas = normalizarPreferenciasMenu({ densidade: "confortavel" });
     assert.equal(antigas.ocultarAoIniciar, false);
-    assert.equal(antigas.densidade, 75);
-    assert.equal(antigas.transparencia, 45);
+    assert.equal(antigas.densidade, 0);
+    assert.equal(antigas.transparencia, 20);
 });
