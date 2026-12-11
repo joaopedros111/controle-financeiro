@@ -7,8 +7,8 @@ test('refined controls use MotoCore glass, symmetric spacing and pill selectors'
  for(const width of [320,375,414,768]){
   await page.setViewportSize({width,height:896});
   const buttons=page.locator('.acoes-financeiras-inicio');
-  await expect(buttons).toHaveCSS('padding-left','0px');
-  await expect(buttons).toHaveCSS('padding-right','0px');
+  await expect(buttons).toHaveCSS('padding-left','14px');
+  await expect(buttons).toHaveCSS('padding-right','14px');
   const alignment=await buttons.evaluate(e=>{
     const b=e.getBoundingClientRect(),p=e.closest('.categorias-retratil').getBoundingClientRect();
     return Math.max(Math.abs(b.left-p.left),Math.abs(b.right-p.right));
