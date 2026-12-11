@@ -2763,7 +2763,7 @@ body .despesa, body .receita { padding-block: 4px; }
 }
 
 /* ==================================================
-   IDENTIDADE VISUAL 1.1.32
+   IDENTIDADE VISUAL 1.1.33
    Inspirada no MotoCore
    ================================================== */
 
@@ -2873,9 +2873,9 @@ textarea,
     dialog[open] { animation: cf-dialogo-entrada .18s ease-out; }
 }
 
-/* FIM IDENTIDADE VISUAL 1.1.32 */
+/* FIM IDENTIDADE VISUAL 1.1.33 */
 
-/* REFINAMENTO VISUAL 1.1.32 */
+/* REFINAMENTO VISUAL 1.1.33 */
 
 :root {
     --cf-raio-card: 32px;
@@ -2980,9 +2980,9 @@ dialog#dialogo-ajustes {
     }
 }
 
-/* FIM REFINAMENTO VISUAL 1.1.32 */
+/* FIM REFINAMENTO VISUAL 1.1.33 */
 
-/* 1.1.32 - alinhamento dos cabecalhos e marcadores financeiros. */
+/* 1.1.33 - alinhamento dos cabecalhos e marcadores financeiros. */
 #secao-despesas,
 #secao-entradas {
     --cf-section-inset: clamp(12px, 3.4vw, 20px);
@@ -3088,7 +3088,7 @@ dialog#dialogo-ajustes {
     #lista-receitas .receita > input.recebido-receita:checked::before { content: none; }
 }
 
-/* 1.1.32 - interface simplificada */
+/* 1.1.33 - interface simplificada */
 .acoes-financeiras-inicio {
     display: grid;
     gap: 8px;
@@ -3137,7 +3137,7 @@ body #lista-receitas .receita:focus-within {outline:2px solid var(--primaria-tex
 #excluir-edicao-receita, #excluir-edicao-despesa {min-height:44px;}
 #excluir-edicao-receita[hidden], #excluir-edicao-despesa[hidden] {display:none!important;}
 
-/* 1.1.32: abertura estável e ajustes de apresentação. */
+/* 1.1.33: abertura estável e ajustes de apresentação. */
 body dialog[open] {
     transform: translate(-50%, -50%);
     scale: 1;
@@ -3185,7 +3185,7 @@ body #dialogo-ajustes [aria-labelledby="titulo-tela-inicial"] input[type="checkb
 }
 body #dialogo-ajustes .ajustes-secao-grupo:has([aria-labelledby="titulo-sincronizacao"]) { margin-top: 16px; }
 
-/* 1.1.32: alinhamento de controles e acabamento glass MotoCore 10%. */
+/* 1.1.33: alinhamento de controles e acabamento glass MotoCore 10%. */
 body #dialogo-ajustes [aria-labelledby="titulo-tela-inicial"] .ajuste-alternancia {
     display:flex;
     align-items:center;
@@ -3240,7 +3240,7 @@ body #abrir-ajustes {
     body button,body .ajuste-alternancia,body .despesa[data-id],body .receita[data-id] {background-image:none;box-shadow:none;}
 }
 
-/* 1.1.32 — acabamento das superfícies interativas no iOS. */
+/* 1.1.33 — acabamento das superfícies interativas no iOS. */
 body :is(#secao-despesas,#secao-entradas) .bloco-titulo-retratil h2 { min-width:0; }
 body :is(#secao-despesas,#secao-entradas) .bloco-titulo-retratil .bloco-retrair {
     display:inline-flex; align-items:center; justify-content:space-between;
@@ -3271,4 +3271,73 @@ body #dialogo-ajustes .diagnostico-avancado > summary {
 @media(max-width:360px){
  body :is(#secao-despesas,#secao-entradas) .bloco-titulo-retratil .bloco-retrair {padding-inline:6px;}
  body #dialogo-ajustes label:is([for="idioma-interface"],[for="moeda-interface"],[for="escopo-csv"]) {padding-inline:16px;}
+}
+
+/* 1.1.33 — glass uniforme, sem brilho duplicado nas linhas de despesas. */
+body #dialogo-ajustes label:is([for="idioma-interface"],[for="moeda-interface"],[for="escopo-csv"]),
+body .visao-geral .indicadores > div,
+body .visao-geral .resumo-compromisso,
+body .visao-geral,
+body :is(#secao-despesas,#secao-entradas),
+body button:not(.editar-despesa):not(.editar-receita):not(.grafico-hit) {
+    background-image:var(--cf-glass-image);
+    box-shadow:var(--cf-glass-shadow);
+}
+body .visao-geral .grafico-bloco { background-image:none; }
+body :is(#secao-despesas,#secao-entradas) {cursor:pointer;}
+body :is(#secao-despesas,#secao-entradas) .bloco-titulo-retratil .bloco-retrair {
+    background-image:none; box-shadow:none;
+}
+body #lista-despesas :is(.despesa[data-id],.despesa-nome,.despesa-nome > *, .editar-despesa) {
+    background-image:none; box-shadow:none;
+}
+body #lista-despesas .despesa-nome {background-color:transparent;}
+body #lista-despesas .despesa-grupo-topo {border-radius:var(--cf-raio-categoria);}
+body .visao-geral .visao-geral-retrair {background:none;box-shadow:none;}
+body #abrir-ajustes {box-shadow:var(--cf-glass-shadow),0 8px 24px color-mix(in srgb,var(--primaria) 40%,transparent);}
+@media (forced-colors:active) {
+ body :is(button,.visao-geral,.visao-geral .indicadores > div,.visao-geral .resumo-compromisso,#secao-despesas,#secao-entradas,#dialogo-ajustes .ajuste-linha) {background-image:none;box-shadow:none;}
+}
+
+/* Mais opções: mesma cápsula e respiro de Detalhes técnicos. */
+body :is(#dialogo-despesa,#dialogo-receita) .opcoes-lancamento {
+    padding-block:8px;
+}
+body :is(#dialogo-despesa,#dialogo-receita) .opcoes-lancamento > summary {
+    box-sizing:border-box;
+    min-height:44px;
+    padding:10px 16px;
+    border-radius:999px;
+    align-content:center;
+}
+
+/* Marcadores de recebimento e pagamento: cápsula clicável e círculo. */
+body dialog .campo-check:has(> :is(#receita-recebido,#despesa-pago)) {
+    display:flex; align-items:center; gap:10px; min-height:44px;
+    padding:10px 16px; border-radius:999px;
+    background-image:var(--cf-glass-image); box-shadow:var(--cf-glass-shadow);
+    cursor:pointer;
+}
+body dialog :is(#receita-recebido,#despesa-pago) {
+    appearance:none; -webkit-appearance:none;
+    display:grid; place-content:center;
+    width:22px; height:22px; flex:0 0 22px; margin:0;
+    border:2px solid var(--borda-controle); border-radius:50%;
+    background:var(--superficie);
+}
+body dialog :is(#receita-recebido,#despesa-pago):checked {
+    background:var(--primaria); border-color:var(--primaria);
+}
+body dialog :is(#receita-recebido,#despesa-pago):checked::after {
+    content:""; width:5px; height:9px;
+    border:solid var(--texto-na-primaria); border-width:0 2px 2px 0;
+    transform:translateY(-1px) rotate(45deg);
+}
+body dialog :is(#receita-recebido,#despesa-pago):focus-visible {
+    outline:2px solid var(--primaria-texto); outline-offset:3px;
+}
+@media (forced-colors:active) {
+    body dialog :is(#receita-recebido,#despesa-pago) {appearance:auto;-webkit-appearance:auto;}
+    body dialog :is(#receita-recebido,#despesa-pago):checked::after {content:none;}
+    body dialog .campo-check:has(> :is(#receita-recebido,#despesa-pago)) {background-image:none;box-shadow:none;}
 }
