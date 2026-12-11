@@ -2,7 +2,7 @@
 <html lang="pt-BR" class="app-inicializando">
 <head>
     <meta charset="UTF-8">
-    <meta name="app-version" content="1.1.31">
+    <meta name="app-version" content="1.1.32">
 
     <!-- Mobile: escala correta + respeito às áreas seguras do iPhone/Android -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -12,10 +12,10 @@
     <meta name="description" content="Controle suas entradas e despesas por mês, categorias, pagamentos e parcelas.">
     <title>Controle Financeiro</title>
 
-    <link rel="manifest" href="manifest.json?_release=1.1.31">
+    <link rel="manifest" href="manifest.json?_release=1.1.32">
 
-    <link rel="icon" href="icons/icon-192.png?_release=1.1.31">
-    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?_release=1.1.31">
+    <link rel="icon" href="icons/icon-192.png?_release=1.1.32">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?_release=1.1.32">
 
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -35,9 +35,9 @@
         try { localStorage.removeItem("controleFinanceiro:animacoes-interface-v1"); } catch {}
     </script>
 
-    <link rel="stylesheet" href="style.css?_release=1.1.31">
-    <link rel="stylesheet" href="controls.css?_release=1.1.31">
-    <link rel="stylesheet" href="cube3d-preview.css?_release=1.1.31">
+    <link rel="stylesheet" href="style.css?_release=1.1.32">
+    <link rel="stylesheet" href="controls.css?_release=1.1.32">
+    <link rel="stylesheet" href="cube3d-preview.css?_release=1.1.32">
 </head>
 
 
@@ -172,12 +172,7 @@
 
 <section id="secao-despesas" class="bloco despesas" aria-labelledby="titulo-despesas">
     <div class="bloco-topo">
-        <div class="bloco-titulo-retratil">
-            <h2 id="titulo-despesas">Despesas do mês</h2>
-        <button class="bloco-retrair" type="button" data-registra-tela="lancamentos" aria-expanded="false" aria-controls="conteudo-despesas" aria-label="Expandir despesas">
-                <svg class="bloco-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5"/></svg>
-            </button>
-        </div>
+        <div class="bloco-titulo-retratil"><h2 id="titulo-despesas"><button class="bloco-retrair" type="button" data-registra-tela="lancamentos" aria-expanded="false" aria-controls="conteudo-despesas" aria-label="Expandir despesas"><span>Despesas do mês</span><svg class="bloco-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5"/></svg></button></h2></div>
         <div class="despesas-acoes-topo">
 
         <button id="adicionar-despesa" class="btn btn-primario" type="button">
@@ -202,12 +197,7 @@
 
 <section id="secao-entradas" class="bloco" aria-labelledby="titulo-receitas">
     <div class="bloco-topo">
-        <div class="bloco-titulo-retratil">
-            <h2 id="titulo-receitas">Entradas</h2>
-        <button class="bloco-retrair" type="button" data-registra-tela="lancamentos" aria-expanded="false" aria-controls="conteudo-receitas" aria-label="Expandir entradas">
-                <svg class="bloco-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5"/></svg>
-            </button>
-        </div>
+        <div class="bloco-titulo-retratil"><h2 id="titulo-receitas"><button class="bloco-retrair" type="button" data-registra-tela="lancamentos" aria-expanded="false" aria-controls="conteudo-receitas" aria-label="Expandir entradas"><span>Entradas</span><svg class="bloco-seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5"/></svg></button></h2></div>
         <button id="adicionar-receita" class="btn btn-primario" type="button">
             Adicionar
         </button>
@@ -606,7 +596,7 @@
 
     <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
 
-<script type="module" src="app.js?_release=1.1.31"></script>
+<script type="module" src="app.js?_release=1.1.32"></script>
 <script>
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
@@ -614,6 +604,6 @@
         });
     }
 </script>
-    <script src="cube3d-preview.js?_release=1.1.31" defer></script>
+    <script src="cube3d-preview.js?_release=1.1.32" defer></script>
 </body>
 </html>
