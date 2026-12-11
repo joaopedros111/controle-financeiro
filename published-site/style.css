@@ -3380,3 +3380,19 @@ body .visao-geral .categorias-retratil .resumo-compromisso {
 @media (forced-colors:active) {
     body .visao-geral .categorias-retratil {background-image:none;box-shadow:none;}
 }
+
+/* 1.1.35 — recorte real da cápsula sticky no WebKit/iOS.
+   O fundo é opaco; o blur da camada externa não é necessário para o glass. */
+body .periodo {
+    border-radius:999px;
+    background-clip:padding-box;
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+    overflow:hidden;
+    -webkit-clip-path:inset(0 round 999px);
+    clip-path:inset(0 round 999px);
+    isolation:isolate;
+}
+body .periodo :is(#mes-anterior,#mes-proximo) {
+    border-radius:50%;
+}
