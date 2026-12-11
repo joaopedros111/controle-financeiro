@@ -1,17 +1,17 @@
-import { migrarFonteDaConta } from './account-local-migration.js?_release=1.1.26';
-import { BarreiraPersistencia } from './update-persistence-barrier.js?_release=1.1.26';
-import { AccountDataPolicy, ACCOUNT_NOTICE_KEY } from './account-data-policy.js?_release=1.1.26';
-import { criarRecuperacaoFinanceira, storage as storagePadrao, capturarDependenciasAplicacao } from "./storage.js?_release=1.1.26";
-import { abrirPersistenciaFinanceira } from "./indexeddb-persistence.js?_release=1.1.26";
-import { ServicoFinanceiroAtomico } from "./financial-atomic-service.js?_release=1.1.26";
-import { CATEGORIAS_PADRAO, CATEGORIA_FIXA, normalizarEstado as normalizarEstadoCore, normalizarValorMonetario, mesFinanceiroValido, validarBackup, validarTotaisMonetarios, migrarDadosLegados, calcularExpressao, somarCentavos, gerarCsv, agruparDespesasPorCategoria, agruparLancamentosComOrcamento, renomearCategoriaOrcamentos, removerCategoriaOrcamentos, criarSerieReceitas, listarReceitasDaSerie, editarReceita, excluirReceita } from "./finance-core.js?_release=1.1.26";
-import { apresentarValorFinanceiro, calcularEspacamentosDensidade, normalizarPreferenciasMenu, resolverTelaInicial } from "./preferences.js?_release=1.1.26";
-import { criarConfirmacaoAtualizacao, criarVerificadorAutomatico, instalarAtualizacao, lerVersaoControlador, lerVersaoInstalada, lerVersaoPublicada, validarVersaoAplicacao, verificarComConfirmacao, lerVersaoAguardando, atualizarComPersistencia, TIMEOUT_INSTALACAO_SERVICE_WORKER_MS, TIMEOUT_FLUXO_ATUALIZACAO_MS } from "./update-manager.js?_release=1.1.26";
-import { aplicarIdioma, formatarMoeda as formatarMoedaLocalizada, LOCALES, textoTraduzido } from "./localization.js?_release=1.1.26";
-import { firebaseConfig, firebaseConfigurado } from "./firebase-config.js?_release=1.1.26";
-import { AutomaticFinanceSync } from "./automatic-finance-sync.js?_release=1.1.26";
-import { financeSettings, captureRejectedLocalEdit } from "./automatic-sync-policy.js?_release=1.1.26";
-import { chaveLocalConta, registrosFinanceiros, combinarRegistros, migrationBackup, operationId, jsonCanonico, recordsEquivalent, coalesceOutbox, flushSyncQueue, createSyncSessionGuard, validateRemoteSettings, mergeRemoteSettings, validRemoteTombstone, reconcileRemoteConflicts, validateRemoteConflicts, snapshotConfirmed, recordEntityKey, inspectRemoteKeys, validConflictRecord, readSyncMetadata, blockedConflictKeys, validSyncIdentity, financialStatesEquivalent, functionalSettings, settingsEquivalent, equivalentConflict, pendingConflictCount } from "./sync-core.js?_release=1.1.26";
+import { migrarFonteDaConta } from './account-local-migration.js?_release=1.1.27';
+import { BarreiraPersistencia } from './update-persistence-barrier.js?_release=1.1.27';
+import { AccountDataPolicy, ACCOUNT_NOTICE_KEY } from './account-data-policy.js?_release=1.1.27';
+import { criarRecuperacaoFinanceira, storage as storagePadrao, capturarDependenciasAplicacao } from "./storage.js?_release=1.1.27";
+import { abrirPersistenciaFinanceira } from "./indexeddb-persistence.js?_release=1.1.27";
+import { ServicoFinanceiroAtomico } from "./financial-atomic-service.js?_release=1.1.27";
+import { CATEGORIAS_PADRAO, CATEGORIA_FIXA, normalizarEstado as normalizarEstadoCore, normalizarValorMonetario, mesFinanceiroValido, validarBackup, validarTotaisMonetarios, migrarDadosLegados, calcularExpressao, somarCentavos, gerarCsv, agruparDespesasPorCategoria, agruparLancamentosComOrcamento, renomearCategoriaOrcamentos, removerCategoriaOrcamentos, criarSerieReceitas, listarReceitasDaSerie, editarReceita, excluirReceita } from "./finance-core.js?_release=1.1.27";
+import { apresentarValorFinanceiro, calcularEspacamentosDensidade, normalizarPreferenciasMenu, resolverTelaInicial } from "./preferences.js?_release=1.1.27";
+import { criarConfirmacaoAtualizacao, criarVerificadorAutomatico, instalarAtualizacao, lerVersaoControlador, lerVersaoInstalada, lerVersaoPublicada, validarVersaoAplicacao, verificarComConfirmacao, lerVersaoAguardando, atualizarComPersistencia, TIMEOUT_INSTALACAO_SERVICE_WORKER_MS, TIMEOUT_FLUXO_ATUALIZACAO_MS } from "./update-manager.js?_release=1.1.27";
+import { aplicarIdioma, formatarMoeda as formatarMoedaLocalizada, LOCALES, textoTraduzido } from "./localization.js?_release=1.1.27";
+import { firebaseConfig, firebaseConfigurado } from "./firebase-config.js?_release=1.1.27";
+import { AutomaticFinanceSync } from "./automatic-finance-sync.js?_release=1.1.27";
+import { financeSettings, captureRejectedLocalEdit } from "./automatic-sync-policy.js?_release=1.1.27";
+import { chaveLocalConta, registrosFinanceiros, combinarRegistros, migrationBackup, operationId, jsonCanonico, recordsEquivalent, coalesceOutbox, flushSyncQueue, createSyncSessionGuard, validateRemoteSettings, mergeRemoteSettings, validRemoteTombstone, reconcileRemoteConflicts, validateRemoteConflicts, snapshotConfirmed, recordEntityKey, inspectRemoteKeys, validConflictRecord, readSyncMetadata, blockedConflictKeys, validSyncIdentity, financialStatesEquivalent, functionalSettings, settingsEquivalent, equivalentConflict, pendingConflictCount } from "./sync-core.js?_release=1.1.27";
 
 const barreiraPersistencia = new BarreiraPersistencia();
 let tentativaAtualizacao = null;
@@ -1054,8 +1054,7 @@ function animarContadoresResumo(totais) {
 }
 
 function animarTrocaMes(direcao) {
-    // O Cubo 3D usa View Transitions: não sobrepor dois movimentos na mesma navegação.
-    if (!efeitoPermitido("mes") || document.documentElement.hasAttribute("data-cube-direction")) return;
+    if (!efeitoPermitido("mes") || document.querySelector("main.month-sliding")) return;
     for (const elemento of document.querySelectorAll(".resumo .indicadores, .grafico-bloco .grafico-categorias-conteudo")) {
         if (typeof elemento.animate !== "function") continue;
         elemento.animate([
@@ -3228,32 +3227,6 @@ ui.listaCategorias.addEventListener("click", (evento) => {
 
 
 /* ---------- Navegação entre meses ---------- */
-
-/* Gesto horizontal: esquerda avança um mês; direita volta um mês. */
-const areaDeConteudo = document.querySelector("main.container");
-let toqueInicial = null;
-
-areaDeConteudo.addEventListener("touchstart", (evento) => {
-    if (document.querySelector("dialog[open]")) { toqueInicial = null; return; }
-    if (evento.touches.length !== 1) { toqueInicial = null; return; }
-    if (evento.target.closest("button, select, input, textarea, a, [contenteditable=\"true\"]")) {
-        toqueInicial = null;
-        return;
-    }
-    toqueInicial = { x: evento.touches[0].clientX, y: evento.touches[0].clientY };
-}, { passive: true });
-
-areaDeConteudo.addEventListener("touchend", (evento) => {
-    if (!toqueInicial || evento.changedTouches.length !== 1) return;
-    if (document.querySelector("dialog[open]")) { toqueInicial = null; return; }
-    const dx = evento.changedTouches[0].clientX - toqueInicial.x;
-    const dy = evento.changedTouches[0].clientY - toqueInicial.y;
-    toqueInicial = null;
-    if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
-    mudarPeriodo(periodo.ano, periodo.mes + (dx < 0 ? 1 : -1));
-}, { passive: true });
-
-
 
 ui.mes.addEventListener("change", () => {
 
