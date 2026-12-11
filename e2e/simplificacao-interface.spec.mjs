@@ -39,8 +39,10 @@ test('single settings page and direct budget dialogs with fixed visual preferenc
  await settings.click();
  const dialog=page.locator('#dialogo-ajustes');
  await expect(dialog).toBeVisible();
- for(const selector of ['#mostrar-graficos','#entrar-google','#idioma-interface','#moeda-interface','#exportar-backup','#importar-backup','#atualizar-app']) await expect(dialog.locator(selector)).toBeVisible();
+ for(const selector of ['#mostrar-graficos','#idioma-interface','#moeda-interface','#exportar-backup','#importar-backup','#atualizar-app']) await expect(dialog.locator(selector)).toBeVisible();
  for(const selector of ['[data-ajustes-abrir]','#densidade-interface','#posicao-botao-menu','#transparencia-botao-menu','#tamanho-botao-menu','#abrir-configuracoes-animacoes','#alternar-tema','#abrir-categorias-orcamento']) await expect(dialog.locator(selector)).toHaveCount(0);
+ // The local-only fixture intentionally strips the entire sync section.
+ await expect(dialog.locator('#entrar-google')).toHaveCount(0);
  await page.locator('#fechar-ajustes').click();
  await expect(dialog).not.toBeVisible();
 });
