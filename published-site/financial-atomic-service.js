@@ -1,8 +1,8 @@
 // API transacional para integração futura com os handlers do aplicativo.
 // Não altera o armazenamento legado e não realiza operações de rede.
-import { ConflitoPersistencia } from './transactional-state.js?_release=1.1.34';
-import { combinarEdicaoFinanceira } from './financial-intents.js?_release=1.1.34';
-import { registrosFinanceiros, recordEntityKey, operationId, coalesceOutbox, recordsEquivalent, blockedConflictKeys, validSyncIdentity, functionalSettings, settingsEquivalent, validateRemoteSettings, financialStatesEquivalent, equivalentConflict, acknowledgementJournalKey, acknowledgementError } from './sync-core.js?_release=1.1.34';
+import { ConflitoPersistencia } from './transactional-state.js?_release=1.1.35';
+import { combinarEdicaoFinanceira } from './financial-intents.js?_release=1.1.35';
+import { registrosFinanceiros, recordEntityKey, operationId, coalesceOutbox, recordsEquivalent, blockedConflictKeys, validSyncIdentity, functionalSettings, settingsEquivalent, validateRemoteSettings, financialStatesEquivalent, equivalentConflict, acknowledgementJournalKey, acknowledgementError } from './sync-core.js?_release=1.1.35';
 
 const copy = (value) => structuredClone(value);
 const validRevision = (value) => Number.isSafeInteger(value) && value >= 0;
