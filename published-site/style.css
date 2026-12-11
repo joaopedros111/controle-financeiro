@@ -3096,3 +3096,21 @@ dialog#dialogo-ajustes {
     #lista-despesas .despesa > input.pago-despesa:checked::before,
     #lista-receitas .receita > input.recebido-receita:checked::before { content: none; }
 }
+
+/* 1.1.28 - interface simplificada */
+.acoes-financeiras-inicio {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+}
+.acoes-financeiras-inicio > button { width: 100%; min-height: 44px; border-radius: 999px; }
+#alternar-tema { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; flex: 0 0 44px; }
+.resumo-cabecalho { flex-wrap: wrap; }
+.resumo-acoes-1120 { flex-wrap: wrap; justify-content: flex-end; }
+#dialogo-ajustes .ajustes-secao-grupo { display: grid; gap: 8px; min-width: 0; }
+#dialogo-ajustes .ajustes-corpo { gap: 8px; }
+#abrir-ajustes { width: 60px; height: 60px; }
+#dialogo-orcamentos[open] { opacity: 1; visibility: visible; }
+@media (max-width: 360px) {
+    .resumo-cabecalho .resumo-acoes-1120 { gap: 2px; }
+}
