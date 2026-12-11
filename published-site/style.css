@@ -3272,3 +3272,29 @@ body #dialogo-ajustes .diagnostico-avancado > summary {
  body :is(#secao-despesas,#secao-entradas) .bloco-titulo-retratil .bloco-retrair {padding-inline:6px;}
  body #dialogo-ajustes label:is([for="idioma-interface"],[for="moeda-interface"],[for="escopo-csv"]) {padding-inline:16px;}
 }
+
+/* 1.1.33 — glass uniforme, sem brilho duplicado nas linhas de despesas. */
+body #dialogo-ajustes label:is([for="idioma-interface"],[for="moeda-interface"],[for="escopo-csv"]),
+body .visao-geral .indicadores > div,
+body .visao-geral .resumo-compromisso,
+body .visao-geral,
+body :is(#secao-despesas,#secao-entradas),
+body button:not(.editar-despesa):not(.editar-receita):not(.grafico-hit) {
+    background-image:var(--cf-glass-image);
+    box-shadow:var(--cf-glass-shadow);
+}
+body .visao-geral .grafico-bloco { background-image:none; }
+body :is(#secao-despesas,#secao-entradas) {cursor:pointer;}
+body :is(#secao-despesas,#secao-entradas) .bloco-titulo-retratil .bloco-retrair {
+    background-image:none; box-shadow:none;
+}
+body #lista-despesas :is(.despesa[data-id],.despesa-nome,.despesa-nome > *, .editar-despesa) {
+    background-image:none; box-shadow:none;
+}
+body #lista-despesas .despesa-nome {background-color:transparent;}
+body #lista-despesas .despesa-grupo-topo {border-radius:var(--cf-raio-categoria);}
+body .visao-geral .visao-geral-retrair {background:none;box-shadow:none;}
+body #abrir-ajustes {box-shadow:var(--cf-glass-shadow),0 8px 24px color-mix(in srgb,var(--primaria) 40%,transparent);}
+@media (forced-colors:active) {
+ body :is(button,.visao-geral,.visao-geral .indicadores > div,.visao-geral .resumo-compromisso,#secao-despesas,#secao-entradas,#dialogo-ajustes .ajuste-linha) {background-image:none;box-shadow:none;}
+}
