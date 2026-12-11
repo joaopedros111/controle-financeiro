@@ -14,6 +14,15 @@ test('glass surfaces and full card toggle preserve independent actions',async({c
   const after=await toggle.getAttribute('aria-expanded');
   await page.locator('#adicionar-'+t).click();
   await expect(page.locator('#dialogo-'+t)).toBeVisible();
+  const marker=page.locator(t==='receita'?'#receita-recebido':'#despesa-pago');
+  const markerBox=marker.locator('..');
+  await expect(marker).toHaveCSS('border-radius','50%');
+  await expect(markerBox).toHaveCSS('border-radius','999px');
+  await expect(markerBox).toHaveCSS('background-image',/linear-gradient/);
+  const checked=await marker.isChecked();
+  await markerBox.locator('span').click();
+  expect(await marker.isChecked()).toBe(!checked);
+  await markerBox.locator('span').click();
   const summary=page.locator('#opcoes-'+t+' > summary');
   await expect(summary).toHaveCSS('padding-left','16px');
   await expect(summary).toHaveCSS('padding-right','16px');
