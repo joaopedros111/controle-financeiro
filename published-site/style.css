@@ -3239,3 +3239,36 @@ body #abrir-ajustes {
 @media (forced-colors:active) {
     body button,body .ajuste-alternancia,body .despesa[data-id],body .receita[data-id] {background-image:none;box-shadow:none;}
 }
+
+/* 1.1.32 — acabamento das superfícies interativas no iOS. */
+body :is(#secao-despesas,#secao-entradas) .bloco-titulo-retratil h2 { min-width:0; }
+body :is(#secao-despesas,#secao-entradas) .bloco-titulo-retratil .bloco-retrair {
+    display:inline-flex; align-items:center; justify-content:space-between;
+    gap:6px; width:auto; max-width:100%; min-width:0; min-height:44px;
+    height:auto; padding:6px 10px; border-radius:999px;
+    color:inherit; font:inherit; text-align:left; white-space:normal;
+    background-image:var(--cf-glass-image); box-shadow:var(--cf-glass-shadow);
+}
+body :is(#secao-despesas,#secao-entradas) .bloco-retrair > span { min-width:0; }
+body .bloco-retrair .bloco-seta {
+    flex:0 0 18px; width:18px; height:18px;
+    background:none; box-shadow:none;
+}
+body .visao-geral .categorias-retratil > summary { padding-inline:12px; }
+body .visao-geral .visao-geral-retrair { background:none; box-shadow:none; }
+body #dialogo-ajustes label:is([for="idioma-interface"],[for="moeda-interface"],[for="escopo-csv"]) {
+    border-radius:999px;
+    padding:12px 20px;
+}
+body #dialogo-ajustes :is(#idioma-interface,#moeda-interface,#escopo-csv) {
+    border-radius:999px; -webkit-border-radius:999px;
+    min-height:44px; padding:0 14px;
+}
+body #dialogo-ajustes .diagnostico-avancado > summary {
+    padding:10px 16px; min-height:44px; box-sizing:border-box;
+    border-radius:999px;
+}
+@media(max-width:360px){
+ body :is(#secao-despesas,#secao-entradas) .bloco-titulo-retratil .bloco-retrair {padding-inline:6px;}
+ body #dialogo-ajustes label:is([for="idioma-interface"],[for="moeda-interface"],[for="escopo-csv"]) {padding-inline:16px;}
+}
