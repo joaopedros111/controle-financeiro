@@ -3298,3 +3298,15 @@ body #abrir-ajustes {box-shadow:var(--cf-glass-shadow),0 8px 24px color-mix(in s
 @media (forced-colors:active) {
  body :is(button,.visao-geral,.visao-geral .indicadores > div,.visao-geral .resumo-compromisso,#secao-despesas,#secao-entradas,#dialogo-ajustes .ajuste-linha) {background-image:none;box-shadow:none;}
 }
+
+/* Mais opções: mesma cápsula e respiro de Detalhes técnicos. */
+body :is(#dialogo-despesa,#dialogo-receita) .opcoes-lancamento {
+    padding-block:8px;
+}
+body :is(#dialogo-despesa,#dialogo-receita) .opcoes-lancamento > summary {
+    box-sizing:border-box;
+    min-height:44px;
+    padding:10px 16px;
+    border-radius:999px;
+    align-content:center;
+}
