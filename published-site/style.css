@@ -2866,20 +2866,11 @@ textarea,
 
 /* Animacao de abertura */
 @keyframes cf-dialogo-entrada {
-    from {
-        opacity: 0;
-        transform: translateY(8px) scale(.98);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
-
 @media (prefers-reduced-motion: no-preference) {
-    dialog[open] {
-        animation: cf-dialogo-entrada .18s ease-out;
-    }
+    dialog[open] { animation: cf-dialogo-entrada .18s ease-out; }
 }
 
 /* FIM IDENTIDADE VISUAL 1.1.29 */
@@ -3145,3 +3136,51 @@ body #lista-receitas .receita:focus-within {outline:2px solid var(--primaria-tex
 #form-receita .acoes-dialogo, #form-despesa .acoes-dialogo {flex-wrap:wrap;}
 #excluir-edicao-receita, #excluir-edicao-despesa {min-height:44px;}
 #excluir-edicao-receita[hidden], #excluir-edicao-despesa[hidden] {display:none!important;}
+
+/* 1.1.30: abertura estável e ajustes de apresentação. */
+body dialog[open] {
+    transform: translate(-50%, -50%);
+    scale: 1;
+    transition-property: opacity;
+}
+body #dialogo-ajustes[open] { scale: 1; transition-property: opacity; }
+@media (prefers-reduced-motion: reduce) {
+    body dialog[open] { animation: none; transition: none; }
+}
+.categorias-retratil:not([open]) > .acoes-financeiras-inicio { display: none; }
+body .acoes-financeiras-inicio > button {
+    background: var(--primaria);
+    color: var(--texto-na-primaria);
+    border-color: transparent;
+}
+body .acoes-financeiras-inicio > button:hover { background: var(--primaria-hover); }
+body #dialogo-ajustes [aria-labelledby="titulo-tela-inicial"] input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    margin: 0;
+    border-radius: 50%;
+    border: 2px solid var(--borda-controle);
+    background: var(--superficie);
+    display: grid;
+    place-content: center;
+}
+body #dialogo-ajustes [aria-labelledby="titulo-tela-inicial"] input[type="checkbox"]:checked {
+    background: var(--primaria);
+    border-color: var(--primaria);
+}
+body #dialogo-ajustes [aria-labelledby="titulo-tela-inicial"] input[type="checkbox"]:checked::after {
+    content: "";
+    width: 5px;
+    height: 9px;
+    border: solid var(--texto-na-primaria);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-1px) rotate(45deg);
+}
+body #dialogo-ajustes [aria-labelledby="titulo-tela-inicial"] input[type="checkbox"]:focus-visible {
+    outline: 2px solid var(--primaria-texto);
+    outline-offset: 3px;
+}
+body #dialogo-ajustes .ajustes-secao-grupo:has([aria-labelledby="titulo-sincronizacao"]) { margin-top: 16px; }
