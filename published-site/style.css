@@ -2763,7 +2763,7 @@ body .despesa, body .receita { padding-block: 4px; }
 }
 
 /* ==================================================
-   IDENTIDADE VISUAL 1.1.33
+   IDENTIDADE VISUAL 1.1.34
    Inspirada no MotoCore
    ================================================== */
 
@@ -2873,9 +2873,9 @@ textarea,
     dialog[open] { animation: cf-dialogo-entrada .18s ease-out; }
 }
 
-/* FIM IDENTIDADE VISUAL 1.1.33 */
+/* FIM IDENTIDADE VISUAL 1.1.34 */
 
-/* REFINAMENTO VISUAL 1.1.33 */
+/* REFINAMENTO VISUAL 1.1.34 */
 
 :root {
     --cf-raio-card: 32px;
@@ -2980,9 +2980,9 @@ dialog#dialogo-ajustes {
     }
 }
 
-/* FIM REFINAMENTO VISUAL 1.1.33 */
+/* FIM REFINAMENTO VISUAL 1.1.34 */
 
-/* 1.1.33 - alinhamento dos cabecalhos e marcadores financeiros. */
+/* 1.1.34 - alinhamento dos cabecalhos e marcadores financeiros. */
 #secao-despesas,
 #secao-entradas {
     --cf-section-inset: clamp(12px, 3.4vw, 20px);
@@ -3088,7 +3088,7 @@ dialog#dialogo-ajustes {
     #lista-receitas .receita > input.recebido-receita:checked::before { content: none; }
 }
 
-/* 1.1.33 - interface simplificada */
+/* 1.1.34 - interface simplificada */
 .acoes-financeiras-inicio {
     display: grid;
     gap: 8px;
@@ -3137,7 +3137,7 @@ body #lista-receitas .receita:focus-within {outline:2px solid var(--primaria-tex
 #excluir-edicao-receita, #excluir-edicao-despesa {min-height:44px;}
 #excluir-edicao-receita[hidden], #excluir-edicao-despesa[hidden] {display:none!important;}
 
-/* 1.1.33: abertura estável e ajustes de apresentação. */
+/* 1.1.34: abertura estável e ajustes de apresentação. */
 body dialog[open] {
     transform: translate(-50%, -50%);
     scale: 1;
@@ -3185,7 +3185,7 @@ body #dialogo-ajustes [aria-labelledby="titulo-tela-inicial"] input[type="checkb
 }
 body #dialogo-ajustes .ajustes-secao-grupo:has([aria-labelledby="titulo-sincronizacao"]) { margin-top: 16px; }
 
-/* 1.1.33: alinhamento de controles e acabamento glass MotoCore 10%. */
+/* 1.1.34: alinhamento de controles e acabamento glass MotoCore 10%. */
 body #dialogo-ajustes [aria-labelledby="titulo-tela-inicial"] .ajuste-alternancia {
     display:flex;
     align-items:center;
@@ -3240,7 +3240,7 @@ body #abrir-ajustes {
     body button,body .ajuste-alternancia,body .despesa[data-id],body .receita[data-id] {background-image:none;box-shadow:none;}
 }
 
-/* 1.1.33 — acabamento das superfícies interativas no iOS. */
+/* 1.1.34 — acabamento das superfícies interativas no iOS. */
 body :is(#secao-despesas,#secao-entradas) .bloco-titulo-retratil h2 { min-width:0; }
 body :is(#secao-despesas,#secao-entradas) .bloco-titulo-retratil .bloco-retrair {
     display:inline-flex; align-items:center; justify-content:space-between;
@@ -3273,7 +3273,7 @@ body #dialogo-ajustes .diagnostico-avancado > summary {
  body #dialogo-ajustes label:is([for="idioma-interface"],[for="moeda-interface"],[for="escopo-csv"]) {padding-inline:16px;}
 }
 
-/* 1.1.33 — glass uniforme, sem brilho duplicado nas linhas de despesas. */
+/* 1.1.34 — glass uniforme, sem brilho duplicado nas linhas de despesas. */
 body #dialogo-ajustes label:is([for="idioma-interface"],[for="moeda-interface"],[for="escopo-csv"]),
 body .visao-geral .indicadores > div,
 body .visao-geral .resumo-compromisso,
@@ -3340,4 +3340,43 @@ body dialog :is(#receita-recebido,#despesa-pago):focus-visible {
     body dialog :is(#receita-recebido,#despesa-pago) {appearance:auto;-webkit-appearance:auto;}
     body dialog :is(#receita-recebido,#despesa-pago):checked::after {content:none;}
     body dialog .campo-check:has(> :is(#receita-recebido,#despesa-pago)) {background-image:none;box-shadow:none;}
+}
+
+/* 1.1.34 — cartão interno de detalhamento, no padrão das categorias. */
+body .visao-geral .grafico-bloco {
+    padding:0 14px 14px;
+}
+body .visao-geral .categorias-retratil {
+    min-width:0;
+    border:1px solid var(--borda);
+    border-radius:var(--cf-raio-categoria,28px);
+    background-color:var(--superficie-suave);
+    background-image:var(--cf-glass-image);
+    box-shadow:var(--cf-glass-shadow);
+    overflow:hidden;
+}
+body .visao-geral .categorias-retratil > summary {
+    padding:8px 14px;
+    border:0;
+    border-radius:0;
+    background-image:none;
+    box-shadow:none;
+}
+body .visao-geral .categorias-retratil > .panorama-graficos {
+    margin:0;
+    padding:4px 14px 0;
+    min-width:0;
+}
+body .visao-geral .categorias-retratil > .acoes-financeiras-inicio {
+    margin:0;
+    padding:24px 14px 14px;
+    gap:8px;
+}
+/* Não duplica o brilho dentro do cartão. */
+body .visao-geral .categorias-retratil .resumo-compromisso {
+    background-image:none;
+    box-shadow:none;
+}
+@media (forced-colors:active) {
+    body .visao-geral .categorias-retratil {background-image:none;box-shadow:none;}
 }
