@@ -10,7 +10,13 @@ test('sticky period navigation clips its background to the pill shape',async({co
  await expect(nav).toHaveCSS('backdrop-filter','none');
  await expect(nav).toHaveCSS('overflow','hidden');
  await page.evaluate(()=>{document.body.style.minHeight='220vh';window.scrollTo(0,300)});
- await expect(nav).toHaveCSS('position','sticky');
+ const protection=page.locator('.periodo-protecao');
+ await expect(protection).toHaveCSS('position','sticky');
+ await expect(nav).toHaveCSS('position','relative');
+ expect(await protection.evaluate(e=>getComputedStyle(e).backgroundColor)).toBe(await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor));
+ // Verify the clipped corner exposes the protective layer, not the card behind.
+ const corner=await nav.evaluate(e=>{const b=e.getBoundingClientRect();return document.elementFromPoint(b.left+2,b.top+2)?.classList.contains('periodo-protecao');});
+ expect(corner).toBe(true);
  const month=page.locator('#mes');
  const year=page.locator('#ano'),main=page.locator('main.container');
  const before=await month.inputValue(),beforeYear=await year.inputValue();
