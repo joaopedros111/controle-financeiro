@@ -1054,8 +1054,7 @@ function animarContadoresResumo(totais) {
 }
 
 function animarTrocaMes(direcao) {
-    // O Cubo 3D usa View Transitions: não sobrepor dois movimentos na mesma navegação.
-    if (!efeitoPermitido("mes") || document.documentElement.hasAttribute("data-cube-direction")) return;
+    if (!efeitoPermitido("mes") || document.querySelector("main.month-sliding")) return;
     for (const elemento of document.querySelectorAll(".resumo .indicadores, .grafico-bloco .grafico-categorias-conteudo")) {
         if (typeof elemento.animate !== "function") continue;
         elemento.animate([
@@ -3228,32 +3227,6 @@ ui.listaCategorias.addEventListener("click", (evento) => {
 
 
 /* ---------- Navegação entre meses ---------- */
-
-/* Gesto horizontal: esquerda avança um mês; direita volta um mês. */
-const areaDeConteudo = document.querySelector("main.container");
-let toqueInicial = null;
-
-areaDeConteudo.addEventListener("touchstart", (evento) => {
-    if (document.querySelector("dialog[open]")) { toqueInicial = null; return; }
-    if (evento.touches.length !== 1) { toqueInicial = null; return; }
-    if (evento.target.closest("button, select, input, textarea, a, [contenteditable=\"true\"]")) {
-        toqueInicial = null;
-        return;
-    }
-    toqueInicial = { x: evento.touches[0].clientX, y: evento.touches[0].clientY };
-}, { passive: true });
-
-areaDeConteudo.addEventListener("touchend", (evento) => {
-    if (!toqueInicial || evento.changedTouches.length !== 1) return;
-    if (document.querySelector("dialog[open]")) { toqueInicial = null; return; }
-    const dx = evento.changedTouches[0].clientX - toqueInicial.x;
-    const dy = evento.changedTouches[0].clientY - toqueInicial.y;
-    toqueInicial = null;
-    if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
-    mudarPeriodo(periodo.ano, periodo.mes + (dx < 0 ? 1 : -1));
-}, { passive: true });
-
-
 
 ui.mes.addEventListener("change", () => {
 
