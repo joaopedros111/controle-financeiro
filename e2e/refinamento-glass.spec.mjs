@@ -24,7 +24,7 @@ test('refined controls use MotoCore glass, symmetric spacing and pill selectors'
    const delta=await label.evaluate(e=>{const a=e.getBoundingClientRect(),b=e.querySelector('span').getBoundingClientRect();return Math.abs((b.top-a.top)-(a.bottom-b.bottom));});
    expect(delta).toBeLessThan(2);
   }
-  for(const id of ['idioma-interface','moeda-interface']){
+  for(const id of ['idioma-interface','moeda-interface','escopo-csv']){
    await expect(page.locator('#'+id)).toHaveCSS('border-radius','999px');
   }
   await page.locator('#fechar-ajustes').click();
