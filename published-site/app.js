@@ -1,17 +1,17 @@
-import { migrarFonteDaConta } from './account-local-migration.js?_release=1.1.27';
-import { BarreiraPersistencia } from './update-persistence-barrier.js?_release=1.1.27';
-import { AccountDataPolicy, ACCOUNT_NOTICE_KEY } from './account-data-policy.js?_release=1.1.27';
-import { criarRecuperacaoFinanceira, storage as storagePadrao, capturarDependenciasAplicacao } from "./storage.js?_release=1.1.27";
-import { abrirPersistenciaFinanceira } from "./indexeddb-persistence.js?_release=1.1.27";
-import { ServicoFinanceiroAtomico } from "./financial-atomic-service.js?_release=1.1.27";
-import { CATEGORIAS_PADRAO, CATEGORIA_FIXA, normalizarEstado as normalizarEstadoCore, normalizarValorMonetario, mesFinanceiroValido, validarBackup, validarTotaisMonetarios, migrarDadosLegados, calcularExpressao, somarCentavos, gerarCsv, agruparDespesasPorCategoria, agruparLancamentosComOrcamento, renomearCategoriaOrcamentos, removerCategoriaOrcamentos, criarSerieReceitas, listarReceitasDaSerie, editarReceita, excluirReceita } from "./finance-core.js?_release=1.1.27";
-import { apresentarValorFinanceiro, calcularEspacamentosDensidade, normalizarPreferenciasMenu, resolverTelaInicial } from "./preferences.js?_release=1.1.27";
-import { criarConfirmacaoAtualizacao, criarVerificadorAutomatico, instalarAtualizacao, lerVersaoControlador, lerVersaoInstalada, lerVersaoPublicada, validarVersaoAplicacao, verificarComConfirmacao, lerVersaoAguardando, atualizarComPersistencia, TIMEOUT_INSTALACAO_SERVICE_WORKER_MS, TIMEOUT_FLUXO_ATUALIZACAO_MS } from "./update-manager.js?_release=1.1.27";
-import { aplicarIdioma, formatarMoeda as formatarMoedaLocalizada, LOCALES, textoTraduzido } from "./localization.js?_release=1.1.27";
-import { firebaseConfig, firebaseConfigurado } from "./firebase-config.js?_release=1.1.27";
-import { AutomaticFinanceSync } from "./automatic-finance-sync.js?_release=1.1.27";
-import { financeSettings, captureRejectedLocalEdit } from "./automatic-sync-policy.js?_release=1.1.27";
-import { chaveLocalConta, registrosFinanceiros, combinarRegistros, migrationBackup, operationId, jsonCanonico, recordsEquivalent, coalesceOutbox, flushSyncQueue, createSyncSessionGuard, validateRemoteSettings, mergeRemoteSettings, validRemoteTombstone, reconcileRemoteConflicts, validateRemoteConflicts, snapshotConfirmed, recordEntityKey, inspectRemoteKeys, validConflictRecord, readSyncMetadata, blockedConflictKeys, validSyncIdentity, financialStatesEquivalent, functionalSettings, settingsEquivalent, equivalentConflict, pendingConflictCount } from "./sync-core.js?_release=1.1.27";
+import { migrarFonteDaConta } from './account-local-migration.js?_release=1.1.28';
+import { BarreiraPersistencia } from './update-persistence-barrier.js?_release=1.1.28';
+import { AccountDataPolicy, ACCOUNT_NOTICE_KEY } from './account-data-policy.js?_release=1.1.28';
+import { criarRecuperacaoFinanceira, storage as storagePadrao, capturarDependenciasAplicacao } from "./storage.js?_release=1.1.28";
+import { abrirPersistenciaFinanceira } from "./indexeddb-persistence.js?_release=1.1.28";
+import { ServicoFinanceiroAtomico } from "./financial-atomic-service.js?_release=1.1.28";
+import { CATEGORIAS_PADRAO, CATEGORIA_FIXA, normalizarEstado as normalizarEstadoCore, normalizarValorMonetario, mesFinanceiroValido, validarBackup, validarTotaisMonetarios, migrarDadosLegados, calcularExpressao, somarCentavos, gerarCsv, agruparDespesasPorCategoria, agruparLancamentosComOrcamento, renomearCategoriaOrcamentos, removerCategoriaOrcamentos, criarSerieReceitas, listarReceitasDaSerie, editarReceita, excluirReceita } from "./finance-core.js?_release=1.1.28";
+import { apresentarValorFinanceiro, calcularEspacamentosDensidade, normalizarPreferenciasMenu, resolverTelaInicial } from "./preferences.js?_release=1.1.28";
+import { criarConfirmacaoAtualizacao, criarVerificadorAutomatico, instalarAtualizacao, lerVersaoControlador, lerVersaoInstalada, lerVersaoPublicada, validarVersaoAplicacao, verificarComConfirmacao, lerVersaoAguardando, atualizarComPersistencia, TIMEOUT_INSTALACAO_SERVICE_WORKER_MS, TIMEOUT_FLUXO_ATUALIZACAO_MS } from "./update-manager.js?_release=1.1.28";
+import { aplicarIdioma, formatarMoeda as formatarMoedaLocalizada, LOCALES, textoTraduzido } from "./localization.js?_release=1.1.28";
+import { firebaseConfig, firebaseConfigurado } from "./firebase-config.js?_release=1.1.28";
+import { AutomaticFinanceSync } from "./automatic-finance-sync.js?_release=1.1.28";
+import { financeSettings, captureRejectedLocalEdit } from "./automatic-sync-policy.js?_release=1.1.28";
+import { chaveLocalConta, registrosFinanceiros, combinarRegistros, migrationBackup, operationId, jsonCanonico, recordsEquivalent, coalesceOutbox, flushSyncQueue, createSyncSessionGuard, validateRemoteSettings, mergeRemoteSettings, validRemoteTombstone, reconcileRemoteConflicts, validateRemoteConflicts, snapshotConfirmed, recordEntityKey, inspectRemoteKeys, validConflictRecord, readSyncMetadata, blockedConflictKeys, validSyncIdentity, financialStatesEquivalent, functionalSettings, settingsEquivalent, equivalentConflict, pendingConflictCount } from "./sync-core.js?_release=1.1.28";
 
 const barreiraPersistencia = new BarreiraPersistencia();
 let tentativaAtualizacao = null;
@@ -965,7 +965,7 @@ const ANIMACOES_INTERFACE = [
 ];
 function normalizarAnimacoesInterface(opcoes) {
     const objeto = opcoes && typeof opcoes === "object" && !Array.isArray(opcoes) ? opcoes : {};
-    return Object.fromEntries(ANIMACOES_INTERFACE.map(tipo => [tipo, objeto[tipo] !== false]));
+    return Object.fromEntries(ANIMACOES_INTERFACE.map(tipo => [tipo, true]));
 }
 function lerAnimacoesInterface() {
     try { return normalizarAnimacoesInterface(JSON.parse(localStorage.getItem(CHAVE_ANIMACOES_INTERFACE) || "{}")); }
@@ -1200,8 +1200,7 @@ function renderTema() {
         getComputedStyle(document.documentElement).getPropertyValue("--fundo").trim();
 
     ui.tema.replaceChildren(
-        criarEl("span", { text: ({ escuro: "🌙", rosa: "🌸", pangolim: "🐾" })[tema] || "☀️" }),
-        criarEl("span", { text: nomesTema[tema] })
+        criarEl("span", { text: ({ escuro: "🌙", rosa: "🌸", pangolim: "🐾" })[tema] || "☀️" })
     );
     ui.tema.setAttribute("data-i18n-preserve-aria", "");
     const rotuloTema = textoTraduzido("Tema atual:") + " " + textoTraduzido(nomesTema[tema])
@@ -3136,13 +3135,13 @@ function mostrarPainelOrcamentos(painel) {
 ui.abrirCategoriasOrcamento.addEventListener("click", () => {
     renderListaCategorias();
     mostrarPainelOrcamentos("categorias");
-    ui.dialogoAjustes.close();
+
     abrirDialogoModal(ui.dialogoOrcamentos);
 });
 ui.abrirLimitesOrcamento.addEventListener("click", () => {
     renderListaOrcamentos();
     mostrarPainelOrcamentos("limites");
-    ui.dialogoAjustes.close();
+
     abrirDialogoModal(ui.dialogoOrcamentos);
 });
 ui.dialogoOrcamentos.addEventListener("click", (evento) => {
@@ -3157,7 +3156,6 @@ ui.dialogoOrcamentos.addEventListener("click", (evento) => {
             : ui.abrirCategoriasOrcamento;
 
         ui.dialogoOrcamentos.close();
-        abrirDialogoModal(ui.dialogoAjustes);
         controle.focus();
     }
 });
@@ -3872,9 +3870,6 @@ function aplicarPreferenciasVisuais() {
     Object.entries(espacamentos).forEach(([variavel, valor]) => {
         document.body.style.setProperty(variavel, valor);
     });
-    ui.densidadeInterface.value = String(preferenciasMenu.densidade);
-    ui.valorDensidadeInterface.value = `${preferenciasMenu.densidade}%`;
-    ui.densidadeInterface.setAttribute("aria-valuetext", `${preferenciasMenu.densidade}%`);
     document.body.classList.toggle("graficos-ocultos", !preferenciasMenu.mostrarGraficos);
 }
 function aplicarVisibilidadeSecoes() {
@@ -3889,7 +3884,8 @@ function aplicarVisibilidadeSecoes() {
     destinoFerramentas.append(
         ui.abrirCalculadora,
         ui.abrirCalendarioResumo.parentElement,
-        ui.alternarVisibilidadeResumo
+        ui.alternarVisibilidadeResumo,
+        ui.tema
     );
 }
 function abrirSecaoInicial() {
@@ -3942,12 +3938,6 @@ function aplicarPreferenciasMenu() {
     document.body.dataset.posicaoMenu = preferenciasMenu.posicao;
     document.documentElement.style.setProperty("--menu-transparencia", (100 - preferenciasMenu.transparencia) + "%");
     document.documentElement.style.setProperty("--menu-tamanho", preferenciasMenu.tamanhoBotao + "px");
-    ui.posicaoBotaoMenu.value = preferenciasMenu.posicao;
-    ui.transparenciaBotaoMenu.value = String(preferenciasMenu.transparencia);
-    ui.valorTransparenciaBotao.value = preferenciasMenu.transparencia + "%";
-    ui.tamanhoBotaoMenu.value = String(preferenciasMenu.tamanhoBotao);
-    ui.valorTamanhoBotaoMenu.value = preferenciasMenu.tamanhoBotao + " px";
-    ui.densidadeInterface.value = preferenciasMenu.densidade;
     ui.mostrarGraficos.checked = preferenciasMenu.mostrarGraficos;
     ui.mostrarResumo.checked = preferenciasMenu.mostrarResumo;
     ui.mostrarDespesas.checked = preferenciasMenu.mostrarDespesas;
@@ -3968,34 +3958,6 @@ function aplicarPreferenciasMenu() {
     }
 }
 aplicarPreferenciasMenu();
-ui.posicaoBotaoMenu.addEventListener("change", () => {
-    preferenciasMenu.posicao = ui.posicaoBotaoMenu.value;
-    preferenciasMenu.x = null;
-    preferenciasMenu.y = null;
-    aplicarPreferenciasMenu();
-    salvarPreferenciasMenu();
-});
-ui.transparenciaBotaoMenu.addEventListener("input", () => {
-    preferenciasMenu.transparencia = Number(ui.transparenciaBotaoMenu.value);
-    aplicarPreferenciasMenu();
-    salvarPreferenciasMenu();
-});
-ui.tamanhoBotaoMenu.addEventListener("input", () => {
-    preferenciasMenu.tamanhoBotao = Number(ui.tamanhoBotaoMenu.value);
-    document.documentElement.style.setProperty("--menu-tamanho", preferenciasMenu.tamanhoBotao + "px");
-    if (preferenciasMenu.posicao === "arrastavel" && Number.isFinite(preferenciasMenu.x) && Number.isFinite(preferenciasMenu.y)) {
-        const margem = 8;
-        preferenciasMenu.x = Math.min(Math.max(margem, window.innerWidth - ui.abrirAjustes.offsetWidth - margem), preferenciasMenu.x);
-        preferenciasMenu.y = Math.min(Math.max(margem, window.innerHeight - ui.abrirAjustes.offsetHeight - margem), preferenciasMenu.y);
-    }
-    aplicarPreferenciasMenu();
-    salvarPreferenciasMenu();
-});
-ui.densidadeInterface.addEventListener("input", () => {
-    preferenciasMenu.densidade = Number(ui.densidadeInterface.value);
-    aplicarPreferenciasVisuais();
-    salvarPreferenciasMenu();
-});
 ui.mostrarGraficos.addEventListener("change", () => { preferenciasMenu.mostrarGraficos = ui.mostrarGraficos.checked; aplicarPreferenciasVisuais(); salvarPreferenciasMenu(); });
 ui.mostrarResumo.addEventListener("change", () => {
     preferenciasMenu.mostrarResumo = ui.mostrarResumo.checked;
@@ -4027,83 +3989,8 @@ ui.moedaInterface.addEventListener("change", () => {
     renderTudo();
     salvarPreferenciasMenu();
 });
-let arrastoMenuEmCurso = false;
-let menuFoiArrastado = false;
-ui.abrirAjustes.addEventListener("pointerdown", (evento) => {
-    if (preferenciasMenu.posicao !== "arrastavel" || (evento.button !== undefined && evento.button !== 0)) return;
-    const botao = ui.abrirAjustes;
-    const caixa = botao.getBoundingClientRect();
-    arrastoMenuEmCurso = true;
-    menuFoiArrastado = false;
-    botao.setPointerCapture(evento.pointerId);
-    botao.dataset.arrastoX = String(evento.clientX);
-    botao.dataset.arrastoY = String(evento.clientY);
-    botao.dataset.posicaoX = String(caixa.left);
-    botao.dataset.posicaoY = String(caixa.top);
-});
-ui.abrirAjustes.addEventListener("pointermove", (evento) => {
-    if (!arrastoMenuEmCurso) return;
-    const botao = ui.abrirAjustes;
-    const dx = evento.clientX - Number(botao.dataset.arrastoX);
-    const dy = evento.clientY - Number(botao.dataset.arrastoY);
-    if (Math.abs(dx) + Math.abs(dy) > 4) menuFoiArrastado = true;
-    if (!menuFoiArrastado) return;
-    evento.preventDefault();
-    const margem = 8;
-    const maxX = Math.max(margem, window.innerWidth - botao.offsetWidth - margem);
-    const maxY = Math.max(margem, window.innerHeight - botao.offsetHeight - margem);
-    const x = Math.min(maxX, Math.max(margem, Number(botao.dataset.posicaoX) + dx));
-    const y = Math.min(maxY, Math.max(margem, Number(botao.dataset.posicaoY) + dy));
-    botao.style.left = `clamp(max(8px, env(safe-area-inset-left)), ${x}px, calc(100% - var(--menu-tamanho) - max(8px, env(safe-area-inset-right))))`;
-    botao.style.top = `clamp(max(8px, env(safe-area-inset-top)), ${y}px, calc(100% - var(--menu-tamanho) - max(8px, env(safe-area-inset-bottom))))`;
-    botao.style.right = "auto";
-    botao.style.bottom = "auto";
-    preferenciasMenu.x = x;
-    preferenciasMenu.y = y;
-});
-window.addEventListener("resize", () => {
-    if (preferenciasMenu.posicao !== "arrastavel" || !Number.isFinite(preferenciasMenu.x) || !Number.isFinite(preferenciasMenu.y)) return;
-    const margem = 8;
-    preferenciasMenu.x = Math.min(Math.max(margem, window.innerWidth - ui.abrirAjustes.offsetWidth - margem), preferenciasMenu.x);
-    preferenciasMenu.y = Math.min(Math.max(margem, window.innerHeight - ui.abrirAjustes.offsetHeight - margem), preferenciasMenu.y);
-    aplicarPreferenciasMenu();
-    salvarPreferenciasMenu();
-});
-const encerrarArrastoMenu = () => {
-    arrastoMenuEmCurso = false;
-    if (menuFoiArrastado) salvarPreferenciasMenu();
-};
-ui.abrirAjustes.addEventListener("pointerup", encerrarArrastoMenu);
-ui.abrirAjustes.addEventListener("pointercancel", encerrarArrastoMenu);
-const inicioAjustes = $("inicio-ajustes");
-const voltarAjustes = $("voltar-ajustes");
-const tituloAjustes = $("titulo-ajustes");
-const paineisAjustes = [...ui.dialogoAjustes.querySelectorAll("[data-ajustes-painel]")];
-function mostrarPaginaAjustes(pagina, focar = true) {
-    const botao = inicioAjustes.querySelector(`[data-ajustes-abrir="${pagina}"]`);
-    inicioAjustes.hidden = !!botao;
-    voltarAjustes.hidden = !botao;
-    paineisAjustes.forEach(painel => { painel.hidden = painel.dataset.ajustesPainel !== pagina; });
-    tituloAjustes.textContent = botao ? botao.childNodes[0].textContent.trim() : "Configurações";
+ui.abrirAjustes.addEventListener("click", () => {
     ui.dialogoAjustes.scrollTop = 0;
-    if (focar) (botao ? voltarAjustes : inicioAjustes.querySelector("button")).focus();
-}
-inicioAjustes.addEventListener("click", evento => {
-    const botao = evento.target.closest("[data-ajustes-abrir]");
-    if (botao) mostrarPaginaAjustes(botao.dataset.ajustesAbrir);
-});
-voltarAjustes.addEventListener("click", () => {
-    const pagina = paineisAjustes.find(painel => !painel.hidden)?.dataset.ajustesPainel;
-    mostrarPaginaAjustes(null, false);
-    inicioAjustes.querySelector(`[data-ajustes-abrir="${pagina}"]`)?.focus();
-});
-ui.abrirAjustes.addEventListener("click", (evento) => {
-    if (menuFoiArrastado) {
-        evento.preventDefault();
-        menuFoiArrastado = false;
-        return;
-    }
-    mostrarPaginaAjustes(null, false);
     abrirDialogoModal(ui.dialogoAjustes);
 });
 ui.fecharAjustes.addEventListener("click", () => ui.dialogoAjustes.close());

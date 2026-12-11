@@ -1,6 +1,6 @@
 const PADRAO = {
-    posicao: "centro", transparencia: 45, tamanhoBotao: 58, x: null, y: null,
-    densidade: 50, mostrarGraficos: true, mostrarResumo: true, telaInicial: "resumo",
+    posicao: "centro", transparencia: 20, tamanhoBotao: 60, x: null, y: null,
+    densidade: 0, mostrarGraficos: true, mostrarResumo: true, telaInicial: "resumo",
     mostrarPlanejamento: true, mostrarDespesas: true, mostrarEntradas: true,
     ultimaTelaUtilizada: null,
     referenciaMes: "atual", ultimoPeriodo: null, ocultarAoIniciar: false,
@@ -60,18 +60,7 @@ export function calcularEspacamentosDensidade(densidade) {
 
 export function normalizarPreferenciasMenu(salvas) {
     const preferencias = { ...PADRAO, ...(salvas && typeof salvas === "object" && !Array.isArray(salvas) ? salvas : {}) };
-    if (!["centro", "direita", "esquerda", "arrastavel"].includes(preferencias.posicao)) preferencias.posicao = PADRAO.posicao;
-    const transparencia = Number(preferencias.transparencia);
-    preferencias.transparencia = Number.isFinite(transparencia) ? Math.max(20, Math.min(80, transparencia)) : PADRAO.transparencia;
-    const tamanhoBotao = Number(preferencias.tamanhoBotao);
-    preferencias.tamanhoBotao = Number.isFinite(tamanhoBotao)
-        ? Math.max(44, Math.min(76, Math.round(tamanhoBotao)))
-        : PADRAO.tamanhoBotao;
-    if (typeof preferencias.densidade === "string") {
-        preferencias.densidade = DENSIDADES_ANTIGAS[preferencias.densidade] ?? PADRAO.densidade;
-    } else if (typeof preferencias.densidade === "number" && Number.isFinite(preferencias.densidade)) {
-        preferencias.densidade = Math.round(Math.max(0, Math.min(100, preferencias.densidade)));
-    } else preferencias.densidade = PADRAO.densidade;
+    Object.assign(preferencias, {posicao:"centro", transparencia:20, tamanhoBotao:60, densidade:0, x:null, y:null});
     if (preferencias.telaInicial === "receitas" || preferencias.telaInicial === "despesas") {
         preferencias.telaInicial = "lancamentos";
     }

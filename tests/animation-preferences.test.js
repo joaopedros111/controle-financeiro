@@ -6,24 +6,14 @@ import { Script } from "node:vm";
 const ler = arquivo => readFileSync(new URL("../" + arquivo, import.meta.url), "utf8");
 const tipos = ["barras", "contadores", "mes", "botoes", "lancamentos", "cartoes3d", "skeleton"];
 
-test("Deslizamento horizontal sem cubo e sete controles independentes em Aparência", () => {
+test("Deslizamento sem cubo e animacoes sempre ativas", () => {
     const codigo = ler("published-site/cube3d-preview.js");
     assert.doesNotThrow(() => new Script(codigo));
-    for (const tipo of tipos) assert.ok(codigo.includes('["' + tipo + '",'), tipo);
-    assert.doesNotMatch(codigo, /grupoAnimacoes\.append\(painel\)|cubo3d-controle|startViewTransition|rotateY/);
+    assert.doesNotMatch(codigo, /startViewTransition|rotateY|abrir-configuracoes-animacoes/);
     assert.match(codigo, /translateX\(/);
-    assert.match(codigo, /Deslizamento entre meses/);
-    const css = ler("published-site/cube3d-preview.css");
-    assert.doesNotMatch(css, /finance-cube|rotateY\(|perspective:|cubo3d-controle/);
-    assert.match(codigo, /painelAnimacoes\.append\(botaoAnimacoes, grupoAnimacoes\)/);
-    assert.match(codigo, /linhaTema\.insertAdjacentElement\("afterend", painelAnimacoes\)/);
-    assert.match(codigo, /botaoAnimacoes\.setAttribute\("aria-expanded", String\(expandir\)\)/);
-    assert.match(codigo, /grupoAnimacoes\.hidden = true/);
-    assert.match(codigo, /localStorage\.removeItem\("controleFinanceiro:cubo3d-preview"\)/);
-    assert.match(codigo, /campo\.type = "checkbox"/);
-    assert.match(codigo, /localStorage\.setItem\(CHAVE_ANIMACOES/);
-    assert.match(codigo, /CustomEvent\("controle-financeiro:animacoes-atualizadas"/);
-    assert.match(codigo, /window\.addEventListener\("storage"/);
+    assert.match(codigo, /prefers-reduced-motion: reduce/);
+    assert.match(codigo, /localStorage\.removeItem\("controleFinanceiro:animacoes-interface-v1"\)/);
+    assert.match(ler("published-site/app.js"), /ANIMACOES_INTERFACE\.map\(tipo => \[tipo, true\]\)/);
 });
 
 test("lógica visual no código-fonte e no pacote preparado", () => {
@@ -52,7 +42,7 @@ test("desativação visual e Skeleton acessível", () => {
         const html = ler(arquivo);
         assert.equal((html.match(/class="carregando-esqueleto"/g) || []).length, 1);
         assert.match(html, /class="carregando-esqueleto" aria-hidden="true"/);
-        assert.match(html, /localStorage\.getItem\("controleFinanceiro:animacoes-interface-v1"\)/);
+        assert.match(html, /localStorage\.(?:getItem|removeItem)\("controleFinanceiro:animacoes-interface-v1"\)/);
     }
     assert.match(ler("published-site/cube3d-preview.css"), /animacoes-interface-opcoes/);
     assert.match(ler("published-site/cube3d-preview.css"), /animacoes-interface-opcoes\[hidden\]/);
