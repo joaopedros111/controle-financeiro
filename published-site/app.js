@@ -324,6 +324,11 @@ function abrirDialogoModal(dialogo) {
     if (dialogo.open) return;
     bloquearRolagemFundoModal();
     try {
+        const viewport = window.visualViewport;
+        if (viewport && window.matchMedia("(max-width: 600px)").matches) {
+            dialogo.style.setProperty("--dialogo-viewport-center", `${Math.max(0, viewport.offsetTop) + viewport.height / 2}px`);
+            dialogo.style.setProperty("--dialogo-viewport-height", `${viewport.height}px`);
+        }
         dialogo.showModal();
         atualizarPosicaoDialogosAbertos();
     } catch (erro) {
