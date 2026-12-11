@@ -7,65 +7,20 @@
     const proximo = document.getElementById("mes-proximo");
 
     if (!main || !periodo || !anterior || !proximo) {
-        console.warn("[Cubo 3D] Controles de período não encontrados.");
+        console.warn("[Deslizamento] Controles de período não encontrados.");
         return;
     }
 
-    const CHAVE = "controleFinanceiro:cubo3d-preview";
-    let habilitado = true;
-    let ocupado = false;
-    let ignorarClique = false;
-    let inicioToque = null;
-
-    try {
-        habilitado = localStorage.getItem(CHAVE) !== "desligado";
-    } catch {}
-
-    const painel = document.createElement("div");
-    painel.className = "cubo3d-controle ajuste-linha";
-
-    const botao = document.createElement("button");
-    botao.type = "button";
-    botao.className = "cubo3d-botao";
-    botao.setAttribute("aria-label", "Ativar ou desativar animação Cubo 3D");
-
-    function atualizarBotao() {
-        botao.textContent = habilitado
-            ? "Ativado"
-            : "Desativado";
-        botao.setAttribute("aria-pressed", String(habilitado));
-    }
-
-    botao.addEventListener("click", () => {
-        habilitado = !habilitado;
-        atualizarBotao();
-        try {
-            localStorage.setItem(CHAVE, habilitado ? "ligado" : "desligado");
-        } catch {}
-    });
-
-    atualizarBotao();
-    const descricaoCubo = document.createElement("span");
-    descricaoCubo.textContent = "Animação Cubo 3D";
-    painel.append(descricaoCubo, botao);
-    const secaoAparencia = document.getElementById("titulo-aparencia")
-        ?.closest(".ajustes-secao");
-    const linhaTema = document.getElementById("alternar-tema")
-        ?.closest(".ajuste-linha");
-
-    if (!secaoAparencia) {
-        console.warn("[Cubo 3D] Seção Aparência não encontrada.");
-        return;
-    }
-
-    // O Cubo 3D será o primeiro controle dentro de Configurar animações.
-
+    const secaoAparencia = document.getElementById("titulo-aparencia")?.closest(".ajustes-secao");
+    const linhaTema = document.getElementById("alternar-tema")?.closest(".ajuste-linha");
+    if (!secaoAparencia) return;
+    try { localStorage.removeItem("controleFinanceiro:cubo3d-preview"); } catch {}
     /* Preferências visuais locais: sem conexão com a conta ou registros financeiros. */
     const CHAVE_ANIMACOES = "controleFinanceiro:animacoes-interface-v1";
     const TIPOS_ANIMACAO = [
         ["barras", "Barras dos gráficos"],
         ["contadores", "Contadores do resumo"],
-        ["mes", "Transição entre meses"],
+        ["mes", "Deslizamento entre meses"],
         ["botoes", "Efeito de toque nos botões"],
         ["lancamentos", "Entrada de novos lançamentos"],
         ["cartoes3d", "Profundidade 3D dos cartões"],
@@ -118,7 +73,6 @@
     const tituloAnimacoes = document.createElement("legend");
     tituloAnimacoes.textContent = "Animações da interface";
     grupoAnimacoes.append(tituloAnimacoes);
-    grupoAnimacoes.append(painel);
     for (const [id, descricao] of TIPOS_ANIMACAO) {
         if (id === "botoes") {
             const tituloEfeitos = document.createElement("h3");
@@ -149,8 +103,7 @@
     const avisoAnimacoes = document.createElement("p");
     avisoAnimacoes.className = "nota";
     avisoAnimacoes.textContent =
-        "Ajustes apenas deste dispositivo. A preferência Reduzir Movimento tem prioridade. " +
-        "Com o Cubo 3D ligado, ele assume a transição entre meses quando disponível.";
+        "Ajustes apenas deste dispositivo. A preferência Reduzir Movimento tem prioridade.";
     grupoAnimacoes.append(avisoAnimacoes);
     painelAnimacoes.append(botaoAnimacoes, grupoAnimacoes);
     if (linhaTema && secaoAparencia.contains(linhaTema)) {
@@ -169,116 +122,100 @@
         aplicarPreferencias();
     });
 
-    const movimentoReduzido = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-    );
-
-    function podeAnimar() {
-        return habilitado &&
-            !ocupado &&
-            !movimentoReduzido.matches &&
-            !document.querySelector("dialog[open]") &&
-            typeof document.startViewTransition === "function";
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let gesture = null, busy = false, internal = false, suppressUntil = 0, animation = null, revision = 0;
+    const enabled = () => !motion.matches && animacoesAtuais.mes !== false;
+    const blocked = () => !!document.querySelector("dialog[open]");
+    const width = () => Math.max(1, main.getBoundingClientRect().width);
+    const transform = x => { main.style.transform = "translateX(" + x + "px)"; };
+    function reset() {
+        revision++;
+        gesture = null; busy = false;
+        animation?.cancel(); animation = null;
+        main.style.removeProperty("transform");
+        main.classList.remove("month-sliding");
     }
-
-    function executarDirecao(direcao) {
-        const destino = direcao === "next" ? proximo : anterior;
-
-        if (!podeAnimar()) {
-            ignorarClique = true;
-            try {
-                destino.click();
-            } finally {
-                ignorarClique = false;
-            }
-            return;
-        }
-
-        ocupado = true;
-        document.documentElement.dataset.cubeDirection = direcao;
-
-        // A captura é visual. Não copia nem modifica registros financeiros.
-        /* Cubo 3D: profundidade dinamica */
-        const larguraFace = main.getBoundingClientRect().width;
-        document.documentElement.style.setProperty(
-            "--cube3d-depth",
-            `${larguraFace / 2}px`
-        );
-        main.style.viewTransitionName = "finance-cube";
-
-        try {
-            const transicao = document.startViewTransition(() => {
-                ignorarClique = true;
-                try {
-                    destino.click();
-                } finally {
-                    ignorarClique = false;
-                }
-            });
-
-            transicao.finished
-                .catch(() => {})
-                .finally(() => {
-                    main.style.viewTransitionName = "";
-                    delete document.documentElement.dataset.cubeDirection;
-                    ocupado = false;
-                });
-        } catch (erro) {
-            console.warn("[Cubo 3D] Transição indisponível:", erro);
-            main.style.viewTransitionName = "";
-            delete document.documentElement.dataset.cubeDirection;
-            ocupado = false;
-        }
-    }
-
-    // Intercepta somente as setas de mês, preservando os handlers originais.
-    document.addEventListener("click", (evento) => {
-        if (ignorarClique || !podeAnimar()) return;
-
-        const alvo = evento.target instanceof Element
-            ? evento.target.closest("button")
-            : null;
-
-        if (alvo !== anterior && alvo !== proximo) return;
-
-        evento.preventDefault();
-        evento.stopImmediatePropagation();
-        executarDirecao(alvo === proximo ? "next" : "prev");
-    }, true);
-
-    // Aproveita o gesto já existente, sem alterar a lógica de navegação.
-    main.addEventListener("touchstart", (evento) => {
-        inicioToque = null;
-        if (!podeAnimar() || evento.touches.length !== 1) return;
-
-        const alvo = evento.target;
-        if (alvo instanceof Element && alvo.closest(
-            'button, select, input, textarea, a, [contenteditable="true"]'
-        )) return;
-
-        inicioToque = {
-            x: evento.touches[0].clientX,
-            y: evento.touches[0].clientY
+    async function settle(x, commit, direction) {
+        busy = true;
+        const rev = ++revision;
+        const animate = async (from, to, duration) => {
+            if (!enabled() || typeof main.animate !== "function") return;
+            animation = main.animate([{transform:"translateX("+from+"px)"},{transform:"translateX("+to+"px)"}],
+                {duration, easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"});
+            try { await animation.finished; } catch {}
+            if (rev !== revision) return;
+            transform(to); animation.cancel(); animation = null;
         };
-    }, { capture: true, passive: true });
-
-    main.addEventListener("touchend", (evento) => {
-        if (!inicioToque || evento.changedTouches.length !== 1) return;
-
-        const dx = evento.changedTouches[0].clientX - inicioToque.x;
-        const dy = evento.changedTouches[0].clientY - inicioToque.y;
-        inicioToque = null;
-
-        if (!podeAnimar() || Math.abs(dx) < 55 ||
-            Math.abs(dx) < Math.abs(dy) * 1.25) return;
-
-        evento.stopImmediatePropagation();
-        executarDirecao(dx < 0 ? "next" : "prev");
-    }, { capture: true, passive: true });
-
-    main.addEventListener("touchcancel", () => {
-        inicioToque = null;
-    }, { passive: true });
-
-    console.info("[Cubo 3D] Prévia experimental carregada.");
+        main.classList.add("month-sliding");
+        try {
+            await animate(x, commit ? -direction * width() : 0, 180);
+            if (rev !== revision || !commit || blocked()) return;
+            const dest = direction > 0 ? proximo : anterior;
+            if (dest.disabled) return;
+            internal = true;
+            try { dest.click(); } finally { internal = false; }
+            if (enabled()) {
+                transform(direction * width());
+                await animate(direction * width(), 0, 220);
+            }
+        } finally { if (rev === revision) reset(); }
+    }
+    document.addEventListener("click", e => {
+        if (internal) return;
+        if (e.detail > 0 && performance.now() < suppressUntil && main.contains(e.target)) {
+            e.preventDefault(); e.stopImmediatePropagation(); return;
+        }
+        const target = e.target.closest?.("button");
+        if (target !== anterior && target !== proximo) return;
+        if (blocked() || !enabled()) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (!busy) void settle(0, true, target === proximo ? 1 : -1);
+    }, true);
+    function begin(kind,id,x,y,target) {
+        if (busy || blocked() || gesture || target.closest?.("input,select,textarea,dialog,[contenteditable=true],#abrir-ajustes")) return;
+        gesture = {kind,id,x,y,dx:0,started:false,lastX:x,time:performance.now(),velocity:0};
+    }
+    function move(x,y,e) {
+        const g=gesture;if(!g)return;
+        const dx=x-g.x,dy=y-g.y,now=performance.now(),dt=now-g.time;
+        if(dt>0&&x!==g.lastX){g.velocity=(x-g.lastX)/dt;g.lastX=x;g.time=now;}
+        if(!g.started){
+            if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)*1.3){gesture=null;return;}
+            if(Math.abs(dx)<4||Math.abs(dx)<Math.abs(dy)*1.1)return;
+            if(g.kind==="touch"&&!e.cancelable){gesture=null;return;}
+            g.started=true;main.classList.add("month-sliding");
+            if(g.kind==="pointer"){try{main.setPointerCapture(g.id);}catch{}}
+        }
+        if(e.cancelable)e.preventDefault();
+        g.dx=Math.max(-width(),Math.min(width(),dx));
+        if(enabled())transform(g.dx);
+    }
+    function finish(x,cancel=false) {
+        const g=gesture;if(!g)return;gesture=null;
+        if(!g.started)return;
+        suppressUntil=performance.now()+450;
+        const dx=x-g.x,dir=dx<0?1:-1;
+        const velocity=performance.now()-g.time<100?g.velocity:0;
+        const commit=!cancel&&(Math.abs(dx)>=width()*.15||(Math.abs(dx)>=20&&velocity*(-dir)>=.35));
+        void settle(enabled()?g.dx:0,commit,dir);
+    }
+    const touch=(list,id)=>Array.from(list).find(t=>t.identifier===id);
+    main.addEventListener("touchstart",e=>{
+        if(e.touches.length!==1){if(gesture)finish(gesture.lastX,true);return;}
+        if(gesture?.kind==="pointer"&&!gesture.started)gesture=null;
+        const t=e.touches[0];begin("touch",t.identifier,t.clientX,t.clientY,e.target);
+    },{passive:true});
+    window.addEventListener("touchmove",e=>{
+        if(gesture?.kind!=="touch")return;
+        if(e.touches.length!==1){finish(gesture.lastX,true);return;}
+        const t=touch(e.touches,gesture.id);if(t)move(t.clientX,t.clientY,e);
+    },{passive:false,capture:true});
+    window.addEventListener("touchend",e=>{if(gesture?.kind==="touch"){const t=touch(e.changedTouches,gesture.id);if(t)finish(t.clientX);}},true);
+    window.addEventListener("touchcancel",()=>{if(gesture?.kind==="touch")finish(gesture.lastX,true);},true);
+    main.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch"&&e.button===0&&e.isPrimary!==false)begin("pointer",e.pointerId,e.clientX,e.clientY,e.target);});
+    window.addEventListener("pointermove",e=>{if(gesture?.kind==="pointer"&&gesture.id===e.pointerId)move(e.clientX,e.clientY,e);},{passive:false});
+    window.addEventListener("pointerup",e=>{if(gesture?.kind==="pointer"&&gesture.id===e.pointerId)finish(e.clientX);});
+    window.addEventListener("pointercancel",e=>{if(gesture?.kind==="pointer"&&gesture.id===e.pointerId)finish(gesture.lastX,true);});
+    window.addEventListener("blur",reset);
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)reset();});
 })();
