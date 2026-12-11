@@ -1,17 +1,17 @@
-import { migrarFonteDaConta } from './account-local-migration.js?_release=1.1.35';
-import { BarreiraPersistencia } from './update-persistence-barrier.js?_release=1.1.35';
-import { AccountDataPolicy, ACCOUNT_NOTICE_KEY } from './account-data-policy.js?_release=1.1.35';
-import { criarRecuperacaoFinanceira, storage as storagePadrao, capturarDependenciasAplicacao } from "./storage.js?_release=1.1.35";
-import { abrirPersistenciaFinanceira } from "./indexeddb-persistence.js?_release=1.1.35";
-import { ServicoFinanceiroAtomico } from "./financial-atomic-service.js?_release=1.1.35";
-import { CATEGORIAS_PADRAO, CATEGORIA_FIXA, normalizarEstado as normalizarEstadoCore, normalizarValorMonetario, mesFinanceiroValido, validarBackup, validarTotaisMonetarios, migrarDadosLegados, calcularExpressao, somarCentavos, gerarCsv, agruparDespesasPorCategoria, agruparLancamentosComOrcamento, renomearCategoriaOrcamentos, removerCategoriaOrcamentos, criarSerieReceitas, listarReceitasDaSerie, editarReceita, excluirReceita } from "./finance-core.js?_release=1.1.35";
-import { apresentarValorFinanceiro, calcularEspacamentosDensidade, normalizarPreferenciasMenu, resolverTelaInicial } from "./preferences.js?_release=1.1.35";
-import { criarConfirmacaoAtualizacao, criarVerificadorAutomatico, instalarAtualizacao, lerVersaoControlador, lerVersaoInstalada, lerVersaoPublicada, validarVersaoAplicacao, verificarComConfirmacao, lerVersaoAguardando, atualizarComPersistencia, TIMEOUT_INSTALACAO_SERVICE_WORKER_MS, TIMEOUT_FLUXO_ATUALIZACAO_MS } from "./update-manager.js?_release=1.1.35";
-import { aplicarIdioma, formatarMoeda as formatarMoedaLocalizada, LOCALES, textoTraduzido } from "./localization.js?_release=1.1.35";
-import { firebaseConfig, firebaseConfigurado } from "./firebase-config.js?_release=1.1.35";
-import { AutomaticFinanceSync } from "./automatic-finance-sync.js?_release=1.1.35";
-import { financeSettings, captureRejectedLocalEdit } from "./automatic-sync-policy.js?_release=1.1.35";
-import { chaveLocalConta, registrosFinanceiros, combinarRegistros, migrationBackup, operationId, jsonCanonico, recordsEquivalent, coalesceOutbox, flushSyncQueue, createSyncSessionGuard, validateRemoteSettings, mergeRemoteSettings, validRemoteTombstone, reconcileRemoteConflicts, validateRemoteConflicts, snapshotConfirmed, recordEntityKey, inspectRemoteKeys, validConflictRecord, readSyncMetadata, blockedConflictKeys, validSyncIdentity, financialStatesEquivalent, functionalSettings, settingsEquivalent, equivalentConflict, pendingConflictCount } from "./sync-core.js?_release=1.1.35";
+import { migrarFonteDaConta } from './account-local-migration.js?_release=1.1.36';
+import { BarreiraPersistencia } from './update-persistence-barrier.js?_release=1.1.36';
+import { AccountDataPolicy, ACCOUNT_NOTICE_KEY } from './account-data-policy.js?_release=1.1.36';
+import { criarRecuperacaoFinanceira, storage as storagePadrao, capturarDependenciasAplicacao } from "./storage.js?_release=1.1.36";
+import { abrirPersistenciaFinanceira } from "./indexeddb-persistence.js?_release=1.1.36";
+import { ServicoFinanceiroAtomico } from "./financial-atomic-service.js?_release=1.1.36";
+import { CATEGORIAS_PADRAO, CATEGORIA_FIXA, normalizarEstado as normalizarEstadoCore, normalizarValorMonetario, mesFinanceiroValido, validarBackup, validarTotaisMonetarios, migrarDadosLegados, calcularExpressao, somarCentavos, gerarCsv, agruparDespesasPorCategoria, agruparLancamentosComOrcamento, renomearCategoriaOrcamentos, removerCategoriaOrcamentos, criarSerieReceitas, listarReceitasDaSerie, editarReceita, excluirReceita } from "./finance-core.js?_release=1.1.36";
+import { apresentarValorFinanceiro, calcularEspacamentosDensidade, normalizarPreferenciasMenu, resolverTelaInicial } from "./preferences.js?_release=1.1.36";
+import { criarConfirmacaoAtualizacao, criarVerificadorAutomatico, instalarAtualizacao, lerVersaoControlador, lerVersaoInstalada, lerVersaoPublicada, validarVersaoAplicacao, verificarComConfirmacao, lerVersaoAguardando, atualizarComPersistencia, TIMEOUT_INSTALACAO_SERVICE_WORKER_MS, TIMEOUT_FLUXO_ATUALIZACAO_MS } from "./update-manager.js?_release=1.1.36";
+import { aplicarIdioma, formatarMoeda as formatarMoedaLocalizada, LOCALES, textoTraduzido } from "./localization.js?_release=1.1.36";
+import { firebaseConfig, firebaseConfigurado } from "./firebase-config.js?_release=1.1.36";
+import { AutomaticFinanceSync } from "./automatic-finance-sync.js?_release=1.1.36";
+import { financeSettings, captureRejectedLocalEdit } from "./automatic-sync-policy.js?_release=1.1.36";
+import { chaveLocalConta, registrosFinanceiros, combinarRegistros, migrationBackup, operationId, jsonCanonico, recordsEquivalent, coalesceOutbox, flushSyncQueue, createSyncSessionGuard, validateRemoteSettings, mergeRemoteSettings, validRemoteTombstone, reconcileRemoteConflicts, validateRemoteConflicts, snapshotConfirmed, recordEntityKey, inspectRemoteKeys, validConflictRecord, readSyncMetadata, blockedConflictKeys, validSyncIdentity, financialStatesEquivalent, functionalSettings, settingsEquivalent, equivalentConflict, pendingConflictCount } from "./sync-core.js?_release=1.1.36";
 
 const barreiraPersistencia = new BarreiraPersistencia();
 let tentativaAtualizacao = null;
@@ -256,6 +256,16 @@ const ui = {
 
 };
 
+const areaRolavel = $("conteudo-rolavel");
+const barraPeriodo = document.querySelector(".periodo-protecao");
+function atualizarLimiteRolagem() {
+    if (!areaRolavel || !barraPeriodo) return;
+    areaRolavel.parentElement.style.setProperty("--periodo-meia-altura", barraPeriodo.getBoundingClientRect().height / 2 + "px");
+}
+atualizarLimiteRolagem();
+if (barraPeriodo && typeof ResizeObserver === "function") new ResizeObserver(atualizarLimiteRolagem).observe(barraPeriodo);
+window.addEventListener("resize", atualizarLimiteRolagem);
+
 function atualizarPosicaoDialogosAbertos() {
     const viewport = window.visualViewport;
     if (!viewport || !window.matchMedia("(max-width: 600px)").matches) return;
@@ -285,6 +295,7 @@ function bloquearRolagemFundoModal() {
     estadoRolagemFundoModal = {
         x: window.scrollX,
         y: window.scrollY,
+        scrollConteudo: areaRolavel?.scrollTop ?? 0,
         estilos: Object.fromEntries(estilosBloqueioRolagem.map((propriedade) => [
             propriedade,
             [corpo.style.getPropertyValue(propriedade), corpo.style.getPropertyPriority(propriedade)]
@@ -318,6 +329,7 @@ function restaurarRolagemFundoModal() {
     if (gutter) raiz.style.setProperty("scrollbar-gutter", gutter, gutterPriority);
     else raiz.style.removeProperty("scrollbar-gutter");
     window.scrollTo(estadoSalvo.x, estadoSalvo.y);
+    if (areaRolavel) areaRolavel.scrollTop = estadoSalvo.scrollConteudo;
 }
 
 function abrirDialogoModal(dialogo) {
@@ -3917,7 +3929,7 @@ function detectarTelaVisivel() {
         [document.querySelector("#titulo-despesas")?.closest(".bloco"), "lancamentos"],
         [document.querySelector("#titulo-receitas")?.closest(".bloco"), "lancamentos"]
     ];
-    const referencia = window.innerHeight * 0.2;
+    const referencia = areaRolavel ? areaRolavel.getBoundingClientRect().top + 40 : window.innerHeight * 0.2;
     const visivel = secoes
         .filter(([secao]) => secao && secao.getClientRects().length)
         .map(([secao, tela]) => [Math.abs(secao.getBoundingClientRect().top - referencia), tela])
@@ -4290,7 +4302,7 @@ if ("serviceWorker" in navigator) {
 }
 if (document.readyState === "complete") solicitarVerificacaoAutomatica();
 else window.addEventListener("load", solicitarVerificacaoAutomatica, { once: true });
-window.addEventListener("scroll", () => {
+(areaRolavel || window).addEventListener("scroll", () => {
     if (quadroRastreamentoTela !== null) return;
     quadroRastreamentoTela = requestAnimationFrame(() => {
         quadroRastreamentoTela = null;

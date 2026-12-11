@@ -2,7 +2,7 @@
 <html lang="pt-BR" class="app-inicializando">
 <head>
     <meta charset="UTF-8">
-    <meta name="app-version" content="1.1.35">
+    <meta name="app-version" content="1.1.36">
 
     <!-- Mobile: escala correta + respeito às áreas seguras do iPhone/Android -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -12,10 +12,10 @@
     <meta name="description" content="Controle suas entradas e despesas por mês, categorias, pagamentos e parcelas.">
     <title>Controle Financeiro</title>
 
-    <link rel="manifest" href="manifest.json?_release=1.1.35">
+    <link rel="manifest" href="manifest.json?_release=1.1.36">
 
-    <link rel="icon" href="icons/icon-192.png?_release=1.1.35">
-    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?_release=1.1.35">
+    <link rel="icon" href="icons/icon-192.png?_release=1.1.36">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?_release=1.1.36">
 
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -35,9 +35,9 @@
         try { localStorage.removeItem("controleFinanceiro:animacoes-interface-v1"); } catch {}
     </script>
 
-    <link rel="stylesheet" href="style.css?_release=1.1.35">
-    <link rel="stylesheet" href="controls.css?_release=1.1.35">
-    <link rel="stylesheet" href="cube3d-preview.css?_release=1.1.35">
+    <link rel="stylesheet" href="style.css?_release=1.1.36">
+    <link rel="stylesheet" href="controls.css?_release=1.1.36">
+    <link rel="stylesheet" href="cube3d-preview.css?_release=1.1.36">
 </head>
 
 
@@ -54,15 +54,7 @@
     </div>
 
     <main class="container">
-        <section id="aviso-recuperacao-financeira" class="bloco" role="status" aria-live="polite" hidden>
-            <p></p>
-            <button id="baixar-recuperacao-financeira" class="btn btn-secundario" type="button">Baixar histórico</button>
-            <button id="rever-confirmacoes-financeiras" class="btn btn-secundario" type="button" hidden>Rever confirmação</button>
-        </section>
-        <section id="aviso-compatibilidade-financeira" class="bloco" role="alert" hidden>
-            <p>Atualização obrigatória: esta versão não é compatível com a geração da conta. Os dados locais foram preservados.</p>
-            <button id="atualizar-compatibilidade-financeira" class="btn btn-secundario" type="button">Atualizar aplicativo</button>
-        </section>
+<div class="periodo-protecao">
 <nav class="periodo" aria-label="Período">
     <button id="mes-anterior" class="btn btn-icone" type="button" aria-label="Mês anterior">‹</button>
     <label class="sr-only" for="ano">Ano</label>
@@ -86,6 +78,17 @@
     <button id="mes-proximo" class="btn btn-icone" type="button" aria-label="Próximo mês">›</button>
 
 </nav>
+</div>
+<div class="conteudo-rolavel" id="conteudo-rolavel">
+        <section id="aviso-recuperacao-financeira" class="bloco" role="status" aria-live="polite" hidden>
+            <p></p>
+            <button id="baixar-recuperacao-financeira" class="btn btn-secundario" type="button">Baixar histórico</button>
+            <button id="rever-confirmacoes-financeiras" class="btn btn-secundario" type="button" hidden>Rever confirmação</button>
+        </section>
+        <section id="aviso-compatibilidade-financeira" class="bloco" role="alert" hidden>
+            <p>Atualização obrigatória: esta versão não é compatível com a geração da conta. Os dados locais foram preservados.</p>
+            <button id="atualizar-compatibilidade-financeira" class="btn btn-secundario" type="button">Atualizar aplicativo</button>
+        </section>
 <div class="ferramentas-alternativas" aria-label="Ferramentas"></div>
 
 
@@ -221,6 +224,7 @@
 
 
 
+    </div>
     </main>
 
 <button id="abrir-ajustes" class="btn btn-icone ajustes-botao" type="button" aria-label="Abrir opções" title="Opções"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="10" cy="18" r="1.5"/></svg></button>
@@ -596,7 +600,7 @@
 
     <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
 
-<script type="module" src="app.js?_release=1.1.35"></script>
+<script type="module" src="app.js?_release=1.1.36"></script>
 <script>
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
@@ -604,6 +608,6 @@
         });
     }
 </script>
-    <script src="cube3d-preview.js?_release=1.1.35" defer></script>
+    <script src="cube3d-preview.js?_release=1.1.36" defer></script>
 </body>
 </html>
