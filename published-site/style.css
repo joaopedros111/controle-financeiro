@@ -3201,7 +3201,8 @@ body #dialogo-ajustes [aria-labelledby="titulo-tela-inicial"] .ajuste-alternanci
 }
 body #dialogo-ajustes [aria-labelledby="titulo-tela-inicial"] .ajuste-alternancia input { align-self:center; }
 body #dialogo-ajustes #idioma-interface,
-body #dialogo-ajustes #moeda-interface {
+body #dialogo-ajustes #moeda-interface,
+body #dialogo-ajustes #escopo-csv {
     border-radius:999px;
     min-height:44px;
     padding-inline:14px;
@@ -3223,7 +3224,7 @@ body #dialogo-ajustes .btn-secundario:hover {
     background-image:var(--cf-glass-image);
     box-shadow:var(--cf-glass-shadow);
 }
-body :is(#idioma-interface,#moeda-interface,.periodo select) {
+body :is(#idioma-interface,#moeda-interface,#escopo-csv,.periodo select) {
     background-image:var(--cf-glass-image);
     box-shadow:var(--cf-glass-shadow);
 }
