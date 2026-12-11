@@ -14,6 +14,15 @@ test('glass surfaces and full card toggle preserve independent actions',async({c
   const after=await toggle.getAttribute('aria-expanded');
   await page.locator('#adicionar-'+t).click();
   await expect(page.locator('#dialogo-'+t)).toBeVisible();
+  const summary=page.locator('#opcoes-'+t+' > summary');
+  await expect(summary).toHaveCSS('padding-left','16px');
+  await expect(summary).toHaveCSS('padding-right','16px');
+  await expect(summary).toHaveCSS('padding-top','10px');
+  await expect(summary).toHaveCSS('padding-bottom','10px');
+  await expect(summary).toHaveCSS('border-radius','999px');
+  await summary.click();
+  await expect(page.locator('#opcoes-'+t)).toHaveAttribute('open','');
+  await summary.click();
   await expect(toggle).toHaveAttribute('aria-expanded',after);
   await page.locator('#cancelar-'+t).click();
  }
