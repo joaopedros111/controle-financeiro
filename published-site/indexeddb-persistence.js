@@ -1,4 +1,4 @@
-import { ACCOUNT_ACCESS_KEY, assertAccountAccess, validAccountControl, confirmedForRemoval } from './account-data-policy.js?_release=1.1.28';
+import { ACCOUNT_ACCESS_KEY, assertAccountAccess, validAccountControl, confirmedForRemoval } from './account-data-policy.js?_release=1.1.29';
 // Persistência transacional opt-in. Não substitui o armazenamento legado até a homologação.
 const DATABASE = 'controleFinanceiro:integridade:v1';
 const STORE = 'documents';

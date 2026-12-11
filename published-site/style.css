@@ -2763,7 +2763,7 @@ body .despesa, body .receita { padding-block: 4px; }
 }
 
 /* ==================================================
-   IDENTIDADE VISUAL 1.1.28
+   IDENTIDADE VISUAL 1.1.29
    Inspirada no MotoCore
    ================================================== */
 
@@ -2882,9 +2882,9 @@ textarea,
     }
 }
 
-/* FIM IDENTIDADE VISUAL 1.1.28 */
+/* FIM IDENTIDADE VISUAL 1.1.29 */
 
-/* REFINAMENTO VISUAL 1.1.28 */
+/* REFINAMENTO VISUAL 1.1.29 */
 
 :root {
     --cf-raio-card: 32px;
@@ -2989,9 +2989,9 @@ dialog#dialogo-ajustes {
     }
 }
 
-/* FIM REFINAMENTO VISUAL 1.1.28 */
+/* FIM REFINAMENTO VISUAL 1.1.29 */
 
-/* 1.1.28 - alinhamento dos cabecalhos e marcadores financeiros. */
+/* 1.1.29 - alinhamento dos cabecalhos e marcadores financeiros. */
 #secao-despesas,
 #secao-entradas {
     --cf-section-inset: clamp(12px, 3.4vw, 20px);
@@ -3097,7 +3097,7 @@ dialog#dialogo-ajustes {
     #lista-receitas .receita > input.recebido-receita:checked::before { content: none; }
 }
 
-/* 1.1.28 - interface simplificada */
+/* 1.1.29 - interface simplificada */
 .acoes-financeiras-inicio {
     display: grid;
     gap: 8px;
