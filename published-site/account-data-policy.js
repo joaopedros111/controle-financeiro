@@ -1,6 +1,6 @@
-import { OfflineAccountAccess } from './account-offline-access.js?_release=1.1.26';
-﻿import { validarBackup, validarTotaisMonetarios } from './finance-core.js?_release=1.1.26';
-import { chaveLocalConta, financialStatesEquivalent } from './sync-core.js?_release=1.1.26';
+import { OfflineAccountAccess } from './account-offline-access.js?_release=1.1.27';
+﻿import { validarBackup, validarTotaisMonetarios } from './finance-core.js?_release=1.1.27';
+import { chaveLocalConta, financialStatesEquivalent } from './sync-core.js?_release=1.1.27';
 
 export const ANONYMOUS_KEYS = Object.freeze(['estado:@local', 'fila:@local']);
 export const LEGACY_STORAGE_KEYS = Object.freeze([
