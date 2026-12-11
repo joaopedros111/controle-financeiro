@@ -9,14 +9,32 @@ test('sticky period navigation clips its background to the pill shape',async({co
  await expect(nav).toHaveCSS('clip-path',/inset\(0px round 999px\)/);
  await expect(nav).toHaveCSS('backdrop-filter','none');
  await expect(nav).toHaveCSS('overflow','hidden');
- await page.evaluate(()=>{document.body.style.minHeight='220vh';window.scrollTo(0,300)});
- const protection=page.locator('.periodo-protecao');
- await expect(protection).toHaveCSS('position','sticky');
+ const protection=page.locator('.periodo-protecao'),scroll=page.locator('#conteudo-rolavel');
+ await expect(protection).toHaveCSS('position','relative');
  await expect(nav).toHaveCSS('position','relative');
- expect(await protection.evaluate(e=>getComputedStyle(e).backgroundColor)).toBe(await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor));
- // Verify the clipped corner exposes the protective layer, not the card behind.
- const corner=await nav.evaluate(e=>{const b=e.getBoundingClientRect();return document.elementFromPoint(b.left+2,b.top+2)?.classList.contains('periodo-protecao');});
+ await expect(scroll).toHaveCSS('overflow-y','auto');
+ for(const width of [320,375,414,768]){
+  await page.setViewportSize({width,height:812});
+  await expect.poll(()=>nav.evaluate(e=>{
+   const b=e.getBoundingClientRect(),s=document.getElementById('conteudo-rolavel').getBoundingClientRect();
+   return Math.abs(s.top-(b.top+b.height/2));
+  })).toBeLessThan(1);
+ }
+ await page.setViewportSize({width:375,height:812});
+ await scroll.evaluate(e=>{const extra=document.createElement('div');extra.style.height='150vh';e.append(extra);e.scrollTop=300;});
+ await expect.poll(()=>scroll.evaluate(e=>e.scrollTop)).toBeGreaterThan(100);
+ const corner=await nav.evaluate(e=>{
+  const b=e.getBoundingClientRect(),s=document.getElementById('conteudo-rolavel');
+  const hits=[b.left+2,b.right-2].map(x=>document.elementFromPoint(x,b.top+2));
+  return hits.every(hit=>hit&&!s.contains(hit));
+ });
  expect(corner).toBe(true);
+ expect(await page.evaluate(()=>window.scrollY)).toBe(0);
+ const saved=await scroll.evaluate(e=>e.scrollTop);
+ await page.locator('#abrir-ajustes').click();
+ await expect(page.locator('#dialogo-ajustes')).toBeVisible();
+ await page.locator('#fechar-ajustes').click();
+ await expect.poll(()=>scroll.evaluate(e=>e.scrollTop)).toBe(saved);
  const month=page.locator('#mes');
  const year=page.locator('#ano'),main=page.locator('main.container');
  const before=await month.inputValue(),beforeYear=await year.inputValue();
