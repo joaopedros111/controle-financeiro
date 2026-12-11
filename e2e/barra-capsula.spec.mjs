@@ -12,9 +12,18 @@ test('sticky period navigation clips its background to the pill shape',async({co
  await page.evaluate(()=>{document.body.style.minHeight='220vh';window.scrollTo(0,300)});
  await expect(nav).toHaveCSS('position','sticky');
  const month=page.locator('#mes');
- const before=await month.inputValue();
+ const year=page.locator('#ano'),main=page.locator('main.container');
+ const before=await month.inputValue(),beforeYear=await year.inputValue();
+ const next=Number(before)===12?'1':String(Number(before)+1);
+ const nextYear=String(Number(beforeYear)+(Number(before)===12?1:0));
  await page.locator('#mes-proximo').click();
- expect(await month.inputValue()).not.toBe(before);
+ // The real navigation commits after the outgoing slide, and ignores clicks
+ // while the incoming slide is still running. Wait for both observable states.
+ await expect(month).toHaveValue(next);
+ await expect(year).toHaveValue(nextYear);
+ await expect(main).not.toHaveClass(/month-sliding/);
  await page.locator('#mes-anterior').click();
  await expect(month).toHaveValue(before);
+ await expect(year).toHaveValue(beforeYear);
+ await expect(main).not.toHaveClass(/month-sliding/);
 });
