@@ -2763,7 +2763,7 @@ body .despesa, body .receita { padding-block: 4px; }
 }
 
 /* ==================================================
-   IDENTIDADE VISUAL 1.1.38
+   IDENTIDADE VISUAL 1.1.37
    Inspirada no MotoCore
    ================================================== */
 
@@ -2873,9 +2873,9 @@ textarea,
     dialog[open] { animation: cf-dialogo-entrada .18s ease-out; }
 }
 
-/* FIM IDENTIDADE VISUAL 1.1.38 */
+/* FIM IDENTIDADE VISUAL 1.1.37 */
 
-/* REFINAMENTO VISUAL 1.1.38 */
+/* REFINAMENTO VISUAL 1.1.37 */
 
 :root {
     --cf-raio-card: 32px;
@@ -2980,9 +2980,471 @@ dialog#dialogo-ajustes {
     }
 }
 
-/* FIM REFINAMENTO VISUAL 1.1.38 */
+/* FIM REFINAMENTO VISUAL 1.1.37 */
 
-/* 1.1.38 — Categorias e Limites como linhas discretas no rodapé do
+/* 1.1.37 - alinhamento dos cabecalhos e marcadores financeiros. */
+#secao-despesas,
+#secao-entradas {
+    --cf-section-inset: clamp(12px, 3.4vw, 20px);
+    padding: var(--cf-section-inset);
+    width: 100%;
+    min-width: 0;
+}
+#secao-despesas > .bloco-topo,
+#secao-entradas > .bloco-topo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+#secao-despesas:has(> #conteudo-despesas[hidden]) > .bloco-topo,
+#secao-entradas:has(> #conteudo-receitas[hidden]) > .bloco-topo {
+    margin-bottom: 0;
+}
+#secao-despesas .bloco-titulo-retratil,
+#secao-entradas .bloco-titulo-retratil {
+    gap: 4px;
+    min-width: 0;
+}
+#secao-despesas .bloco-titulo-retratil h2,
+#secao-entradas .bloco-titulo-retratil h2 {
+    min-width: 0;
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+}
+#secao-despesas .bloco-retrair,
+#secao-entradas .bloco-retrair {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 44px;
+}
+#secao-despesas .despesas-acoes-topo { margin: 0; }
+#secao-despesas #adicionar-despesa,
+#secao-entradas #adicionar-receita {
+    box-sizing: border-box;
+    width: clamp(108px, 30vw, 148px);
+    min-width: 0;
+    min-height: 44px;
+    height: auto;
+    padding: 8px 10px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+#lista-despesas .despesa > input.pago-despesa,
+#lista-receitas .receita > input.recebido-receita {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    min-height: 22px;
+    margin: 0;
+    padding: 0;
+    border: 2px solid var(--texto-secundario);
+    border-radius: 50%;
+    background: var(--superficie);
+    display: grid;
+    place-content: center;
+    cursor: pointer;
+}
+#lista-despesas .despesa > input.pago-despesa:checked,
+#lista-receitas .receita > input.recebido-receita:checked {
+    background: var(--verde);
+    border-color: var(--verde);
+}
+#lista-despesas .despesa > input.pago-despesa:checked::before,
+#lista-receitas .receita > input.recebido-receita:checked::before {
+    content: "";
+    width: 6px;
+    height: 11px;
+    border: solid var(--superficie);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-1px) rotate(45deg);
+}
+#lista-despesas .despesa > input.pago-despesa:focus-visible,
+#lista-receitas .receita > input.recebido-receita:focus-visible {
+    outline: 2px solid var(--primaria-texto);
+    outline-offset: 2px;
+}
+#lista-despesas .despesa > input.pago-despesa:disabled,
+#lista-receitas .receita > input.recebido-receita:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+@media (forced-colors: active) {
+    #lista-despesas .despesa > input.pago-despesa,
+    #lista-receitas .receita > input.recebido-receita {
+        -webkit-appearance: auto;
+        appearance: auto;
+    }
+    #lista-despesas .despesa > input.pago-despesa:checked::before,
+    #lista-receitas .receita > input.recebido-receita:checked::before { content: none; }
+}
+
+/* 1.1.37 - interface simplificada */
+.acoes-financeiras-inicio {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+}
+.acoes-financeiras-inicio > button { width: 100%; min-height: 44px; border-radius: 999px; }
+#alternar-tema { width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; flex: 0 0 44px; }
+.resumo-cabecalho { flex-wrap: wrap; }
+.resumo-acoes-1120 { flex-wrap: wrap; justify-content: flex-end; }
+#dialogo-ajustes .ajustes-secao-grupo { display: grid; gap: 8px; min-width: 0; }
+#dialogo-ajustes .ajustes-corpo { gap: 8px; }
+#abrir-ajustes { width: 60px; height: 60px; }
+#dialogo-orcamentos[open] { opacity: 1; visibility: visible; }
+@media (max-width: 360px) {
+    .resumo-cabecalho .resumo-acoes-1120 { gap: 2px; }
+}
+
+/* Interface compacta: preserva os indicadores da Visão geral. */
+.acoes-financeiras-inicio { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.acoes-financeiras-inicio > button { min-width: 0; }
+body #lista-despesas .despesa, body #lista-receitas .receita {
+    display:grid; grid-template-columns: 24px minmax(0,1fr) auto;
+    grid-template-rows:auto; align-items:center; gap:8px; position:relative;
+    padding:8px; cursor:pointer;
+}
+body #lista-despesas .despesa > .pago-despesa,
+body #lista-receitas .receita > .recebido-receita {grid-column:1;grid-row:1;position:relative;z-index:2;}
+body #lista-despesas .despesa > .despesa-nome,
+body #lista-receitas .receita > .receita-identificacao {grid-column:2;grid-row:1;min-width:0;flex-wrap:wrap;}
+body #lista-despesas .despesa > .valor-despesa,
+body #lista-receitas .receita > .valor-receita {grid-column:3;grid-row:1;white-space:nowrap;}
+body #lista-despesas .despesa > .situacao,
+body #lista-receitas .receita > .situacao {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;}
+body #lista-despesas .despesa > .remover-despesa,
+body #lista-receitas .receita > .remover-receita {display:none;}
+body #lista-despesas .despesa > .editar-despesa,
+body #lista-receitas .receita > .editar-receita {
+    position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:1;cursor:pointer;
+}
+body #lista-despesas .despesa:focus-within,
+body #lista-receitas .receita:focus-within {outline:2px solid var(--primaria-texto);outline-offset:2px;}
+.opcoes-lancamento, .diagnostico-avancado {grid-column:1/-1;min-width:0;padding:8px 0;}
+.opcoes-lancamento > summary, .diagnostico-avancado > summary {cursor:pointer;min-height:44px;align-content:center;color:var(--texto-secundario);}
+.opcoes-lancamento[open] > label {margin-top:8px;}
+#form-receita .acoes-dialogo, #form-despesa .acoes-dialogo {flex-wrap:wrap;}
+#excluir-edicao-receita, #excluir-edicao-despesa {min-height:44px;}
+#excluir-edicao-receita[hidden], #excluir-edicao-despesa[hidden] {display:none!important;}
+
+/* 1.1.37: abertura estável e ajustes de apresentação. */
+body dialog[open] {
+    transform: translate(-50%, -50%);
+    scale: 1;
+    transition-property: opacity;
+}
+body #dialogo-ajustes[open] { scale: 1; transition-property: opacity; }
+@media (prefers-reduced-motion: reduce) {
+    body dialog[open] { animation: none; transition: none; }
+}
+.categorias-retratil:not([open]) > .acoes-financeiras-inicio { display: none; }
+body .acoes-financeiras-inicio > button {
+    background: var(--primaria);
+    color: var(--texto-na-primaria);
+    border-color: transparent;
+}
+body .acoes-financeiras-inicio > button:hover { background: var(--primaria-hover); }
+body #dialogo-ajustes [aria-labelledby="titulo-tela-inicial"] input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    margin: 0;
+    border-radius: 50%;
+    border: 2px solid var(--borda-controle);
+    background: var(--superficie);
+    display: grid;
+    place-content: center;
+}
+body #dialogo-ajustes [aria-labelledby="titulo-tela-inicial"] input[type="checkbox"]:checked {
+    background: var(--primaria);
+    border-color: var(--primaria);
+}
+body #dialogo-ajustes [aria-labelledby="titulo-tela-inicial"] input[type="checkbox"]:checked::after {
+    content: "";
+    width: 5px;
+    height: 9px;
+    border: solid var(--texto-na-primaria);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-1px) rotate(45deg);
+}
+body #dialogo-ajustes [aria-labelledby="titulo-tela-inicial"] input[type="checkbox"]:focus-visible {
+    outline: 2px solid var(--primaria-texto);
+    outline-offset: 3px;
+}
+body #dialogo-ajustes .ajustes-secao-grupo:has([aria-labelledby="titulo-sincronizacao"]) { margin-top: 16px; }
+
+/* 1.1.37: alinhamento de controles e acabamento glass MotoCore 10%. */
+body #dialogo-ajustes [aria-labelledby="titulo-tela-inicial"] .ajuste-alternancia {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    min-height:44px;
+    padding-block:10px;
+    padding-inline:12px;
+}
+body #dialogo-ajustes [aria-labelledby="titulo-tela-inicial"] .ajuste-alternancia > span {
+    margin:0;
+    padding:0;
+    line-height:1.4;
+}
+body #dialogo-ajustes [aria-labelledby="titulo-tela-inicial"] .ajuste-alternancia input { align-self:center; }
+body #dialogo-ajustes #idioma-interface,
+body #dialogo-ajustes #moeda-interface,
+body #dialogo-ajustes #escopo-csv {
+    border-radius:999px;
+    min-height:44px;
+    padding-inline:14px;
+}
+body .visao-geral .acoes-financeiras-inicio {
+    padding:0;
+    margin-block-start:var(--densidade-panorama-gap, 6px);
+    margin-block-end:0;
+    gap:var(--densidade-panorama-gap, 6px);
+}
+/* Mesmo brilho de 10% do MotoCore; preserva cor base, geometria e foco. */
+:root {
+    --cf-glass-image:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.008) 35%,transparent 55%,rgba(0,0,0,.02) 100%);
+    --cf-glass-shadow:inset 0 1.5px 2px rgba(255,255,255,.09),inset 0 -3px 5px rgba(0,0,0,.04),0 5px 12px rgba(0,0,0,.025);
+}
+body :is(button:not(.editar-despesa):not(.editar-receita):not(:disabled), .ajuste-alternancia, .despesa[data-id], .receita[data-id], .despesa-grupo-topo, .opcoes-lancamento > summary, .diagnostico-avancado > summary),
+body .acoes-financeiras-inicio > button:hover,
+body #dialogo-ajustes .btn-secundario:hover {
+    background-image:var(--cf-glass-image);
+    box-shadow:var(--cf-glass-shadow);
+}
+body :is(#idioma-interface,#moeda-interface,#escopo-csv,.periodo select) {
+    background-image:var(--cf-glass-image);
+    box-shadow:var(--cf-glass-shadow);
+}
+body :is(.categorias-retratil > summary,.opcoes-lancamento > summary,.diagnostico-avancado > summary) {
+    border-radius:var(--cf-raio-indicador);
+    background-image:var(--cf-glass-image);
+}
+body #abrir-ajustes {
+    background-image:var(--cf-glass-image);
+    box-shadow:var(--cf-glass-shadow),0 8px 24px color-mix(in srgb,var(--primaria) 40%,transparent);
+}
+@media (forced-colors:active) {
+    body button,body .ajuste-alternancia,body .despesa[data-id],body .receita[data-id] {background-image:none;box-shadow:none;}
+}
+
+/* 1.1.37 — acabamento das superfícies interativas no iOS. */
+body :is(#secao-despesas,#secao-entradas) .bloco-titulo-retratil h2 { min-width:0; }
+body :is(#secao-despesas,#secao-entradas) .bloco-titulo-retratil .bloco-retrair {
+    display:inline-flex; align-items:center; justify-content:space-between;
+    gap:6px; width:auto; max-width:100%; min-width:0; min-height:44px;
+    height:auto; padding:6px 10px; border-radius:999px;
+    color:inherit; font:inherit; text-align:left; white-space:normal;
+    background-image:var(--cf-glass-image); box-shadow:var(--cf-glass-shadow);
+}
+body :is(#secao-despesas,#secao-entradas) .bloco-retrair > span { min-width:0; }
+body .bloco-retrair .bloco-seta {
+    flex:0 0 18px; width:18px; height:18px;
+    background:none; box-shadow:none;
+}
+body .visao-geral .categorias-retratil > summary { padding-inline:12px; }
+body .visao-geral .visao-geral-retrair { background:none; box-shadow:none; }
+body #dialogo-ajustes label:is([for="idioma-interface"],[for="moeda-interface"],[for="escopo-csv"]) {
+    border-radius:999px;
+    padding:12px 20px;
+}
+body #dialogo-ajustes :is(#idioma-interface,#moeda-interface,#escopo-csv) {
+    border-radius:999px; -webkit-border-radius:999px;
+    min-height:44px; padding:0 14px;
+}
+body #dialogo-ajustes .diagnostico-avancado > summary {
+    padding:10px 16px; min-height:44px; box-sizing:border-box;
+    border-radius:999px;
+}
+@media(max-width:360px){
+ body :is(#secao-despesas,#secao-entradas) .bloco-titulo-retratil .bloco-retrair {padding-inline:6px;}
+ body #dialogo-ajustes label:is([for="idioma-interface"],[for="moeda-interface"],[for="escopo-csv"]) {padding-inline:16px;}
+}
+
+/* 1.1.37 — glass uniforme, sem brilho duplicado nas linhas de despesas. */
+body #dialogo-ajustes label:is([for="idioma-interface"],[for="moeda-interface"],[for="escopo-csv"]),
+body .visao-geral .indicadores > div,
+body .visao-geral .resumo-compromisso,
+body .visao-geral,
+body :is(#secao-despesas,#secao-entradas),
+body button:not(.editar-despesa):not(.editar-receita):not(.grafico-hit) {
+    background-image:var(--cf-glass-image);
+    box-shadow:var(--cf-glass-shadow);
+}
+body .visao-geral .grafico-bloco { background-image:none; }
+body :is(#secao-despesas,#secao-entradas) {cursor:pointer;}
+body :is(#secao-despesas,#secao-entradas) .bloco-titulo-retratil .bloco-retrair {
+    background-image:none; box-shadow:none;
+}
+body #lista-despesas :is(.despesa[data-id],.despesa-nome,.despesa-nome > *, .editar-despesa) {
+    background-image:none; box-shadow:none;
+}
+body #lista-despesas .despesa-nome {background-color:transparent;}
+body #lista-despesas .despesa-grupo-topo {border-radius:var(--cf-raio-categoria);}
+body .visao-geral .visao-geral-retrair {background:none;box-shadow:none;}
+body #abrir-ajustes {box-shadow:var(--cf-glass-shadow),0 8px 24px color-mix(in srgb,var(--primaria) 40%,transparent);}
+@media (forced-colors:active) {
+ body :is(button,.visao-geral,.visao-geral .indicadores > div,.visao-geral .resumo-compromisso,#secao-despesas,#secao-entradas,#dialogo-ajustes .ajuste-linha) {background-image:none;box-shadow:none;}
+}
+
+/* Mais opções: mesma cápsula e respiro de Detalhes técnicos. */
+body :is(#dialogo-despesa,#dialogo-receita) .opcoes-lancamento {
+    padding-block:8px;
+}
+body :is(#dialogo-despesa,#dialogo-receita) .opcoes-lancamento > summary {
+    box-sizing:border-box;
+    min-height:44px;
+    padding:10px 16px;
+    border-radius:999px;
+    align-content:center;
+}
+
+/* Marcadores de recebimento e pagamento: cápsula clicável e círculo. */
+body dialog .campo-check:has(> :is(#receita-recebido,#despesa-pago)) {
+    display:flex; align-items:center; gap:10px; min-height:44px;
+    padding:10px 16px; border-radius:999px;
+    background-image:var(--cf-glass-image); box-shadow:var(--cf-glass-shadow);
+    cursor:pointer;
+}
+body dialog :is(#receita-recebido,#despesa-pago) {
+    appearance:none; -webkit-appearance:none;
+    display:grid; place-content:center;
+    width:22px; height:22px; flex:0 0 22px; margin:0;
+    border:2px solid var(--borda-controle); border-radius:50%;
+    background:var(--superficie);
+}
+body dialog :is(#receita-recebido,#despesa-pago):checked {
+    background:var(--primaria); border-color:var(--primaria);
+}
+body dialog :is(#receita-recebido,#despesa-pago):checked::after {
+    content:""; width:5px; height:9px;
+    border:solid var(--texto-na-primaria); border-width:0 2px 2px 0;
+    transform:translateY(-1px) rotate(45deg);
+}
+body dialog :is(#receita-recebido,#despesa-pago):focus-visible {
+    outline:2px solid var(--primaria-texto); outline-offset:3px;
+}
+@media (forced-colors:active) {
+    body dialog :is(#receita-recebido,#despesa-pago) {appearance:auto;-webkit-appearance:auto;}
+    body dialog :is(#receita-recebido,#despesa-pago):checked::after {content:none;}
+    body dialog .campo-check:has(> :is(#receita-recebido,#despesa-pago)) {background-image:none;box-shadow:none;}
+}
+
+/* 1.1.37 — cartão interno de detalhamento, no padrão das categorias. */
+body .visao-geral .grafico-bloco {
+    padding:0 14px 14px;
+}
+body .visao-geral .categorias-retratil {
+    min-width:0;
+    border:1px solid var(--borda);
+    border-radius:var(--cf-raio-categoria,28px);
+    background-color:var(--superficie-suave);
+    background-image:var(--cf-glass-image);
+    box-shadow:var(--cf-glass-shadow);
+    overflow:hidden;
+}
+body .visao-geral .categorias-retratil > summary {
+    padding:8px 14px;
+    border:0;
+    border-radius:0;
+    background-image:none;
+    box-shadow:none;
+}
+body .visao-geral .categorias-retratil > .panorama-graficos {
+    margin:0;
+    padding:4px 14px 0;
+    min-width:0;
+}
+body .visao-geral .categorias-retratil > .acoes-financeiras-inicio {
+    margin:0;
+    padding:24px 14px 14px;
+    gap:8px;
+}
+/* Não duplica o brilho dentro do cartão. */
+body .visao-geral .categorias-retratil .resumo-compromisso {
+    background-image:none;
+    box-shadow:none;
+}
+@media (forced-colors:active) {
+    body .visao-geral .categorias-retratil {background-image:none;box-shadow:none;}
+}
+
+/* 1.1.37 — recorte real da cápsula sticky no WebKit/iOS.
+   O fundo é opaco; o blur da camada externa não é necessário para o glass. */
+body .periodo {
+    border-radius:999px;
+    background-clip:padding-box;
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+    overflow:hidden;
+    -webkit-clip-path:inset(0 round 999px);
+    clip-path:inset(0 round 999px);
+    isolation:isolate;
+}
+body .periodo :is(#mes-anterior,#mes-proximo) {
+    border-radius:50%;
+}
+
+/* 1.1.37 — limite físico de rolagem no centro vertical da barra. */
+body main.container:has(> .conteudo-rolavel) {
+    --periodo-meia-altura:28px;
+    height:100dvh;
+    min-height:0;
+    box-sizing:border-box;
+    padding-bottom:0;
+    gap:0;
+}
+body main.container > .periodo-protecao {
+    position:relative;
+    flex:0 0 auto;
+    z-index:20;
+    min-width:0;
+    isolation:isolate;
+    background:transparent;
+}
+body .periodo-protecao > .periodo {
+    position:relative;
+    top:auto;
+    z-index:auto;
+    margin:0;
+    width:100%;
+    border-radius:999px;
+}
+body main.container > .conteudo-rolavel {
+    display:flex;
+    flex-direction:column;
+    flex:1 1 0;
+    min-height:0;
+    min-width:0;
+    margin-top:calc(-1 * var(--periodo-meia-altura));
+    padding-top:calc(var(--periodo-meia-altura) + var(--densidade-container-gap,12px));
+    padding-bottom:calc(88px + var(--area-segura-base,0px));
+    gap:var(--densidade-container-gap,12px);
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior-y:contain;
+    scrollbar-width:none;
+    scroll-padding-top:calc(var(--periodo-meia-altura) + 8px);
+    -webkit-overflow-scrolling:touch;
+}
+body .conteudo-rolavel::-webkit-scrollbar {display:none;}
+body .conteudo-rolavel > * {flex-shrink:0;}
+body .conteudo-rolavel > :is(.bloco,.resumo,.visao-geral) {margin-bottom:0;}
+html:has(main.container > .conteudo-rolavel) {overflow:hidden;}
+
+/* 1.1.39 — Categorias e Limites como linhas discretas no rodapé do
    detalhamento: sem preenchimento, separados por linha fina, para o
    destaque voltar aos gastos do cartão. */
 body .visao-geral .categorias-retratil > .acoes-financeiras-inicio {
@@ -3002,11 +3464,12 @@ body .visao-geral .acoes-linhas > button {
     border:0;
     border-radius:0;
     background-color:transparent;
-    background-image:none;
+    /* !important: vence o brilho glass global aplicado a todo button. */
+    background-image:none !important;
     color:var(--texto);
     font-weight:600;
     text-align:left;
-    box-shadow:none;
+    box-shadow:none !important;
     transition:background-color .18s ease,color .18s ease;
 }
 body .visao-geral .acoes-linhas > button + button {
