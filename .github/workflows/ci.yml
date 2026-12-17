@@ -1,0 +1,116 @@
+name: CI
+
+# Testes automáticos em todo PR para a main, em jobs paralelos nos
+# runners do GitHub.
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: 'true'
+  FIREBASE_CLI_DISABLE_UPDATE_CHECK: 'true'
+  GCE_METADATA_HOST: '127.0.0.1:9'
+
+jobs:
+  unitarios:
+    name: Sintaxe e testes unitários
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.21.0'
+          cache: npm
+      - name: Instalar pelo lockfile
+        run: npm ci
+      - name: Cache dos navegadores do Playwright
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Instalar Chromium e WebKit
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: node node_modules/@playwright/test/cli.js install --with-deps chromium webkit
+      - name: Dependências de sistema dos navegadores
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: node node_modules/@playwright/test/cli.js install-deps chromium webkit
+      - name: Verificações de sintaxe
+        run: npm run check
+      - name: Suíte unitária
+        run: npm test
+      - name: Auditoria de produção
+        run: npm audit --omit=dev --audit-level=high
+
+  regras:
+    name: Regras Firestore (emuladores)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.21.0'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Instalar pelo lockfile
+        run: npm ci
+      - name: Regras e integridade com emuladores descartáveis
+        run: npm run test:rules
+
+  e2e:
+    name: E2E shard ${{ matrix.shard }}/4
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.21.0'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Instalar pelo lockfile
+        run: npm ci
+      - name: Cache dos navegadores do Playwright
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Instalar Chromium e WebKit
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: node node_modules/@playwright/test/cli.js install --with-deps chromium webkit
+      - name: Dependências de sistema dos navegadores
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: node node_modules/@playwright/test/cli.js install-deps chromium webkit
+      - name: E2E (Chromium e WebKit, emuladores isolados do job)
+        env:
+          CF_TEST_PUBLISHED_SITE: '1'
+        run: CF_EXPECTED_RELEASE=$(node -p "require('./published-site/version.json').version") npm run test:e2e -- simplificacao-interface.spec.mjs interface-compacta.spec.mjs modais-estaveis.spec.mjs refinamento-glass.spec.mjs acabamento-glass.spec.mjs glass-superficies.spec.mjs detalhamento-interno.spec.mjs barra-capsula.spec.mjs --shard=${{ matrix.shard }}/4
