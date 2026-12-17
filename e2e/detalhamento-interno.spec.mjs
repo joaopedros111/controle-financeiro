@@ -3,12 +3,10 @@ test('spending detail is an inset glass card with extra spacing above actions',a
  await context.route('**/*',r=>['127.0.0.1','localhost'].includes(new URL(r.request().url()).hostname)?r.continue():r.abort());
  await page.goto('/local-only.html');
  await expect(page.locator('html')).not.toHaveClass(/app-inicializando/);
- const card=page.locator('.visao-geral .categorias-retratil'),summary=card.locator('summary'),actions=card.locator('.acoes-financeiras-inicio'),segmented=actions.locator('.acoes-segmentadas');
- await expect(segmented).toHaveAttribute('role','group');
- await expect(segmented).toHaveCSS('border-radius','999px');
- await expect(segmented).toHaveCSS('padding-top','4px');
- const segments=await segmented.evaluate(e=>{const [a,b]=[...e.querySelectorAll('button')].map(x=>({rect:x.getBoundingClientRect(),bg:getComputedStyle(x).backgroundColor}));return {sameRow:Math.abs(a.rect.y-b.rect.y)<2,adjacent:Math.abs(a.rect.right-b.rect.left)<2,sameWidth:Math.abs(a.rect.width-b.rect.width)<2,raisedFirst:a.bg!==b.bg&&b.bg==='rgba(0, 0, 0, 0)'};});
- expect(segments).toEqual({sameRow:true,adjacent:true,sameWidth:true,raisedFirst:true});
+ const card=page.locator('.visao-geral .categorias-retratil'),summary=card.locator('summary'),actions=card.locator('.acoes-financeiras-inicio'),rows=actions.locator('.acoes-linhas');
+ await expect(rows).toHaveAttribute('role','group');
+ const lines=await rows.evaluate(e=>{const [a,b]=[...e.querySelectorAll('button')].map(x=>({rect:x.getBoundingClientRect(),bg:getComputedStyle(x).backgroundColor,borderTop:getComputedStyle(x).borderTopWidth}));return {stacked:b.rect.y>=a.rect.bottom-1,sameWidth:Math.abs(a.rect.width-b.rect.width)<2,transparent:a.bg==='rgba(0, 0, 0, 0)'&&b.bg==='rgba(0, 0, 0, 0)',divider:b.borderTop==='1px',touch:a.rect.height>=44&&b.rect.height>=44};});
+ expect(lines).toEqual({stacked:true,sameWidth:true,transparent:true,divider:true,touch:true});
  for(const width of [320,375,414,768]){
   await page.setViewportSize({width,height:896});
   await expect(card).toHaveCSS('border-radius','28px');

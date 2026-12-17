@@ -5,7 +5,7 @@ test('compact transactions preserve creation, payment, editing and deletion',asy
  await page.goto('/local-only.html');
  await expect(page.locator('html')).not.toHaveClass(/app-inicializando/);
  const a=await page.locator('#abrir-categorias-orcamento').boundingBox(),b=await page.locator('#abrir-limites-orcamento').boundingBox();
- expect(a).not.toBeNull();expect(b).not.toBeNull();expect(Math.abs(a.y-b.y)).toBeLessThan(2);
+ expect(a).not.toBeNull();expect(b).not.toBeNull();expect(b.y).toBeGreaterThanOrEqual(a.y+a.height-1);
  for(const t of ['receita','despesa']){
   await page.locator('#adicionar-'+t).click();
   const dialog=page.locator('#dialogo-'+t),options=page.locator('#opcoes-'+t);

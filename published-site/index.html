@@ -2,7 +2,7 @@
 <html lang="pt-BR" class="app-inicializando">
 <head>
     <meta charset="UTF-8">
-    <meta name="app-version" content="1.1.37">
+    <meta name="app-version" content="1.1.38">
 
     <!-- Mobile: escala correta + respeito às áreas seguras do iPhone/Android -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -12,10 +12,10 @@
     <meta name="description" content="Controle suas entradas e despesas por mês, categorias, pagamentos e parcelas.">
     <title>Controle Financeiro</title>
 
-    <link rel="manifest" href="manifest.json?_release=1.1.37">
+    <link rel="manifest" href="manifest.json?_release=1.1.38">
 
-    <link rel="icon" href="icons/icon-192.png?_release=1.1.37">
-    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?_release=1.1.37">
+    <link rel="icon" href="icons/icon-192.png?_release=1.1.38">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?_release=1.1.38">
 
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -35,9 +35,9 @@
         try { localStorage.removeItem("controleFinanceiro:animacoes-interface-v1"); } catch {}
     </script>
 
-    <link rel="stylesheet" href="style.css?_release=1.1.37">
-    <link rel="stylesheet" href="controls.css?_release=1.1.37">
-    <link rel="stylesheet" href="cube3d-preview.css?_release=1.1.37">
+    <link rel="stylesheet" href="style.css?_release=1.1.38">
+    <link rel="stylesheet" href="controls.css?_release=1.1.38">
+    <link rel="stylesheet" href="cube3d-preview.css?_release=1.1.38">
 </head>
 
 
@@ -165,9 +165,9 @@
         </section>
     </div>
 <div class="acoes-financeiras-inicio">
-    <div class="acoes-segmentadas" role="group" aria-label="Categorias e orçamentos">
-        <button id="abrir-categorias-orcamento" class="btn btn-secundario" type="button" aria-label="Gerenciar categorias">Categorias</button>
-        <button id="abrir-limites-orcamento" class="btn btn-secundario" type="button" aria-label="Configurar limites de orçamento">Limites</button>
+    <div class="acoes-linhas" role="group" aria-label="Categorias e orçamentos">
+        <button id="abrir-categorias-orcamento" class="btn btn-secundario" type="button" aria-label="Gerenciar categorias"><span>Categorias</span><span class="acoes-linhas-seta" aria-hidden="true">›</span></button>
+        <button id="abrir-limites-orcamento" class="btn btn-secundario" type="button" aria-label="Configurar limites de orçamento"><span>Limites</span><span class="acoes-linhas-seta" aria-hidden="true">›</span></button>
     </div>
 </div>
     </details>
@@ -602,7 +602,7 @@
 
     <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
 
-<script type="module" src="app.js?_release=1.1.37"></script>
+<script type="module" src="app.js?_release=1.1.38"></script>
 <script>
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
@@ -610,6 +610,6 @@
         });
     }
 </script>
-    <script src="cube3d-preview.js?_release=1.1.37" defer></script>
+    <script src="cube3d-preview.js?_release=1.1.38" defer></script>
 </body>
 </html>

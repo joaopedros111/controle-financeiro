@@ -14,7 +14,7 @@ test('refined controls use MotoCore glass, symmetric spacing and pill selectors'
     return Math.max(Math.abs(b.left-p.left),Math.abs(b.right-p.right));
   });
   expect(alignment).toBeLessThan(2);
-  for(const selector of ['#abrir-categorias-orcamento','#abrir-limites-orcamento','#abrir-ajustes','#adicionar-despesa']){
+  for(const selector of ['#abrir-ajustes','#adicionar-despesa']){
    expect(await page.locator(selector).evaluate(e=>getComputedStyle(e).backgroundImage)).toContain('linear-gradient');
   }
   await page.locator('#abrir-ajustes').click();
@@ -33,6 +33,6 @@ test('refined controls use MotoCore glass, symmetric spacing and pill selectors'
  for(const theme of ['escuro','rosa','pangolim','claro']){
   await page.locator('#alternar-tema').click();
   await expect(page.locator('html')).toHaveAttribute('data-tema',theme);
-  expect(await page.locator('#abrir-categorias-orcamento').evaluate(e=>getComputedStyle(e).backgroundImage)).toContain('linear-gradient');
+  expect(await page.locator('#abrir-categorias-orcamento').evaluate(e=>getComputedStyle(e).backgroundImage)).toBe('none');
  }
 });

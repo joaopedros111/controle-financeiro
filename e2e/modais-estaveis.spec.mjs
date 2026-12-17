@@ -13,11 +13,10 @@ test('graph controls collapse together and dialogs remain centered throughout en
  await graph.locator('summary').click();
  await expect(categories).toBeVisible();
  await expect(limits).toBeVisible();
- // Controle segmentado: Categorias é o segmento elevado (fundo opaco),
- // Limites fica transparente sobre a trilha, que tem fundo próprio.
- expect(await categories.evaluate(e=>getComputedStyle(e).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
- expect(await limits.evaluate(e=>getComputedStyle(e).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
- expect(await page.locator('.acoes-segmentadas').evaluate(e=>getComputedStyle(e).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+ // Linhas discretas: Categorias e Limites sem preenchimento.
+ for(const trigger of [categories,limits]) {
+  expect(await trigger.evaluate(e=>getComputedStyle(e).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+ }
  for(const width of [375,768]){
   await page.setViewportSize({width,height:896});
   for(const [trigger,id,close] of [
