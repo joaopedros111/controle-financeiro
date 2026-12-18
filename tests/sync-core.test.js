@@ -260,3 +260,49 @@ test("segundo dispositivo recupera conflitos remotos uma vez e respeita resoluç
     assert.deepEqual(reconcileRemoteConflicts(first, [{ ...conflict, resolved: true, resolution: "local", resolvedAt: { seconds: 11, nanoseconds: 0 } }]), []);
     assert.deepEqual(reconcileRemoteConflicts([], [{ ...conflict, operationId: null }]), []);
 });
+
+import { verifyAppliedAcknowledgement, verifyConflictAcknowledgement, recordEntityKey } from "../sync-core.js";
+
+test("recibo com payload comprova aplicação mesmo com registro superado ou ausente", () => {
+    const key = recordEntityKey(income("r1"));
+    const op = makeOperation(key, { ...income("r1"), deleted: false }, null);
+    const receipt = { status: "applied", createdAt: { seconds: 10, nanoseconds: 0 },
+        local: { entityKey: key, baseRevision: null, value: op.value } };
+    const superseded = { ...income("r1", { valor: 2000 }), deleted: false, revision: "later-revision", updatedAt: { seconds: 20, nanoseconds: 0 } };
+    const result = verifyAppliedAcknowledgement(op, receipt, superseded);
+    assert.equal(result.acknowledged, true);
+    assert.equal(result.superseded, true);
+    assert.equal(result.revision, "later-revision");
+    assert.equal(verifyAppliedAcknowledgement(op, receipt, null).acknowledged, true);
+    const tombstone = { month: "2026-10", type: "receitas", id: "r1", deleted: true, revision: "delete-revision", updatedAt: { seconds: 30, nanoseconds: 0 } };
+    assert.equal(verifyAppliedAcknowledgement(op, receipt, tombstone).revision, "delete-revision");
+    assert.throws(() => verifyAppliedAcknowledgement(op,
+        { ...receipt, local: { ...receipt.local, value: { ...op.value, record: { ...op.value.record, valor: 1 } } } }, superseded),
+        { code: "sync/invalid-ack" });
+});
+
+test("recibo legado sem payload continua exigindo o registro exato da operação", () => {
+    const key = recordEntityKey(income("r1"));
+    const op = makeOperation(key, { ...income("r1"), deleted: false }, null);
+    const receipt = { status: "applied", createdAt: { seconds: 10, nanoseconds: 0 } };
+    const exact = { ...op.value, revision: op.id, updatedAt: { seconds: 10, nanoseconds: 0 } };
+    assert.equal(verifyAppliedAcknowledgement(op, receipt, exact).acknowledged, true);
+    const superseded = { ...income("r1", { valor: 2000 }), deleted: false, revision: "later-revision", updatedAt: { seconds: 20, nanoseconds: 0 } };
+    assert.throws(() => verifyAppliedAcknowledgement(op, receipt, superseded), { code: "sync/ack-unverifiable" });
+    assert.throws(() => verifyAppliedAcknowledgement(op, receipt, null), { code: "sync/ack-unverifiable" });
+});
+
+test("conflito íntegro é aceito mesmo com remoto alterado depois, retornando o remoto atual", () => {
+    const key = recordEntityKey(income("r1"));
+    const op = makeOperation(key, { ...income("r1"), deleted: false }, "base-revision");
+    const receipt = { status: "conflict", createdAt: { seconds: 10, nanoseconds: 0 } };
+    const conflict = { operationId: op.id, entityKey: key, local: op.value,
+        remote: { ...income("r1", { valor: 500 }), deleted: false, revision: "remote-then", updatedAt: { seconds: 9, nanoseconds: 0 } },
+        createdAt: { seconds: 10, nanoseconds: 0 } };
+    const current = { ...income("r1", { valor: 700 }), deleted: false, revision: "remote-now", updatedAt: { seconds: 20, nanoseconds: 0 } };
+    const result = verifyConflictAcknowledgement(op, receipt, conflict, current);
+    assert.equal(result.conflict, true);
+    assert.equal(result.remote.revision, "remote-now");
+    assert.equal(verifyConflictAcknowledgement(op, receipt, conflict, null).remote, null);
+    assert.throws(() => verifyConflictAcknowledgement(op, receipt, null, current), { code: "sync/ack-unverifiable" });
+});

@@ -7,11 +7,12 @@ const app = readFileSync(
     'utf8'
 );
 
-test('confirmacoes pendentes nao abrem banner automatico', () => {
+test('confirmacoes pendentes mantem secao e botao visiveis', () => {
     assert.match(
         app,
-        /recovery\.hidden = avisosFinanceiros\.length === 0;/
+        /recovery\.hidden = avisosFinanceiros\.length === 0 && confirmacoesPendentes === 0;/
     );
+    assert.match(app, /recheck\.hidden = confirmacoesPendentes === 0;/);
 
     assert.doesNotMatch(
         app,

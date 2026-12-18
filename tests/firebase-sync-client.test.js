@@ -291,3 +291,44 @@ test('ready restores existing session even when no redirect result exists',async
   h.context.localStorage.setItem=()=>{throw new Error('blocked');};
   await assert.rejects(h.client.ready(),e=>e.code==='auth/web-storage-unsupported');assert.equal(redirects,0);assert.equal(h.auth.currentUser.uid,'alice');
  });
+
+test('verifyOperation sem recibo aceita registro equivalente na revisão da operação, sem escrever', async () => {
+    const stamp = { seconds: 10, nanoseconds: 0 };
+    const key = recordEntityKey(value()), op = { ...makeOperation(key, value(), null), generation: 'gen1' };
+    const data = new Map([
+        ['users/alice/control/restore', { protocol: 2, activeGeneration: 'gen1' }],
+        [`users/alice/financeGenerations/gen1/records/${key}`, { value: { ...value(), revision: op.id, updatedAt: stamp } }]
+    ]);
+    const writes = [];
+    const snapshot = (path) => ({ exists: () => data.has(path), data: () => structuredClone(data.get(path)),
+        metadata: { fromCache: false, hasPendingWrites: false } });
+    const sdk = {
+        collection: (...parts) => parts.filter((part) => typeof part === 'string').join('/'),
+        doc: (...parts) => parts.filter((part) => typeof part === 'string').join('/'),
+        getDocFromServer: async (path) => snapshot(path),
+        getDocsFromServer: async () => ({ docs: [], metadata: { fromCache: false, hasPendingWrites: false } }),
+        onSnapshot: () => () => {},
+        runTransaction: async (_db, callback) => callback({
+            get: async (path) => snapshot(path),
+            set: (path, item) => writes.push([path, item]),
+            update: (path, item) => writes.push([path, item])
+        }),
+        serverTimestamp: () => stamp, Timestamp: { now: () => stamp }
+    };
+    const client = withFinanceGenerations({}, {}, () => {}, sdk);
+    const verified = await client.verifyOperation('alice', op);
+    assert.equal(verified.acknowledged, true);
+    assert.equal(verified.duplicate, true);
+    assert.equal(writes.length, 0);
+    const committed = await client.commit('alice', op);
+    assert.equal(committed.acknowledged, true);
+    assert.equal(writes.length, 0);
+    // Same revision but different value stays ambiguous, never acknowledged.
+    data.set(`users/alice/financeGenerations/gen1/records/${key}`, { value: { ...value(99), revision: op.id, updatedAt: stamp } });
+    await assert.rejects(client.verifyOperation('alice', op), { code: 'sync/ack-unverifiable' });
+    await assert.rejects(client.commit('alice', op), { code: 'sync/ack-unverifiable' });
+    // No receipt and no record yet: pending only when allowed.
+    data.delete(`users/alice/financeGenerations/gen1/records/${key}`);
+    assert.deepEqual(await client.verifyOperation('alice', op, { allowPending: true }), { pending: true });
+    await assert.rejects(client.verifyOperation('alice', op), { code: 'sync/ack-unverifiable' });
+});

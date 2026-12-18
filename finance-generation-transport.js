@@ -1,5 +1,5 @@
 import { collection, doc, getDocFromServer, getDocsFromServer, onSnapshot, runTransaction, serverTimestamp, Timestamp } from 'firebase/firestore';
-import { registrosFinanceiros, recordEntityKey, recordsEquivalent, operationId, validConflictRecord, validateRemoteSettings, snapshotConfirmed } from './sync-core.js';
+import { registrosFinanceiros, recordEntityKey, recordsEquivalent, operationId, validConflictRecord, validateRemoteSettings, snapshotConfirmed, acknowledgementError, verifyAppliedAcknowledgement, verifyConflictAcknowledgement } from './sync-core.js';
 import { normalizarEstado, validarBackup, validarTotaisMonetarios } from './finance-core.js';
 
 const fail = (code, message) => Object.assign(new Error(message), { code });
@@ -189,6 +189,11 @@ export function withFinanceGenerations(legacy, db, ensureUser, sdk = { collectio
                         throw fail('sync/invalid-ack', 'Comprovante divergente; intenção local preservada.');
                     return { acknowledged: true, duplicate: true, conflict: status === 'conflict', remote: old };
                 }
+                if (old?.revision === operation.id) {
+                    const { revision, updatedAt, ...currentValue } = old;
+                    if (recordsEquivalent(currentValue, operation.value)) return { acknowledged: true, duplicate: true, revision: operation.id };
+                    throw acknowledgementError();
+                }
                 if ((old?.revision || null) !== operation.baseRevision || old?.deleted && !operation.value.deleted) {
                     tx.set(reference(uid, generation, 'conflicts', operation.id), { operationId: operation.id, entityKey: operation.entityKey, local: operation.value, remote: old, createdAt: serverTimestamp() });
                     tx.set(receipt, { status: 'conflict', createdAt: serverTimestamp() });
@@ -205,6 +210,43 @@ export function withFinanceGenerations(legacy, db, ensureUser, sdk = { collectio
                 if (cause.code !== 'permission-denied') throw cause;
                 ensureUser(uid);
                 return apply();
+            });
+        },
+        // Read-only receipt verification; never writes financial data.
+        async verifyOperation(uid, operation, { allowPending = false } = {}) {
+            const generation = operation?.generation || 'legacy';
+            if (generation === 'legacy') {
+                await assertActive(uid, generation);
+                if (typeof legacy.verifyOperation !== 'function') throw fail('sync/upgrade-required', 'Cliente sem verificação de recibos; operações preservadas.');
+                const result = await legacy.verifyOperation(uid, operation, { allowPending });
+                await assertActive(uid, generation);
+                return result;
+            }
+            if (!validConflictRecord(operation.value) || operation.entityKey !== recordEntityKey(operation.value)) throw acknowledgementError('sync/invalid-ack');
+            return runTransaction(db, async tx => {
+                await assertActive(uid, generation, tx);
+                const [receipt, record] = await Promise.all([
+                    tx.get(reference(uid, generation, 'operations', operation.id)),
+                    tx.get(reference(uid, generation, 'records', operation.entityKey))]);
+                ensureUser(uid);
+                if (!snapshotConfirmed(receipt.metadata) || !snapshotConfirmed(record.metadata)) throw fail('unavailable', 'Confirmação ainda não recebida do servidor.');
+                const current = record.exists() ? record.data().value : null;
+                if (!receipt.exists()) {
+                    if (current?.revision === operation.id) {
+                        const { revision, updatedAt, ...currentValue } = current;
+                        if (recordsEquivalent(currentValue, operation.value)) return { acknowledged: true, duplicate: true, revision: operation.id };
+                        throw acknowledgementError();
+                    }
+                    if (allowPending) return { pending: true };
+                    throw acknowledgementError();
+                }
+                if (receipt.data().status === 'conflict') {
+                    const conflict = await tx.get(reference(uid, generation, 'conflicts', operation.id));
+                    ensureUser(uid);
+                    if (!snapshotConfirmed(conflict.metadata)) throw fail('unavailable', 'Conflito ainda não recebido do servidor.');
+                    return verifyConflictAcknowledgement(operation, receipt.data(), conflict.exists() ? conflict.data() : null, current);
+                }
+                return verifyAppliedAcknowledgement(operation, receipt.data(), current);
             });
         },
         async saveSettings(uid, value, baseRevision = null, canWrite = () => true, generation = 'legacy') {

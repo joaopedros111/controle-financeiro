@@ -1,8 +1,8 @@
 import { chaveLocalConta, registrosFinanceiros, recordEntityKey, makeOperation, validateRemoteSettings, validRemoteTombstone,
     validateRemoteConflicts, snapshotConfirmed, inspectRemoteKeys, settingsEquivalent, recordsEquivalent, validConflictRecord,
-    functionalSettings, readSyncMetadata, operationId, acknowledgementJournalKey, acknowledgementError } from './sync-core.js?_release=1.1.39';
-import { normalizarEstado, validarBackup, validarTotaisMonetarios } from './finance-core.js?_release=1.1.39';
-import { financeSettings, reconcileAutomatic, prepareGenerationRestore, transientSyncError } from './automatic-sync-policy.js?_release=1.1.39';
+    functionalSettings, readSyncMetadata, operationId, acknowledgementJournalKey, acknowledgementError } from './sync-core.js?_release=1.1.40';
+import { normalizarEstado, validarBackup, validarTotaisMonetarios } from './finance-core.js?_release=1.1.40';
+import { financeSettings, reconcileAutomatic, prepareGenerationRestore, transientSyncError } from './automatic-sync-policy.js?_release=1.1.40';
 
 const error = (code, message) => Object.assign(new Error(message), { code });
 const upgradeMessage = 'Atualização obrigatória: esta versão não é compatível com a geração da conta. Os dados locais foram preservados.';
@@ -545,12 +545,21 @@ stop() {
         if (!this.online || !this.client.verifyOperation) throw error('unavailable', 'Conecte-se para rever a confirmação; operações preservadas.');
         const queue = await this.service.preservarIntencoes(s.uid, () => this.current(s));
         let fresh;
+        // Try every ambiguous operation: one failure must not leave the rest
+        // unverified. Failures are collected and summarized at the end; the
+        // operations that pass are concluded and removed from the queue.
+        const failures = [];
         try {
             for (const op of queue.outbox.filter(item => queue.ackUnverifiable?.[item.id])) {
                 if (!this.current(s)) throw error('persistence/cancelled', 'Sessão alterada.');
-                const result = await this.network(s, () => this.client.verifyOperation(s.uid, op));
-                if (!this.current(s)) throw error('persistence/cancelled', 'Sessão alterada.');
-                await this.service.concluirOperacao(s.uid, op, result);
+                try {
+                    const result = await this.network(s, () => this.client.verifyOperation(s.uid, op));
+                    if (!this.current(s)) throw error('persistence/cancelled', 'Sessão alterada.');
+                    await this.service.concluirOperacao(s.uid, op, result);
+                } catch (cause) {
+                    if (!this.current(s) || cause?.code === 'persistence/cancelled') throw cause;
+                    failures.push(cause);
+                }
             }
         } finally {
             if (this.current(s)) {
@@ -560,6 +569,13 @@ stop() {
         }
         if (!this.current(s)) return;
         s.permanent = false; this.request(0);
+        if (failures.length) {
+            const first = failures[0];
+            throw Object.assign(new Error(failures.length === 1
+                ? (first.message || 'Operação preservada para recuperação.')
+                : `${failures.length} operações continuam sem comprovação e foram preservadas. ${first.message || ''}`.trim()),
+                { code: first.code || 'sync/ack-unverifiable', failures: failures.length });
+        }
         return fresh;
     }
     async resumeRestore(s, job) {

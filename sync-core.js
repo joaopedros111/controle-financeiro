@@ -119,6 +119,66 @@ const safeMoney = (value) => typeof value === "number" && Number.isFinite(value)
     && value >= 0 && value <= 2 ** 44 && Math.round(value * 100) <= (2 ** 44) * 100;
 const validTimestamp = (value) => !!value && Number.isInteger(value.seconds) && Number.isInteger(value.nanoseconds)
     && value.seconds >= 0 && value.nanoseconds >= 0 && value.nanoseconds < 1_000_000_000;
+export const acknowledgementError = (code = 'sync/ack-unverifiable') => Object.assign(new Error(code === 'sync/invalid-ack'
+    ? 'Comprovante divergente; operação pendente preservada para recuperação.'
+    : 'Não foi possível comprovar a aplicação. Operação preservada; reveja a confirmação ou baixe o histórico.'), { code });
+
+// A receipt carrying the complete local payload is immutable proof that the
+// operation was applied, even if the current document was edited or deleted
+// afterwards. A legacy receipt without that payload is not such proof, so it
+// still requires the current document to be exactly this operation.
+export function verifyAppliedAcknowledgement(operation, receipt, current) {
+    if (!receipt || receipt.status !== 'applied' || !validTimestamp(receipt.createdAt)
+        || Object.keys(receipt).some(key => !['status', 'createdAt', 'local'].includes(key))) throw acknowledgementError('sync/invalid-ack');
+    const hasLocal = Object.hasOwn(receipt, 'local');
+    if (hasLocal) {
+        const local = receipt.local;
+        if (!local || typeof local !== 'object' || Array.isArray(local)
+            || Object.keys(local).some(key => !['entityKey', 'baseRevision', 'value'].includes(key))
+            || local.entityKey !== operation.entityKey || local.baseRevision !== operation.baseRevision
+            || !Object.hasOwn(local, 'value') || !recordsEquivalent(local.value, operation.value)) throw acknowledgementError('sync/invalid-ack');
+    } else if (operation.id !== operationId(operation.entityKey, operation.baseRevision, operation.value)) throw acknowledgementError();
+    if (current && current.revision === operation.id) {
+        const { revision, updatedAt, ...value } = current;
+        if (!validConflictRecord(current, { remote: true }) || !validSyncIdentity(current.id)
+            || Object.keys(value).some(key => !['month', 'type', 'id', 'record', 'deleted'].includes(key))
+            || recordEntityKey(current) !== operation.entityKey || !recordsEquivalent(value, operation.value)
+            || !validTimestamp(updatedAt) || receipt.createdAt.seconds !== updatedAt.seconds
+            || receipt.createdAt.nanoseconds !== updatedAt.nanoseconds) throw acknowledgementError('sync/invalid-ack');
+        return { acknowledged: true, duplicate: true, revision: operation.id };
+    }
+    if (!hasLocal) throw acknowledgementError();
+    if (current && (!validConflictRecord(current, { remote: true }) || !validSyncIdentity(current.id)
+        || Object.keys(current).some(key => !['month', 'type', 'id', 'record', 'deleted', 'revision', 'updatedAt'].includes(key))
+        || recordEntityKey(current) !== operation.entityKey)) throw acknowledgementError('sync/invalid-ack');
+    // Superseded by a later edit/deletion: report the current revision so
+    // remoteRevisions never regresses to this older operation.
+    return { acknowledged: true, duplicate: true, superseded: true, revision: current?.revision || operation.id };
+}
+
+export function acknowledgementJournalKey(uid, operation) {
+    const generation = operation.generation || 'legacy';
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid || '') || typeof operation.id !== 'string' || !operation.id || operation.id.length > 128
+        || !/^[A-Za-z0-9_-]{1,128}$/.test(generation)) throw new Error('Identidade de recuperação inválida');
+    return `restore-recovery:${uid}:ack-${generation}:${encodeURIComponent(operation.id)}`;
+}
+
+// An intact conflict document proves the operation was recorded as a
+// conflict, even if the remote record changed again afterwards. The caller
+// resolves against the current remote state, never the stale snapshot.
+export function verifyConflictAcknowledgement(operation, receipt, conflict, current) {
+    if (!conflict) throw acknowledgementError();
+    if (!receipt || receipt.status !== 'conflict' || !validTimestamp(receipt.createdAt)
+        || Object.keys(receipt).some(key => !['status', 'createdAt'].includes(key))
+        || conflict.operationId !== operation.id || conflict.entityKey !== operation.entityKey
+        || !recordsEquivalent(conflict.local, operation.value) || !validTimestamp(conflict.createdAt)
+        || conflict.createdAt.seconds !== receipt.createdAt.seconds || conflict.createdAt.nanoseconds !== receipt.createdAt.nanoseconds
+        || conflict.remote !== null && (!validConflictRecord(conflict.remote, { remote: true }) || recordEntityKey(conflict.remote) !== operation.entityKey)) throw acknowledgementError('sync/invalid-ack');
+    if (current && (!validConflictRecord(current, { remote: true }) || !validSyncIdentity(current.id)
+        || Object.keys(current).some(key => !['month', 'type', 'id', 'record', 'deleted', 'revision', 'updatedAt'].includes(key))
+        || recordEntityKey(current) !== operation.entityKey)) throw acknowledgementError('sync/invalid-ack');
+    return { acknowledged: true, duplicate: true, conflict: true, remote: current || null };
+}
 const validBudgetMap = (value) => value && typeof value === "object" && !Array.isArray(value)
     && Object.keys(value).length <= 1000
     && Object.entries(value).every(([category, amount]) => category.trim().length > 0
