@@ -1,4 +1,4 @@
-import { mesFinanceiroValido, validarBackup } from "./finance-core.js?_release=1.1.39";
+import { mesFinanceiroValido, validarBackup } from "./finance-core.js?_release=1.1.40";
 
 // Only complete, server-sourced snapshots without local writes can settle a queue.
 export const snapshotConfirmed = (metadata) => metadata?.fromCache === false && metadata?.hasPendingWrites === false;
@@ -124,26 +124,37 @@ export const acknowledgementError = (code = 'sync/ack-unverifiable') => Object.a
     ? 'Comprovante divergente; operação pendente preservada para recuperação.'
     : 'Não foi possível comprovar a aplicação. Operação preservada; reveja a confirmação ou baixe o histórico.'), { code });
 
-// A legacy receipt is not an immutable history of application. Even a complete
-// payload cannot prove an older revision once the current document has changed.
+// A receipt carrying the complete local payload is immutable proof that the
+// operation was applied, even if the current document was edited or deleted
+// afterwards. A legacy receipt without that payload is not such proof, so it
+// still requires the current document to be exactly this operation.
 export function verifyAppliedAcknowledgement(operation, receipt, current) {
     if (!receipt || receipt.status !== 'applied' || !validTimestamp(receipt.createdAt)
         || Object.keys(receipt).some(key => !['status', 'createdAt', 'local'].includes(key))) throw acknowledgementError('sync/invalid-ack');
-    if (Object.hasOwn(receipt, 'local')) {
+    const hasLocal = Object.hasOwn(receipt, 'local');
+    if (hasLocal) {
         const local = receipt.local;
         if (!local || typeof local !== 'object' || Array.isArray(local)
             || Object.keys(local).some(key => !['entityKey', 'baseRevision', 'value'].includes(key))
             || local.entityKey !== operation.entityKey || local.baseRevision !== operation.baseRevision
             || !Object.hasOwn(local, 'value') || !recordsEquivalent(local.value, operation.value)) throw acknowledgementError('sync/invalid-ack');
     } else if (operation.id !== operationId(operation.entityKey, operation.baseRevision, operation.value)) throw acknowledgementError();
-    if (!current || current.revision !== operation.id) throw acknowledgementError();
-    const { revision, updatedAt, ...value } = current;
-    if (!validConflictRecord(current, { remote: true }) || !validSyncIdentity(current.id)
-        || Object.keys(value).some(key => !['month', 'type', 'id', 'record', 'deleted'].includes(key))
-        || recordEntityKey(current) !== operation.entityKey || !recordsEquivalent(value, operation.value)
-        || !validTimestamp(updatedAt) || receipt.createdAt.seconds !== updatedAt.seconds
-        || receipt.createdAt.nanoseconds !== updatedAt.nanoseconds) throw acknowledgementError('sync/invalid-ack');
-    return { acknowledged: true, duplicate: true, revision: operation.id };
+    if (current && current.revision === operation.id) {
+        const { revision, updatedAt, ...value } = current;
+        if (!validConflictRecord(current, { remote: true }) || !validSyncIdentity(current.id)
+            || Object.keys(value).some(key => !['month', 'type', 'id', 'record', 'deleted'].includes(key))
+            || recordEntityKey(current) !== operation.entityKey || !recordsEquivalent(value, operation.value)
+            || !validTimestamp(updatedAt) || receipt.createdAt.seconds !== updatedAt.seconds
+            || receipt.createdAt.nanoseconds !== updatedAt.nanoseconds) throw acknowledgementError('sync/invalid-ack');
+        return { acknowledged: true, duplicate: true, revision: operation.id };
+    }
+    if (!hasLocal) throw acknowledgementError();
+    if (current && (!validConflictRecord(current, { remote: true }) || !validSyncIdentity(current.id)
+        || Object.keys(current).some(key => !['month', 'type', 'id', 'record', 'deleted', 'revision', 'updatedAt'].includes(key))
+        || recordEntityKey(current) !== operation.entityKey)) throw acknowledgementError('sync/invalid-ack');
+    // Superseded by a later edit/deletion: report the current revision so
+    // remoteRevisions never regresses to this older operation.
+    return { acknowledged: true, duplicate: true, superseded: true, revision: current?.revision || operation.id };
 }
 
 export function acknowledgementJournalKey(uid, operation) {
@@ -153,17 +164,21 @@ export function acknowledgementJournalKey(uid, operation) {
     return `restore-recovery:${uid}:ack-${generation}:${encodeURIComponent(operation.id)}`;
 }
 
+// An intact conflict document proves the operation was recorded as a
+// conflict, even if the remote record changed again afterwards. The caller
+// resolves against the current remote state, never the stale snapshot.
 export function verifyConflictAcknowledgement(operation, receipt, conflict, current) {
     if (!conflict) throw acknowledgementError();
-    if (receipt.status !== 'conflict' || !validTimestamp(receipt.createdAt)
+    if (!receipt || receipt.status !== 'conflict' || !validTimestamp(receipt.createdAt)
         || Object.keys(receipt).some(key => !['status', 'createdAt'].includes(key))
         || conflict.operationId !== operation.id || conflict.entityKey !== operation.entityKey
         || !recordsEquivalent(conflict.local, operation.value) || !validTimestamp(conflict.createdAt)
         || conflict.createdAt.seconds !== receipt.createdAt.seconds || conflict.createdAt.nanoseconds !== receipt.createdAt.nanoseconds
         || conflict.remote !== null && (!validConflictRecord(conflict.remote, { remote: true }) || recordEntityKey(conflict.remote) !== operation.entityKey)) throw acknowledgementError('sync/invalid-ack');
-    if (!recordsEquivalent(conflict.remote, current)
-        || (current?.revision || null) === operation.baseRevision && !(current?.deleted && !operation.value.deleted)) throw acknowledgementError();
-    return { acknowledged: true, duplicate: true, conflict: true, remote: current };
+    if (current && (!validConflictRecord(current, { remote: true }) || !validSyncIdentity(current.id)
+        || Object.keys(current).some(key => !['month', 'type', 'id', 'record', 'deleted', 'revision', 'updatedAt'].includes(key))
+        || recordEntityKey(current) !== operation.entityKey)) throw acknowledgementError('sync/invalid-ack');
+    return { acknowledged: true, duplicate: true, conflict: true, remote: current || null };
 }
 const validBudgetMap = (value) => value && typeof value === "object" && !Array.isArray(value)
     && Object.keys(value).length <= 1000

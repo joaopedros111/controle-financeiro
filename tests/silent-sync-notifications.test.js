@@ -12,10 +12,10 @@ const html = readFileSync(
     'utf8'
 );
 
-test('banner nao abre por confirmacoes pendentes', () => {
+test('banner abre por confirmacoes pendentes para expor o Rever confirmacao', () => {
     assert.match(
         app,
-        /recovery\.hidden = avisosFinanceiros\.length === 0;/
+        /recovery\.hidden = avisosFinanceiros\.length === 0 && confirmacoesPendentes === 0;/
     );
 
     assert.doesNotMatch(

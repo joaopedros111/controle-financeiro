@@ -66,10 +66,22 @@ function simulate(meta) {
     return { recovery, compatibility, recheck, paragraph };
 }
 
-test('confirmação inconclusiva não abre aviso rotineiro', () => {
+test('confirmações pendentes mostram a seção e o botão Rever confirmação', () => {
     const result = simulate({
         recoveryNotices: [],
         acknowledgementPending: 2,
+        compatibilityBlocked: false
+    });
+
+    assert.equal(result.recovery.hidden, false);
+    assert.equal(result.recheck.hidden, false);
+    assert.match(result.paragraph.textContent, /confirmação pendente/);
+});
+
+test('sem pendências nem avisos a seção continua oculta', () => {
+    const result = simulate({
+        recoveryNotices: [],
+        acknowledgementPending: 0,
         compatibilityBlocked: false
     });
 
