@@ -172,9 +172,18 @@ for (const rulesFile of ['firestore.rules']) test(`cliente de produção records
         await client.writeRecordV2('alice', recordEntityKey(registro), registro);
         await client.writeSettingsV3('alice', { version: 3, categories: ['Casa'],
             budgets: { padrao: {}, meses: {} }, theme: 'claro', updatedAtMs: 6000 });
-        const snapshot = await client.localMigrationSnapshot('alice');
-        assert.equal(snapshot.records.length, 1);
-        assert.equal(snapshot.settings.theme, 'claro');
+        const recebidos = await new Promise((resolve, reject) => {
+            const parar = client.listenRecordsV2('alice', docs => {
+                if (docs.length) { parar(); resolve(docs); }
+            }, reject);
+        });
+        assert.equal(recebidos[0].record.valor, 10);
+        const config = await new Promise((resolve, reject) => {
+            const parar = client.listenSettingsV3('alice', value => {
+                if (value) { parar(); resolve(value); }
+            }, reject);
+        });
+        assert.equal(config.theme, 'claro');
         await assert.rejects(async () => client.writeRecordV2('bob', recordEntityKey(registro), registro), /autenticado/);
     } finally { await env.cleanup(); }
 });
