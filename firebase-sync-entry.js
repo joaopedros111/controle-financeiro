@@ -1,8 +1,8 @@
 import { initializeApp } from "firebase/app";
 import { withFinanceGenerations } from "./finance-generation-transport.js";
-import { snapshotConfirmed, validConflictRecord, recordEntityKey, validSyncIdentity, unicodeWellFormed, recordsEquivalent } from "./sync-core.js";
+import { snapshotConfirmed, validConflictRecord, recordEntityKey, validSyncIdentity, unicodeWellFormed, recordsEquivalent, acknowledgementError, verifyAppliedAcknowledgement, verifyConflictAcknowledgement } from "./sync-core.js";
 import { initializeAuth, browserPopupRedirectResolver, GoogleAuthProvider, browserLocalPersistence, indexedDBLocalPersistence, browserSessionPersistence, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "firebase/auth";
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, memoryLocalCache, getFirestore, collection, doc, getDocs, getDocsFromServer, getDoc, getDocFromServer, onSnapshot, runTransaction, serverTimestamp, query, orderBy, setDoc, Timestamp } from "firebase/firestore";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, memoryLocalCache, getFirestore, collection, doc, getDocs, getDocsFromServer, getDoc, getDocFromServer, onSnapshot, runTransaction, serverTimestamp, query, orderBy, setDoc, waitForPendingWrites, Timestamp } from "firebase/firestore";
 
 const settingsV2Ref = (db, uid) => doc(db, "users", uid, "settingsV2", "finance");
 const generationCollection = (db, uid, generation) => collection(db, "users", uid, "settingsV2", "finance", "generations", generation, "categories");
@@ -52,10 +52,12 @@ function verificarPersistenciaAuth() {
     }
 }
 
-export function criarFirebaseSync(config, runtime = {}) {
+export function criarFirebaseSync(config, runtime = {}, options = {}) {
     // Optional SDK construction only. Data methods and transaction rules stay real.
     const allowed = ['createApp', 'createAuth', 'createFirestore', 'checkAuthPersistence', 'getRedirectResult'];
     if (!runtime || typeof runtime !== 'object' || Array.isArray(runtime) || Object.entries(runtime).some(([key, value]) => !allowed.includes(key) || typeof value !== 'function')) throw new TypeError('Runtime Firebase inválido.');
+    if (!options || typeof options !== 'object' || Array.isArray(options)
+        || Object.entries(options).some(([key, value]) => key !== 'syncB' || typeof value !== 'boolean')) throw new TypeError('Opções Firebase inválidas.');
     const checkAuthPersistence = runtime.checkAuthPersistence || verificarPersistenciaAuth;
     const readRedirect = runtime.getRedirectResult;
     const app = (runtime.createApp || initializeApp)(config);
@@ -71,6 +73,17 @@ export function criarFirebaseSync(config, runtime = {}) {
     const provider = new GoogleAuthProvider();
     let db;
     if (runtime.createFirestore) db = runtime.createFirestore(app);
+    else if (options.syncB) {
+        // Sync B: a fila offline durável é a do próprio SDK. Sem IndexedDB
+        // utilizável, cai para memória e o estado local continua sendo a
+        // cópia de trabalho; nada é publicado às cegas por causa disso.
+        try {
+            db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+        } catch (cause) {
+            console.warn('Sync B: cache persistente indisponível, usando memória.', cause?.code || cause?.name || 'unknown');
+            db = initializeFirestore(app, { localCache: memoryLocalCache() });
+        }
+    }
     else db = initializeFirestore(app, { localCache: memoryLocalCache() }); // Durable offline work lives only in the guarded account outbox.
     const legacy = {
         async ready() {
@@ -284,6 +297,92 @@ export function criarFirebaseSync(config, runtime = {}) {
             const result = await getDocsFromServer(collection(db, 'users', uid, 'operations'));
             ensureUser(uid);
             return result.docs.filter(item => item.id.startsWith('auto-history-')).map(item => ({ id: item.id, ...item.data() }));
+        },
+        // Read-only receipt verification for the legacy collections; never
+        // writes. Mirrors the generation transport so the bundle can be
+        // rebuilt from this source without losing the 1.1.40/1.1.41 check.
+        async verifyOperation(uid, operation, { allowPending = false } = {}) {
+            ensureUser(uid);
+            if (!operation || typeof operation.id !== 'string' || !operation.id || operation.id.length > 128
+                || !validConflictRecord(operation.value) || !validSyncIdentity(operation.value.id)
+                || operation.entityKey !== recordEntityKey(operation.value)) throw acknowledgementError('sync/invalid-ack');
+            return runTransaction(db, async (tx) => {
+                ensureUser(uid);
+                const [receipt, record] = await Promise.all([
+                    tx.get(doc(db, 'users', uid, 'operations', operation.id)),
+                    tx.get(doc(db, 'users', uid, 'records', operation.entityKey))]);
+                ensureUser(uid);
+                if (!snapshotConfirmed(receipt.metadata) || !snapshotConfirmed(record.metadata)) {
+                    throw Object.assign(new Error('Confirmação ainda não recebida do servidor.'), { code: 'unavailable' });
+                }
+                const current = record.exists() ? record.data() : null;
+                if (!receipt.exists()) {
+                    if (current?.revision === operation.id) {
+                        const { revision, updatedAt, ...currentValue } = current;
+                        if (recordsEquivalent(currentValue, operation.value)) {
+                            return { acknowledged: true, duplicate: true, revision: operation.id };
+                        }
+                        throw acknowledgementError();
+                    }
+                    if (allowPending) return { pending: true };
+                    throw acknowledgementError();
+                }
+                if (receipt.data().status === 'conflict') {
+                    const conflict = await tx.get(doc(db, 'users', uid, 'conflicts', operation.id));
+                    ensureUser(uid);
+                    if (!snapshotConfirmed(conflict.metadata)) {
+                        throw Object.assign(new Error('Conflito ainda não recebido do servidor.'), { code: 'unavailable' });
+                    }
+                    return verifyConflictAcknowledgement(operation, receipt.data(),
+                        conflict.exists() ? conflict.data() : null, current);
+                }
+                return verifyAppliedAcknowledgement(operation, receipt.data(), current);
+            });
+        },
+        // --- Sync B (recordsV2/settingsV3): setDoc idempotente por
+        // entityKey, sem transação, recibo ou CAS. O SDK enfileira offline
+        // quando o cache persistente está ativo (options.syncB). ---
+        listenRecordsV2(uid, callback, failure) {
+            ensureUser(uid);
+            return onSnapshot(collection(db, 'users', uid, 'recordsV2'), { includeMetadataChanges: true },
+                (snapshot) => callback(snapshot.docs.map((entry) => ({ ...entry.data(), _docId: entry.id,
+                    hasPendingWrites: entry.metadata.hasPendingWrites })), snapshot.metadata), failure);
+        },
+        writeRecordV2(uid, entityKey, value) {
+            ensureUser(uid);
+            if (!value || typeof value !== 'object' || Array.isArray(value)
+                || Object.keys(value).some((key) => !['month', 'type', 'id', 'record', 'deleted', 'updatedAtMs'].includes(key))
+                || !validConflictRecord(value) || !validSyncIdentity(value.id)
+                || entityKey !== recordEntityKey(value)
+                || !Number.isSafeInteger(value.updatedAtMs) || value.updatedAtMs < 0 || value.updatedAtMs > 4102444800000) {
+                throw new TypeError('Documento recordsV2 inválido; os dados locais foram preservados.');
+            }
+            return setDoc(doc(db, 'users', uid, 'recordsV2', entityKey), { ...value, updatedAt: serverTimestamp() });
+        },
+        listenSettingsV3(uid, callback, failure) {
+            ensureUser(uid);
+            return onSnapshot(doc(db, 'users', uid, 'settingsV3', 'finance'), { includeMetadataChanges: true },
+                (snapshot) => callback(snapshot.exists() ? snapshot.data() : null, snapshot.metadata), failure);
+        },
+        writeSettingsV3(uid, value) {
+            ensureUser(uid);
+            const budgets = value?.budgets;
+            if (!value || typeof value !== 'object' || Array.isArray(value)
+                || Object.keys(value).some((key) => !['version', 'categories', 'theme', 'budgets', 'updatedAtMs'].includes(key))
+                || value.version !== 3
+                || !Array.isArray(value.categories) || value.categories.length > 1000
+                || value.categories.some((name) => typeof name !== 'string' || !name.trim() || name.length > 40 || !unicodeWellFormed(name))
+                || new Set(value.categories).size !== value.categories.length
+                || !['claro', 'escuro', 'rosa', 'floresta', 'pangolim'].includes(value.theme)
+                || !budgets || typeof budgets !== 'object' || Array.isArray(budgets)
+                || Object.keys(budgets).some((key) => !['padrao', 'meses'].includes(key))
+                || !Number.isSafeInteger(value.updatedAtMs) || value.updatedAtMs < 0 || value.updatedAtMs > 4102444800000) {
+                throw new TypeError('Configurações settingsV3 inválidas; os dados locais foram preservados.');
+            }
+            return setDoc(doc(db, 'users', uid, 'settingsV3', 'finance'), { ...value, updatedAt: serverTimestamp() });
+        },
+        waitForPendingWrites() {
+            return waitForPendingWrites(db);
         }
     };
     return withFinanceGenerations(legacy, db, ensureUser);
