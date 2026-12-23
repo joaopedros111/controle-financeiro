@@ -1,18 +1,22 @@
-import { migrarFonteDaConta } from './account-local-migration.js?_release=1.1.41';
-import { BarreiraPersistencia } from './update-persistence-barrier.js?_release=1.1.41';
-import { AccountDataPolicy, ACCOUNT_NOTICE_KEY } from './account-data-policy.js?_release=1.1.41';
-import { criarRecuperacaoFinanceira, storage as storagePadrao, capturarDependenciasAplicacao } from "./storage.js?_release=1.1.41";
-import { abrirPersistenciaFinanceira } from "./indexeddb-persistence.js?_release=1.1.41";
-import { ServicoFinanceiroAtomico } from "./financial-atomic-service.js?_release=1.1.41";
-import { CATEGORIAS_PADRAO, CATEGORIA_FIXA, normalizarEstado as normalizarEstadoCore, normalizarValorMonetario, mesFinanceiroValido, validarBackup, validarTotaisMonetarios, migrarDadosLegados, calcularExpressao, somarCentavos, gerarCsv, agruparDespesasPorCategoria, agruparLancamentosComOrcamento, renomearCategoriaOrcamentos, removerCategoriaOrcamentos, criarSerieReceitas, listarReceitasDaSerie, editarReceita, excluirReceita } from "./finance-core.js?_release=1.1.41";
-import { apresentarValorFinanceiro, calcularEspacamentosDensidade, normalizarPreferenciasMenu, resolverTelaInicial } from "./preferences.js?_release=1.1.41";
-import { criarConfirmacaoAtualizacao, criarVerificadorAutomatico, instalarAtualizacao, lerVersaoControlador, lerVersaoInstalada, lerVersaoPublicada, validarVersaoAplicacao, verificarComConfirmacao, lerVersaoAguardando, atualizarComPersistencia, TIMEOUT_INSTALACAO_SERVICE_WORKER_MS, TIMEOUT_FLUXO_ATUALIZACAO_MS } from "./update-manager.js?_release=1.1.41";
-import { aplicarIdioma, formatarMoeda as formatarMoedaLocalizada, LOCALES, textoTraduzido } from "./localization.js?_release=1.1.41";
-import { firebaseConfig, firebaseConfigurado } from "./firebase-config.js?_release=1.1.41";
-import { AutomaticFinanceSync } from "./automatic-finance-sync.js?_release=1.1.41";
-import { financeSettings, captureRejectedLocalEdit } from "./automatic-sync-policy.js?_release=1.1.41";
-import { chaveLocalConta, registrosFinanceiros, combinarRegistros, migrationBackup, operationId, jsonCanonico, recordsEquivalent, coalesceOutbox, flushSyncQueue, createSyncSessionGuard, validateRemoteSettings, mergeRemoteSettings, validRemoteTombstone, reconcileRemoteConflicts, validateRemoteConflicts, snapshotConfirmed, recordEntityKey, inspectRemoteKeys, validConflictRecord, readSyncMetadata, blockedConflictKeys, validSyncIdentity, financialStatesEquivalent, functionalSettings, settingsEquivalent, equivalentConflict, pendingConflictCount } from "./sync-core.js?_release=1.1.41";
+import { migrarFonteDaConta } from './account-local-migration.js?_release=1.1.42';
+import { BarreiraPersistencia } from './update-persistence-barrier.js?_release=1.1.42';
+import { AccountDataPolicy, ACCOUNT_NOTICE_KEY } from './account-data-policy.js?_release=1.1.42';
+import { criarRecuperacaoFinanceira, storage as storagePadrao, capturarDependenciasAplicacao } from "./storage.js?_release=1.1.42";
+import { abrirPersistenciaFinanceira } from "./indexeddb-persistence.js?_release=1.1.42";
+import { ServicoFinanceiroAtomico } from "./financial-atomic-service.js?_release=1.1.42";
+import { CATEGORIAS_PADRAO, CATEGORIA_FIXA, normalizarEstado as normalizarEstadoCore, normalizarValorMonetario, mesFinanceiroValido, validarBackup, validarTotaisMonetarios, migrarDadosLegados, calcularExpressao, somarCentavos, gerarCsv, agruparDespesasPorCategoria, agruparLancamentosComOrcamento, renomearCategoriaOrcamentos, removerCategoriaOrcamentos, criarSerieReceitas, listarReceitasDaSerie, editarReceita, excluirReceita } from "./finance-core.js?_release=1.1.42";
+import { apresentarValorFinanceiro, calcularEspacamentosDensidade, normalizarPreferenciasMenu, resolverTelaInicial } from "./preferences.js?_release=1.1.42";
+import { criarConfirmacaoAtualizacao, criarVerificadorAutomatico, instalarAtualizacao, lerVersaoControlador, lerVersaoInstalada, lerVersaoPublicada, validarVersaoAplicacao, verificarComConfirmacao, lerVersaoAguardando, atualizarComPersistencia, TIMEOUT_INSTALACAO_SERVICE_WORKER_MS, TIMEOUT_FLUXO_ATUALIZACAO_MS } from "./update-manager.js?_release=1.1.42";
+import { aplicarIdioma, formatarMoeda as formatarMoedaLocalizada, LOCALES, textoTraduzido } from "./localization.js?_release=1.1.42";
+import { firebaseConfig, firebaseConfigurado } from "./firebase-config.js?_release=1.1.42";
+import { AutomaticFinanceSync } from "./automatic-finance-sync.js?_release=1.1.42";
+import { RecordsV2Sync, syncBAtivo } from "./records-v2-sync.js?_release=1.1.42";
+import { financeSettings, captureRejectedLocalEdit } from "./automatic-sync-policy.js?_release=1.1.42";
+import { chaveLocalConta, registrosFinanceiros, combinarRegistros, migrationBackup, operationId, jsonCanonico, recordsEquivalent, coalesceOutbox, flushSyncQueue, createSyncSessionGuard, validateRemoteSettings, mergeRemoteSettings, validRemoteTombstone, reconcileRemoteConflicts, validateRemoteConflicts, snapshotConfirmed, recordEntityKey, inspectRemoteKeys, validConflictRecord, readSyncMetadata, blockedConflictKeys, validSyncIdentity, financialStatesEquivalent, functionalSettings, settingsEquivalent, equivalentConflict, pendingConflictCount } from "./sync-core.js?_release=1.1.42";
 
+// Sync B (recordsV2): desligado por padrão; ?syncB=1 ativa neste aparelho
+// e ?syncB=0 desativa. A estrutura antiga permanece intacta como arquivo.
+const SYNC_B = syncBAtivo();
 const barreiraPersistencia = new BarreiraPersistencia();
 let tentativaAtualizacao = null;
 function contextoMutacaoAtualizacao() {
@@ -25,7 +29,7 @@ function prepararDependenciasTecnicas() {
         storage: storagePadrao,
         openPersistence: async () => barreiraPersistencia.vincularBanco(await abrirPersistenciaFinanceira()),
         createAtomicService: (db, validarEstado, validarFila) => barreiraPersistencia.vincularServico(new ServicoFinanceiroAtomico(db, validarEstado, validarFila)),
-        createAutomaticSync: options => new AutomaticFinanceSync(options),
+        createAutomaticSync: options => SYNC_B ? new RecordsV2Sync(options) : new AutomaticFinanceSync(options),
         loadFirebase: release => import(new URL(`./firebase-sync.bundle.js?_release=${encodeURIComponent(release || 'local')}`, import.meta.url)),
         readLegacyMetadata: uid => readSyncMetadata(globalThis.localStorage, uid)
     });
@@ -722,14 +726,14 @@ function salvar() {
         // Account transitions block the new UI, not the old owner's durable save.
         if (current() && idbBloqueado && !(typeof politicaDadosConta !== 'undefined' && politicaDadosConta?.closing)) throw new Error("Persistencia bloqueada");
         const result = await service.aplicarEdicao(uid, base, proposta, (changes, queue) =>
-            key === CHAVE_ESTADO ? [] : changes.map(value => {
+            key === CHAVE_ESTADO || SYNC_B ? [] : changes.map(value => {
                 if (!validSyncIdentity(value.id)) throw new Error("IDs locais incompat?veis");
                 const entityKey = recordEntityKey(value);
                 const prior = queue.outbox.filter(op => op.entityKey === entityKey).at(-1);
                 const baseRevision = prior?.id || queue.remoteRevisions?.[entityKey] || null;
                 return { id: operationId(entityKey, baseRevision, value), entityKey, baseRevision, value };
             }), queue => {
-                if (key !== CHAVE_ESTADO && JSON.stringify([base?.categorias || [], base?.orcamentos || {}])
+                if (!SYNC_B && key !== CHAVE_ESTADO && JSON.stringify([base?.categorias || [], base?.orcamentos || {}])
                     !== JSON.stringify([proposta.categorias || [], proposta.orcamentos || {}])) {
                     queue.automaticSettingsDirty = true;
                     queue.automaticSettingsValue = financeSettings(proposta);
@@ -910,12 +914,12 @@ async function persistirEstadoFinanceiro(key, next, localEdit = false, restored 
             idbBase = structuredClone(restoredDocs.get(stateKey).dados); idbGeneration = 'legacy';
             return true;
         }
-        const result = await servicoAtualizacao.aplicarEdicao(uid, base, next, localEdit ? (changes, queue) => changes.map(value => {
+        const result = await servicoAtualizacao.aplicarEdicao(uid, base, next, localEdit && !SYNC_B ? (changes, queue) => changes.map(value => {
             const entityKey = recordEntityKey(value), baseRevision = queue.remoteRevisions?.[entityKey] || null;
             return { id: operationId(entityKey, baseRevision, value), entityKey, baseRevision, value };
         }) : () => [], (queue, mergedState) => {
             editQueue(queue, mergedState);
-            if (restored && key !== CHAVE_ESTADO) queue.restoredPending = true;
+            if (restored && !SYNC_B && key !== CHAVE_ESTADO) queue.restoredPending = true;
             if (firstLinkReviewed) {
                 queue.firstLinkReviewed = true; queue.migrationPending = true;
                 for (const conflict of firstLinkReviewed.conflicts || [])
@@ -5365,7 +5369,7 @@ if (!IDB_HOMOLOGACAO && $("entrar-google") && $("sair-google") && firebaseConfig
         for (const name of ['receitaNome','receitaValor','despesaNome','despesaValor']) if (ui[name]) ui[name].value = '';
     };
     const prepararAutenticacao = sdk => {
-        client ||= sdk.criarFirebaseSync(firebaseConfig);
+        client ||= sdk.criarFirebaseSync(firebaseConfig, {}, { syncB: SYNC_B });
     };
     // Anonymous sources stay separate; no legacy coordinator or implicit import.
     const migrationPanel = document.createElement('section');

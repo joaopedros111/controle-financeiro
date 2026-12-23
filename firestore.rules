@@ -249,6 +249,72 @@ service cloud.firestore {
       allow create, update: if owner(uid) && legacyActive(uid) && metaId == 'sync' && bounded(request.resource.data);
       allow delete: if false;
     }
+    // Sync B (recordsV2): one document per entry, last-writer-wins by
+    // updatedAtMs, tombstone instead of delete. Independent of the legacy
+    // generation barrier; the old collections stay untouched as archive.
+    function validUpdatedAtMs(data) {
+      return data.get('updatedAtMs', null) is int
+        ? (data.updatedAtMs >= 0 && data.updatedAtMs <= 4102444800000
+          && data.get('updatedAt', null) == request.time)
+        : false;
+    }
+    function validRecordV2Shape(data) {
+      return data is map ? (data.keys().hasOnly(['month','type','id','record','deleted','updatedAtMs','updatedAt'])
+        ? (data.get('deleted', null) is bool ? (data.deleted
+          ? (data.keys().hasOnly(['month','type','id','deleted','updatedAtMs','updatedAt'])
+            && data.keys().hasAll(['month','type','id','deleted','updatedAtMs','updatedAt']))
+          : (data.keys().hasAll(['month','type','id','record','deleted','updatedAtMs','updatedAt'])))
+          && (data.get('month', null) is string ? data.month.matches('^(20[0-9]{2}|2100)-(0[1-9]|1[0-2])$') : false)
+          && (data.get('type', null) is string ? data.type in ['receitas','despesas'] : false)
+          && (data.get('id', null) is string ? (data.id.size() > 0 && data.id.size() <= 128) : false)
+          && validUpdatedAtMs(data)
+          && (data.deleted ? true : validRecord(data.get('record', null), data.id, data.type))
+          : false)
+        : false) : false;
+    }
+    function validSettingsV3(data) {
+      return data is map ? (data.keys().hasOnly(['version','categories','theme','budgets','updatedAtMs','updatedAt'])
+        && data.keys().hasAll(['version','categories','theme','budgets','updatedAtMs','updatedAt'])
+        ? (data.get('version', null) is int ? data.version == 3 : false)
+          && (data.get('theme', null) is string ? data.theme in ['claro','escuro','rosa','floresta','pangolim'] : false)
+          && (data.get('categories', null) is list ? data.categories.size() <= 1000 : false)
+          && data.get('budgets', null) is map
+          && validUpdatedAtMs(data)
+        : false) : false;
+    }
+    // LWW is enforced on update: updatedAtMs never regresses, so a stale
+    // write (e.g. seeding with updatedAtMs 1 over an existing document)
+    // is denied and the client ignores it instead of overwriting a newer
+    // edit. A stored document without a valid updatedAtMs can be healed.
+    function updatedAtMsMonotonic() {
+      let next = request.resource.data.get('updatedAtMs', null);
+      let current = resource.data.get('updatedAtMs', null);
+      return !(next is int && current is int)
+        || request.resource.data.updatedAtMs >= resource.data.updatedAtMs;
+    }
+    match /users/{uid}/recordsV2/{recordId} {
+      allow read: if owner(uid);
+      // recordId is the hex entityKey of month/type/id. A 128-char id of
+      // accented/CJK characters hex-encodes past 512 chars (max ~802),
+      // so the limit is 1024; the client also checks the key matches.
+      allow create: if owner(uid) && recordId.size() > 0 && recordId.size() <= 1024
+        && recordId.matches('^[0-9a-f]+$')
+        && validRecordV2Shape(request.resource.data);
+      allow update: if owner(uid) && recordId.size() > 0 && recordId.size() <= 1024
+        && recordId.matches('^[0-9a-f]+$')
+        && validRecordV2Shape(request.resource.data)
+        && updatedAtMsMonotonic();
+      allow delete: if false;
+    }
+    match /users/{uid}/settingsV3/{settingsId} {
+      allow read: if owner(uid);
+      allow create: if owner(uid) && settingsId == 'finance'
+        && validSettingsV3(request.resource.data);
+      allow update: if owner(uid) && settingsId == 'finance'
+        && validSettingsV3(request.resource.data)
+        && updatedAtMsMonotonic();
+      allow delete: if false;
+    }
     match /users/{uid}/{document=**} { allow read, write: if false; }
   }
 }

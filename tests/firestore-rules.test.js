@@ -16,6 +16,25 @@ async function assertDenied(operation) {
         return true;
     });
 }
+// A denied write carrying serverTimestamp() is evaluated by the emulator
+// once before the transform resolves, where reading request.resource.data
+// fields errors, and then again for real; the denial message appends that
+// final evaluation last. The sync B shape requires updatedAt ==
+// request.time, so only a transform write can isolate shape/monotonicity
+// denials (a concrete client stamp would fail the shape by itself).
+// Require the final evaluation to be a clean false for the applicable
+// operation instead of rejecting the preliminary emulator artifact.
+async function assertDeniedTransformed(operation) {
+    await assert.rejects(operation, (error) => {
+        assert.equal(error?.code, "permission-denied", `Expected a normal permission denial, received: ${error?.code || error}`);
+        assert.doesNotMatch(String(error?.message || error), /expression.{0,20}limit|maximum.{0,20}expression/i,
+            `Rules evaluation failed instead of denying the operation: ${error?.message || error}`);
+        assert.match(String(error?.message || error),
+            /false for '(create|update)' @ L\d+, false for '\1' @ L\d+\s*$/,
+            `Final rules evaluation was not a clean denial: ${error?.message || error}`);
+        return true;
+    });
+}
 
 function backupWithRecords(month, type, records) {
     return { versao: 3, meses: { [month]: { receitas: type === "receitas" ? records : [], despesas: type === "despesas" ? records : [] } } };
@@ -328,5 +347,88 @@ test("Firestore rules restrict records by UID and require tombstones", { skip: !
         await assertSucceeds(setDoc(conflictRef, { operationId: "op-conflict", entityKey: "e1", local: { month: "2026-10" }, remote: null, createdAt: serverTimestamp() }));
         await assertSucceeds(updateDoc(conflictRef, { resolved: true, resolution: "local", resolvedAt: serverTimestamp() }));
         await assertDenied(getDoc(doc(alice, "users/alice/private/key")));
+    } finally { await env.cleanup(); }
+});
+
+test("Firestore rules declare sync B collections without public grants", async () => {
+    const rules = await readFile(new URL("../firestore.rules", import.meta.url), "utf8");
+    assert.match(rules, /match \/users\/\{uid\}\/recordsV2\/\{recordId\}/);
+    assert.match(rules, /match \/users\/\{uid\}\/settingsV3\/\{settingsId\}/);
+    assert.match(rules, /validRecordV2Shape\(request\.resource\.data\)/);
+    assert.match(rules, /validSettingsV3\(request\.resource\.data\)/);
+    // LWW monotonicity on update and room for hex entityKeys of long
+    // unicode ids (128 accented chars already encode past 512).
+    assert.match(rules, /request\.resource\.data\.updatedAtMs >= resource\.data\.updatedAtMs/);
+    assert.match(rules, /recordId\.size\(\) <= 1024/);
+    assert.match(rules, /recordId\.matches\('\^\[0-9a-f\]\+\$'\)/);
+});
+
+test("Firestore rules restrict recordsV2/settingsV3 by UID and shape", { skip: !host && "Requires Firestore Emulator" }, async () => {
+    const [hostname, port] = host.split(":");
+    assert.match(hostname, /^(127\.0\.0\.1|localhost)$/, "Somente o Emulator local pode receber os testes.");
+    const rules = await readFile(new URL("../firestore.rules", import.meta.url), "utf8");
+    const env = await initializeTestEnvironment({ projectId: "demo-controle-financeiro", firestore: { host: hostname, port: Number(port), rules } });
+    try {
+        const alice = env.authenticatedContext("alice").firestore();
+        const bob = env.authenticatedContext("bob").firestore();
+        const anonymous = env.unauthenticatedContext().firestore();
+        const entry = { month: "2026-10", type: "despesas", id: "d1",
+            record: { id: "d1", nome: "Mercado", valor: 100, categoria: "Mercado" },
+            deleted: false, updatedAtMs: 1234, updatedAt: serverTimestamp() };
+        const keyFor = (id) => recordEntityKey("2026-10", "despesas", id);
+        const ref = doc(alice, "users/alice/recordsV2", keyFor("d1"));
+        await assertSucceeds(setDoc(ref, entry));
+        await assertSucceeds(getDoc(ref));
+        // LWW overwrite and tombstone are plain updates; delete is forbidden.
+        await assertSucceeds(setDoc(ref, { ...entry, record: { ...entry.record, valor: 120 },
+            updatedAtMs: 2000, updatedAt: serverTimestamp() }));
+        await assertSucceeds(setDoc(ref, { month: "2026-10", type: "despesas", id: "d1",
+            deleted: true, updatedAtMs: 3000, updatedAt: serverTimestamp() }));
+        // Monotonicity: stale writes and seeding (updatedAtMs 1) over an
+        // existing document are denied; an equal stamp stays idempotent.
+        await assertDeniedTransformed(setDoc(ref, { ...entry, updatedAtMs: 2000, updatedAt: serverTimestamp() }));
+        await assertDeniedTransformed(setDoc(ref, { ...entry, updatedAtMs: 1, updatedAt: serverTimestamp() }));
+        await assertSucceeds(setDoc(ref, { month: "2026-10", type: "despesas", id: "d1",
+            deleted: true, updatedAtMs: 3000, updatedAt: serverTimestamp() }));
+        await assertDenied(deleteDoc(ref));
+        await assertDeniedTransformed(setDoc(doc(alice, "users/alice/recordsV2", keyFor("extra")),
+            { ...entry, revision: "op1", updatedAt: serverTimestamp() }));
+        await assertDeniedTransformed(setDoc(doc(alice, "users/alice/recordsV2", keyFor("tombstone-record")),
+            { month: "2026-10", type: "despesas", id: "d1", record: entry.record,
+              deleted: true, updatedAtMs: 1, updatedAt: serverTimestamp() }));
+        await assertDeniedTransformed(setDoc(doc(alice, "users/alice/recordsV2", keyFor("ms")),
+            { ...entry, updatedAtMs: -1, updatedAt: serverTimestamp() }));
+        await assertDeniedTransformed(setDoc(doc(alice, "users/alice/recordsV2", keyFor("ms-float")),
+            { ...entry, updatedAtMs: 1.5, updatedAt: serverTimestamp() }));
+        await assertDenied(setDoc(doc(alice, "users/alice/recordsV2", keyFor("stamp")),
+            { ...entry, updatedAt: Timestamp.fromDate(new Date(0)) }));
+        await assertDenied(setDoc(doc(alice, "users/alice/recordsV2/key-d1"), entry));
+        // Real entityKey of a 128-char accented id: hex past the old 512 cap.
+        const longId = "á".repeat(128);
+        const longKey = keyFor(longId);
+        assert.ok(longKey.length > 512 && longKey.length <= 1024);
+        await assertSucceeds(setDoc(doc(alice, "users/alice/recordsV2", longKey),
+            { month: "2026-10", type: "despesas", id: longId,
+              record: { id: longId, nome: "Mercado", valor: 100, categoria: "Mercado" },
+              deleted: false, updatedAtMs: 1234, updatedAt: serverTimestamp() }));
+        await assertDenied(getDoc(doc(bob, "users/alice/recordsV2", keyFor("d1"))));
+        await assertDenied(setDoc(doc(bob, "users/alice/recordsV2", keyFor("d2")), entry));
+        await assertDenied(getDoc(doc(anonymous, "users/alice/recordsV2", keyFor("d1"))));
+
+        const settings = { version: 3, categories: ["Mercado", "Outros"], theme: "claro",
+            budgets: { padrao: { Mercado: 500 }, meses: {} }, updatedAtMs: 1234, updatedAt: serverTimestamp() };
+        const settingsRef = doc(alice, "users/alice/settingsV3/finance");
+        await assertSucceeds(setDoc(settingsRef, settings));
+        await assertSucceeds(getDoc(settingsRef));
+        // Settings follow the same monotonicity: stale/seeding denied.
+        await assertDeniedTransformed(setDoc(settingsRef, { ...settings, updatedAtMs: 1000, updatedAt: serverTimestamp() }));
+        await assertDeniedTransformed(setDoc(settingsRef, { ...settings, updatedAtMs: 1, updatedAt: serverTimestamp() }));
+        await assertSucceeds(setDoc(settingsRef, { ...settings, updatedAtMs: 1234, updatedAt: serverTimestamp() }));
+        await assertDenied(deleteDoc(settingsRef));
+        await assertDenied(setDoc(doc(alice, "users/alice/settingsV3/outro"), settings));
+        await assertDeniedTransformed(setDoc(settingsRef, { ...settings, version: 4, updatedAt: serverTimestamp() }));
+        await assertDeniedTransformed(setDoc(settingsRef, { ...settings, theme: "neon", updatedAt: serverTimestamp() }));
+        await assertDeniedTransformed(setDoc(settingsRef, { ...settings, revision: "x", updatedAt: serverTimestamp() }));
+        await assertDenied(setDoc(doc(bob, "users/alice/settingsV3/finance"), settings));
     } finally { await env.cleanup(); }
 });

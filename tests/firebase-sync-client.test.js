@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 import { withFinanceGenerations } from '../finance-generation-transport.js';
-import { snapshotConfirmed, makeOperation, recordEntityKey, validConflictRecord, validSyncIdentity, unicodeWellFormed, recordsEquivalent } from "../sync-core.js";
+import { snapshotConfirmed, makeOperation, recordEntityKey, validConflictRecord, validSyncIdentity, unicodeWellFormed, recordsEquivalent, acknowledgementError, verifyAppliedAcknowledgement, verifyConflictAcknowledgement } from "../sync-core.js";
 
 const source = (await readFile(new URL("../firebase-sync-entry.js", import.meta.url), "utf8"))
     .replace(/^import .*;\r?\n/gm, "").replace("export function criarFirebaseSync", "function criarFirebaseSync");
@@ -17,11 +17,15 @@ function harness() {
         return { exists: () => present, data: () => structuredClone(value), metadata: { fromCache: false, hasPendingWrites: false } };
     };
     let lock = Promise.resolve(), failWrite = false;
-    const context = vm.createContext({ withFinanceGenerations: legacy => legacy, snapshotConfirmed, validConflictRecord, recordEntityKey, validSyncIdentity, unicodeWellFormed, recordsEquivalent, console,
+    const context = vm.createContext({ withFinanceGenerations: legacy => legacy, snapshotConfirmed, validConflictRecord, recordEntityKey, validSyncIdentity, unicodeWellFormed, recordsEquivalent, acknowledgementError, verifyAppliedAcknowledgement, verifyConflictAcknowledgement, console,
         initializeApp: () => ({}), initializeAuth: (_app,options) => { context.authOptions=options; return auth; }, GoogleAuthProvider: class {},
         browserLocalPersistence: {type:'LOCAL'}, indexedDBLocalPersistence: {type:'LOCAL-IDB'}, browserSessionPersistence: {type:'SESSION'}, browserPopupRedirectResolver: {},
         localStorage: {setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)??null,removeItem:k=>data.delete(k)},
-        initializeFirestore: () => ({}), memoryLocalCache: () => ({}), persistentLocalCache: () => ({}), persistentMultipleTabManager: () => ({}),
+        initializeFirestore: (_app, options) => { context.firestoreOptions = options; return {}; },
+        memoryLocalCache: () => ({ memory: true }),
+        persistentLocalCache: (options) => ({ persistent: options }),
+        persistentMultipleTabManager: () => ({ multiTab: true }),
+        waitForPendingWrites: async () => { context.aguardouPendentes = true; },
         doc: (...parts) => parts.filter((part) => typeof part === "string").join("/"),
         collection: (...parts) => parts.filter((part) => typeof part === "string").join("/"),
         getDocFromServer: async (key) => snapshot(key), getDoc: async (key) => snapshot(key),
@@ -374,4 +378,80 @@ test('reenvio após prova de não aplicada aplica uma vez; servidor adiantado vi
     assert.equal(conflicted.conflict, true);
     assert.equal(data.get(`users/alice/financeGenerations/gen1/records/${key}`).value.record.valor, 10);
     assert.ok(data.has(`users/alice/financeGenerations/gen1/conflicts/${stale.id}`));
+});
+
+test('verifyOperation legado lê recibo/registro sem escrever', async () => {
+    const h = harness(), stamp = { seconds: 10, nanoseconds: 0 };
+    const key = recordEntityKey(value()), op = makeOperation(key, value(), null);
+    // Sem recibo e sem registro: pendente só quando permitido.
+    assert.equal((await h.client.verifyOperation('alice', op, { allowPending: true })).pending, true);
+    await assert.rejects(h.client.verifyOperation('alice', op), { code: 'sync/ack-unverifiable' });
+    // Sem recibo, mas o registro está exatamente na revisão da operação.
+    h.data.set(`users/alice/records/${key}`, { ...value(), revision: op.id, updatedAt: stamp });
+    const duplicada = await h.client.verifyOperation('alice', op);
+    assert.equal(duplicada.acknowledged, true);
+    assert.equal(duplicada.duplicate, true);
+    assert.equal(duplicada.revision, op.id);
+    // Recibo aplicado com payload comprova mesmo com registro superado.
+    h.data.set(`users/alice/operations/${op.id}`, { status: 'applied', createdAt: stamp,
+        local: { entityKey: key, baseRevision: null, value: value() } });
+    h.data.set(`users/alice/records/${key}`, { ...value(99), revision: 'outra', updatedAt: stamp });
+    assert.equal((await h.client.verifyOperation('alice', op)).acknowledged, true);
+    // Recibo de conflito íntegro devolve o conflito confirmado.
+    const op2 = makeOperation(key, value(77), null);
+    h.data.set(`users/alice/operations/${op2.id}`, { status: 'conflict', createdAt: stamp });
+    h.data.set(`users/alice/conflicts/${op2.id}`, { operationId: op2.id, entityKey: key,
+        local: value(77), remote: null, createdAt: stamp });
+    const conflito = await h.client.verifyOperation('alice', op2);
+    assert.equal(conflito.acknowledged, true);
+    assert.equal(conflito.conflict, true);
+    await assert.rejects(h.client.verifyOperation('bob', op), /autenticado/);
+});
+
+test('sync B: cache persistente só com a flag; recordsV2/settingsV3 sem transação', async () => {
+    const h = harness();
+    assert.equal(h.context.firestoreOptions.localCache.memory, true);
+    const clientB = h.context.criarFirebaseSync({}, {}, { syncB: true });
+    assert.equal(h.context.firestoreOptions.localCache.persistent.tabManager.multiTab, true);
+    assert.throws(() => h.context.criarFirebaseSync({}, {}, { syncB: 'sim' }), /Opções Firebase inválidas/);
+
+    const key = recordEntityKey(value());
+    const documento = { ...value(), updatedAtMs: 1234 };
+    await clientB.writeRecordV2('alice', key, documento);
+    assert.deepEqual(h.data.get(`users/alice/recordsV2/${key}`),
+        { ...documento, updatedAt: { seconds: 10, nanoseconds: 0 } });
+    const tombstone = { month: '2026-10', type: 'receitas', id: 'r1', deleted: true, updatedAtMs: 2000 };
+    await clientB.writeRecordV2('alice', key, tombstone);
+    assert.equal(h.data.get(`users/alice/recordsV2/${key}`).deleted, true);
+    assert.equal('record' in h.data.get(`users/alice/recordsV2/${key}`), false);
+    assert.throws(() => clientB.writeRecordV2('alice', 'chave-errada', documento), /recordsV2 inválido/);
+    assert.throws(() => clientB.writeRecordV2('alice', key, { ...documento, revision: 'x' }), /recordsV2 inválido/);
+    assert.throws(() => clientB.writeRecordV2('bob', key, documento), /autenticado/);
+
+    const settings = { version: 3, categories: ['Mercado', 'Outros'], theme: 'claro',
+        budgets: { padrao: { Mercado: 500 }, meses: {} }, updatedAtMs: 3000 };
+    await clientB.writeSettingsV3('alice', settings);
+    assert.deepEqual(h.data.get('users/alice/settingsV3/finance'),
+        { ...settings, updatedAt: { seconds: 10, nanoseconds: 0 } });
+    assert.throws(() => clientB.writeSettingsV3('alice', { ...settings, version: 4 }), /settingsV3 inválidas/);
+
+    const recebidos = [];
+    clientB.listenRecordsV2('alice', (docs, metadata) => recebidos.push([docs, metadata]), () => {});
+    const listener = h.listeners.at(-1);
+    assert.equal(listener.key, 'users/alice/recordsV2');
+    listener.callback({ docs: [{ id: key, data: () => tombstone, metadata: { hasPendingWrites: true } }],
+        metadata: { fromCache: true, hasPendingWrites: true } });
+    assert.equal(recebidos[0][0][0]._docId, key);
+    assert.equal(recebidos[0][0][0].hasPendingWrites, true);
+    assert.equal(recebidos[0][1].fromCache, true);
+
+    const configs = [];
+    clientB.listenSettingsV3('alice', (doc, metadata) => configs.push([doc, metadata]), () => {});
+    assert.equal(h.listeners.at(-1).key, 'users/alice/settingsV3/finance');
+    h.listeners.at(-1).callback({ exists: () => false, data: () => undefined,
+        metadata: { fromCache: false, hasPendingWrites: false } });
+    assert.equal(configs[0][0], null);
+
+    await clientB.waitForPendingWrites();
+    assert.equal(h.context.aguardouPendentes, true);
 });
