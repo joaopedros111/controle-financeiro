@@ -1,22 +1,19 @@
-import { migrarFonteDaConta } from './account-local-migration.js?_release=1.1.42';
-import { BarreiraPersistencia } from './update-persistence-barrier.js?_release=1.1.42';
-import { AccountDataPolicy, ACCOUNT_NOTICE_KEY } from './account-data-policy.js?_release=1.1.42';
-import { criarRecuperacaoFinanceira, storage as storagePadrao, capturarDependenciasAplicacao } from "./storage.js?_release=1.1.42";
-import { abrirPersistenciaFinanceira } from "./indexeddb-persistence.js?_release=1.1.42";
-import { ServicoFinanceiroAtomico } from "./financial-atomic-service.js?_release=1.1.42";
-import { CATEGORIAS_PADRAO, CATEGORIA_FIXA, normalizarEstado as normalizarEstadoCore, normalizarValorMonetario, mesFinanceiroValido, validarBackup, validarTotaisMonetarios, migrarDadosLegados, calcularExpressao, somarCentavos, gerarCsv, agruparDespesasPorCategoria, agruparLancamentosComOrcamento, renomearCategoriaOrcamentos, removerCategoriaOrcamentos, criarSerieReceitas, listarReceitasDaSerie, editarReceita, excluirReceita } from "./finance-core.js?_release=1.1.42";
-import { apresentarValorFinanceiro, calcularEspacamentosDensidade, normalizarPreferenciasMenu, resolverTelaInicial } from "./preferences.js?_release=1.1.42";
-import { criarConfirmacaoAtualizacao, criarVerificadorAutomatico, instalarAtualizacao, lerVersaoControlador, lerVersaoInstalada, lerVersaoPublicada, validarVersaoAplicacao, verificarComConfirmacao, lerVersaoAguardando, atualizarComPersistencia, TIMEOUT_INSTALACAO_SERVICE_WORKER_MS, TIMEOUT_FLUXO_ATUALIZACAO_MS } from "./update-manager.js?_release=1.1.42";
-import { aplicarIdioma, formatarMoeda as formatarMoedaLocalizada, LOCALES, textoTraduzido } from "./localization.js?_release=1.1.42";
-import { firebaseConfig, firebaseConfigurado } from "./firebase-config.js?_release=1.1.42";
-import { AutomaticFinanceSync } from "./automatic-finance-sync.js?_release=1.1.42";
-import { RecordsV2Sync, syncBAtivo } from "./records-v2-sync.js?_release=1.1.42";
-import { financeSettings, captureRejectedLocalEdit } from "./automatic-sync-policy.js?_release=1.1.42";
-import { chaveLocalConta, registrosFinanceiros, combinarRegistros, migrationBackup, operationId, jsonCanonico, recordsEquivalent, coalesceOutbox, flushSyncQueue, createSyncSessionGuard, validateRemoteSettings, mergeRemoteSettings, validRemoteTombstone, reconcileRemoteConflicts, validateRemoteConflicts, snapshotConfirmed, recordEntityKey, inspectRemoteKeys, validConflictRecord, readSyncMetadata, blockedConflictKeys, validSyncIdentity, financialStatesEquivalent, functionalSettings, settingsEquivalent, equivalentConflict, pendingConflictCount } from "./sync-core.js?_release=1.1.42";
+import { migrarFonteDaConta } from './account-local-migration.js?_release=1.1.43';
+import { BarreiraPersistencia } from './update-persistence-barrier.js?_release=1.1.43';
+import { AccountDataPolicy, ACCOUNT_NOTICE_KEY } from './account-data-policy.js?_release=1.1.43';
+import { criarRecuperacaoFinanceira, storage as storagePadrao, capturarDependenciasAplicacao } from "./storage.js?_release=1.1.43";
+import { abrirPersistenciaFinanceira } from "./indexeddb-persistence.js?_release=1.1.43";
+import { ServicoFinanceiroAtomico } from "./financial-atomic-service.js?_release=1.1.43";
+import { CATEGORIAS_PADRAO, CATEGORIA_FIXA, normalizarEstado as normalizarEstadoCore, normalizarValorMonetario, mesFinanceiroValido, validarBackup, validarTotaisMonetarios, migrarDadosLegados, calcularExpressao, somarCentavos, gerarCsv, agruparDespesasPorCategoria, agruparLancamentosComOrcamento, renomearCategoriaOrcamentos, removerCategoriaOrcamentos, criarSerieReceitas, listarReceitasDaSerie, editarReceita, excluirReceita } from "./finance-core.js?_release=1.1.43";
+import { apresentarValorFinanceiro, calcularEspacamentosDensidade, normalizarPreferenciasMenu, resolverTelaInicial } from "./preferences.js?_release=1.1.43";
+import { criarConfirmacaoAtualizacao, criarVerificadorAutomatico, instalarAtualizacao, lerVersaoControlador, lerVersaoInstalada, lerVersaoPublicada, validarVersaoAplicacao, verificarComConfirmacao, lerVersaoAguardando, atualizarComPersistencia, TIMEOUT_INSTALACAO_SERVICE_WORKER_MS, TIMEOUT_FLUXO_ATUALIZACAO_MS } from "./update-manager.js?_release=1.1.43";
+import { aplicarIdioma, formatarMoeda as formatarMoedaLocalizada, LOCALES, textoTraduzido } from "./localization.js?_release=1.1.43";
+import { firebaseConfig, firebaseConfigurado } from "./firebase-config.js?_release=1.1.43";
+import { RecordsV2Sync } from "./records-v2-sync.js?_release=1.1.43";
+import { captureRejectedLocalEdit } from "./automatic-sync-policy.js?_release=1.1.43";
+import { chaveLocalConta, operationId, recordsEquivalent, readSyncMetadata, financialStatesEquivalent } from "./sync-core.js?_release=1.1.43";
 
-// Sync B (recordsV2): desligado por padrão; ?syncB=1 ativa neste aparelho
-// e ?syncB=0 desativa. A estrutura antiga permanece intacta como arquivo.
-const SYNC_B = syncBAtivo();
+// Sincronização recordsV2: único caminho desde a 1.1.43, sem flag.
 const barreiraPersistencia = new BarreiraPersistencia();
 let tentativaAtualizacao = null;
 function contextoMutacaoAtualizacao() {
@@ -29,7 +26,7 @@ function prepararDependenciasTecnicas() {
         storage: storagePadrao,
         openPersistence: async () => barreiraPersistencia.vincularBanco(await abrirPersistenciaFinanceira()),
         createAtomicService: (db, validarEstado, validarFila) => barreiraPersistencia.vincularServico(new ServicoFinanceiroAtomico(db, validarEstado, validarFila)),
-        createAutomaticSync: options => SYNC_B ? new RecordsV2Sync(options) : new AutomaticFinanceSync(options),
+        createAutomaticSync: options => new RecordsV2Sync(options),
         loadFirebase: release => import(new URL(`./firebase-sync.bundle.js?_release=${encodeURIComponent(release || 'local')}`, import.meta.url)),
         readLegacyMetadata: uid => readSyncMetadata(globalThis.localStorage, uid)
     });
@@ -663,7 +660,6 @@ let idbBloqueado = false;
 let idbBase = null;
 let idbGeneration = 'legacy';
 let avisosFinanceiros = [];
-let confirmacoesPendentes = 0;
 let atualizacaoObrigatoria = false;
 let idbPendente = Promise.resolve();
 // The local-only application has no Firebase session. When synchronization is
@@ -725,20 +721,10 @@ function salvar() {
     idbPendente = idbPendente.then(async () => {
         // Account transitions block the new UI, not the old owner's durable save.
         if (current() && idbBloqueado && !(typeof politicaDadosConta !== 'undefined' && politicaDadosConta?.closing)) throw new Error("Persistencia bloqueada");
-        const result = await service.aplicarEdicao(uid, base, proposta, (changes, queue) =>
-            key === CHAVE_ESTADO || SYNC_B ? [] : changes.map(value => {
-                if (!validSyncIdentity(value.id)) throw new Error("IDs locais incompat?veis");
-                const entityKey = recordEntityKey(value);
-                const prior = queue.outbox.filter(op => op.entityKey === entityKey).at(-1);
-                const baseRevision = prior?.id || queue.remoteRevisions?.[entityKey] || null;
-                return { id: operationId(entityKey, baseRevision, value), entityKey, baseRevision, value };
-            }), queue => {
-                if (!SYNC_B && key !== CHAVE_ESTADO && JSON.stringify([base?.categorias || [], base?.orcamentos || {}])
-                    !== JSON.stringify([proposta.categorias || [], proposta.orcamentos || {}])) {
-                    queue.automaticSettingsDirty = true;
-                    queue.automaticSettingsValue = financeSettings(proposta);
-                }
-            }, () => true, expectedGeneration);
+        // Sem outbox: a edição local é publicada pelo controlador
+        // recordsV2 a partir da divergência de estado (fila nativa do SDK).
+        const result = await service.aplicarEdicao(uid, base, proposta, () => [],
+            () => {}, () => true, expectedGeneration);
         if (!current()) return;
         if (JSON.stringify(estadoParaSalvar()) === JSON.stringify(proposta)) {
             estado = normalizarEstado(result.estado.dados); idbBase = structuredClone(estadoParaSalvar()); renderTudo(false);
@@ -914,12 +900,8 @@ async function persistirEstadoFinanceiro(key, next, localEdit = false, restored 
             idbBase = structuredClone(restoredDocs.get(stateKey).dados); idbGeneration = 'legacy';
             return true;
         }
-        const result = await servicoAtualizacao.aplicarEdicao(uid, base, next, localEdit && !SYNC_B ? (changes, queue) => changes.map(value => {
-            const entityKey = recordEntityKey(value), baseRevision = queue.remoteRevisions?.[entityKey] || null;
-            return { id: operationId(entityKey, baseRevision, value), entityKey, baseRevision, value };
-        }) : () => [], (queue, mergedState) => {
+        const result = await servicoAtualizacao.aplicarEdicao(uid, base, next, () => [], (queue, mergedState) => {
             editQueue(queue, mergedState);
-            if (restored && !SYNC_B && key !== CHAVE_ESTADO) queue.restoredPending = true;
             if (firstLinkReviewed) {
                 queue.firstLinkReviewed = true; queue.migrationPending = true;
                 for (const conflict of firstLinkReviewed.conflicts || [])
@@ -1799,24 +1781,18 @@ function renderAvisosFinanceiros(meta) {
     if (typeof document === 'undefined') return;
     if (meta) {
         avisosFinanceiros = (meta.recoveryNotices || []).filter(item => !item.acknowledged);
-        confirmacoesPendentes = meta.acknowledgementPending ?? Object.keys(meta.ackUnverifiable || {}).length;
         atualizacaoObrigatoria = Boolean(meta.compatibilityBlocked);
     }
     const recovery = document.getElementById('aviso-recuperacao-financeira');
     if (recovery) {
-        // Pending acknowledgements keep the section (and the recheck button)
-        // visible even after every recovery notice was acknowledged.
-        recovery.hidden = avisosFinanceiros.length === 0 && confirmacoesPendentes === 0;
+        recovery.hidden = avisosFinanceiros.length === 0;
         const messages = [];
         if (avisosFinanceiros.some(item => item.code === 'rejected-edit')) messages.push(textoTraduzido('A edição não foi aplicada porque ocorreu uma restauração ou incompatibilidade. A cópia está disponível em Baixar histórico.'));
         if (avisosFinanceiros.some(item => item.code === 'archived-offline')) messages.push(textoTraduzido('Alterações locais anteriores à restauração ou atualização foram arquivadas sem aplicação. Estão disponíveis em Baixar histórico.'));
-        if (confirmacoesPendentes > 0) messages.push(textoTraduzido('Há operações com confirmação pendente. Reveja a confirmação para concluir a sincronização.'));
         const paragraph = recovery.querySelector('p'), text = messages.join(' ');
         if (paragraph.textContent !== text) paragraph.textContent = text;
     }
     const compatibility = document.getElementById('aviso-compatibilidade-financeira');
-    const recheck = document.getElementById('rever-confirmacoes-financeiras');
-    if (recheck) recheck.hidden = confirmacoesPendentes === 0;
     if (compatibility) compatibility.hidden = !atualizacaoObrigatoria;
     const selectors = '.receita input,.receita button,.despesa input,.despesa button,#adicionar-receita,#adicionar-despesa,#form-receita input,#form-receita button[type="submit"],#form-despesa input,#form-despesa select,#form-despesa button[type="submit"],#lista-orcamentos input,#lista-orcamentos button,#lista-categorias button,#adicionar-categoria,#nova-categoria,#limpar-mes,#importar-backup';
     document.querySelectorAll(selectors).forEach(element => {
@@ -3721,7 +3697,6 @@ async function checkpointDaAtualizacao(ctx, identidade) {
     if (chaveEstadoAtual !== identidade.key || automaticController?.session !== identidade.session) throw new Error('A conta mudou durante a preparação. Tente novamente.');
     if (!financialStatesEquivalent(estadoParaSalvar(), idbBase)) throw new Error('Há alterações em memória sem confirmação. Preserve a edição antes de atualizar.');
     const db = ctx.banco(idbBanco), service = ctx.servico(idbServico), uid = identidade.uid;
-    await service.preservarIntencoes(uid, () => chaveEstadoAtual === identidade.key, { coordenar: false });
     const drafts = rascunhosDaAtualizacao();
     if (drafts.length) {
         const queue = await service.lerFila(uid), generation = queue.generation || 'legacy';
@@ -4295,7 +4270,27 @@ requestAnimationFrame(() => {
 });
 carregarVersaoInstalada();
 if ("serviceWorker" in navigator) {
+    let controladorAnterior = navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
+        const novoControlador = navigator.serviceWorker.controller;
+        // Worker novo ativou (skipWaiting no install): recarrega uma vez
+        // para a página aberta/PWA passar a rodar a versão nova. Dados
+        // locais (IndexedDB/localStorage) não são apagados no reload.
+        if (controladorAnterior && novoControlador && novoControlador !== controladorAnterior) {
+            controladorAnterior = novoControlador;
+            try {
+                // Guarda anti-loop por janela de tempo: no máximo um reload
+                // por troca de controlador a cada minuto; atualizações
+                // posteriores na mesma sessão longa do PWA ainda recarregam.
+                const chave = 'controleFinanceiro:recarregou-sw-em';
+                const ultimo = Number(sessionStorage.getItem(chave) || 0);
+                if (Date.now() - ultimo > 60000) {
+                    sessionStorage.setItem(chave, String(Date.now()));
+                    window.location.reload();
+                    return;
+                }
+            } catch (_) { /* sem sessionStorage: segue sem recarregar */ }
+        } else controladorAnterior = novoControlador;
         estadoServiceWorker = "Service Worker ativo e controlando esta página.";
         atualizarDiagnostico();
         void carregarVersaoInstalada();
@@ -4343,976 +4338,7 @@ if (recuperacaoFinanceira.protegido) {
     avisar(avisosInicializacao.join(" "));
 }
 
-/* Firebase synchronization UI is intentionally loaded lazily. */
-const syncUi = { status: $("estado-sincronizacao"), account: $("conta-sincronizacao"), last: $("ultima-sincronizacao"), login: $("entrar-google"), retry: null, restore: null, conflicts: null, conflictDialog: null, conflictList: null, closeConflicts: null, logout: $("sair-google"), enabledLine: null, enabled: null };
-// Retained for historical invariant tests only. Never bind the old manual coordinator.
-const LEGACY_MANUAL_SYNC_ENABLED = false;
-if (LEGACY_MANUAL_SYNC_ENABLED && Object.values(syncUi).every(Boolean)) {
-let firebaseClient = null, syncUser = null, syncStopListener = null, syncSettingsStop = null, syncConflictsStop = null, syncRemoteRecords = [], syncRemoteSettings = null, syncRemoteRecordsLoaded = false, settingsConflictActive = false, applyingRemoteSync = false;
-const syncSessions = createSyncSessionGuard();
-const isCurrentSyncSession = (session, uid) => syncSessions.isCurrent(session) && (syncUser?.uid || null) === (uid || null);
-capturarSessaoPersistencia = () => {
-    const session = syncSessions.current(), uid = syncUser?.uid || null;
-    return () => isCurrentSyncSession(session, uid);
-};
-const syncMetaKey = (uid) => `controleFinanceiro:sync:${uid}`;
-const META_BASE = Symbol("metadata-base");
-const META_SESSION = Symbol("metadata-session");
-const readSyncMeta = async (uid) => { const session = syncSessions.current(); const value = await idbServico.lerFila(uid); return { ...value, [META_BASE]: structuredClone(value), [META_SESSION]: { session, uid } }; };
-const writeSyncMeta = async (uid, meta) => {
-    if (typeof barreiraPersistencia !== 'undefined' && !barreiraPersistencia.permissaoAtual) return barreiraPersistencia.executar(() => writeSyncMeta(uid, meta));
-    const contextoAtualizacao = typeof barreiraPersistencia === 'undefined' ? null : barreiraPersistencia.contexto();
-    const servicoAtualizacao = contextoAtualizacao ? contextoAtualizacao.servico(idbServico) : (typeof idbServico === 'undefined' ? null : idbServico);
-
-    const owner = meta[META_SESSION];
-    const session = owner?.session;
-    const valid = () => owner?.uid === uid && isCurrentSyncSession(session, uid);
-    if (!valid()) throw Object.assign(new Error("Metadata session invalidated"), { code: "persistence/cancelled" });
-    const base = meta[META_BASE];
-    if (!base) throw new Error("Metadados sem base transacional");
-    const saved = await servicoAtualizacao.alterarFila(uid, current => {
-        if (!valid()) throw Object.assign(new Error("Metadata session invalidated"), { code: "persistence/cancelled" });
-        for (const key of Object.keys(meta)) {
-            if (JSON.stringify(base[key]) === JSON.stringify(meta[key])) continue;
-            if (key === "lastConfirmed") {
-                if (!current.outbox.length && !current.conflicts.length && !current.conflictDecisions?.some(item => item.status !== 'confirmed') && (!current.lastConfirmed || meta[key] > current.lastConfirmed)) current[key] = meta[key];
-            } else if (key === "remoteRevisions") {
-                current[key] ||= {};
-                for (const [entity,revision] of Object.entries(meta[key] || {})) {
-                    if (current[key][entity] === base[key]?.[entity] || current[key][entity] === revision) current[key][entity] = revision;
-                }
-            } else if (["outbox", "conflicts"].includes(key)) {
-                const identity = item => key === "outbox" ? item.id : JSON.stringify(item);
-                const before = new Set((base[key] || []).map(identity));
-                const after = new Set((meta[key] || []).map(identity));
-                const decisionFor = item => current.conflictDecisions?.find(decision => equivalentConflict(decision.conflict, item));
-                current[key] = (current[key] || []).filter(item => {
-                    const decision = key === 'conflicts' && decisionFor(item);
-                    return key === 'outbox' || decision && decision.status !== 'confirmed'
-                        || !before.has(identity(item)) || after.has(identity(item));
-                });
-                for (const item of meta[key] || []) if (!before.has(identity(item)) && !current[key].some(x => identity(x) === identity(item))
-                    && !(key === 'conflicts' && item.kind !== 'settings' && decisionFor(item)?.status === 'confirmed')) current[key].push(structuredClone(item));
-            } else {
-                if (JSON.stringify(current[key]) !== JSON.stringify(base[key]) && JSON.stringify(current[key]) !== JSON.stringify(meta[key])) throw new Error("Metadados alterados por outra aba");
-                current[key] = structuredClone(meta[key]);
-            }
-        }
-        return current;
-    }).catch(error => {
-        if (valid() && error?.code !== 'persistence/cancelled') idbBloqueado = true;
-        throw error;
-    });
-    updateSettingsConflictActive(uid, saved, session);
-    return saved;
-};
-function setSyncStatus(message, error = false) {
-    syncUi.status.textContent = message; syncUi.status.dataset.state = error ? "error" : ""; syncUi.retry.hidden = !error;
-    void renderSyncConflicts().catch(() => {});
-}
-function formatLastSync(date) {
-    if (syncUi.last.dataset) syncUi.last.dataset.i18nDate = String(date);
-    return `Última sincronização confirmada: ${new Date(date).toLocaleString(LOCALES["pt-BR"])}`;
-}
-function resetFinancialInteractions() {
-    ultimaRemocao = null; receitaEmEdicao = null; receitaSerieEmCriacao = null;
-    despesaEmEdicao = null; despesaParaRemover = null; receitaParaRemover = null;
-    clearTimeout(temporizadorAviso); temporizadorAviso = null;
-    ui.aviso?.replaceChildren(); ui.aviso?.classList.remove("visivel", "com-acao");
-    for (const name of ["dialogoReceita", "dialogoDespesa", "dialogoSerie", "dialogoOrcamentos"]) ui[name]?.close();
-    for (const name of ["receitaNome", "receitaValor", "despesaNome", "despesaValor"]) if (ui[name]) ui[name].value = "";
-    syncUi.conflictDialog?.close();
-}
-async function setFinancialStateKey(key, next, isCurrent = capturarSessaoPersistencia(), review = true) {
-    const contextoAtualizacao = typeof barreiraPersistencia === 'undefined' ? null : barreiraPersistencia.contexto();
-    const bancoAtualizacao = contextoAtualizacao ? contextoAtualizacao.banco(idbBanco) : (typeof idbBanco === 'undefined' ? null : idbBanco);
-    const servicoAtualizacao = contextoAtualizacao ? contextoAtualizacao.servico(idbServico) : (typeof idbServico === 'undefined' ? null : idbServico);
-
-    if (!isCurrent() || chaveEstadoAtual !== key) return false;
-    const persisted = await (contextoAtualizacao ? contextoAtualizacao.vincular(persistirEstadoFinanceiro) : persistirEstadoFinanceiro)(key, normalizarEstado(next), false, false, review);
-    if (!isCurrent() || chaveEstadoAtual !== key) return false;
-    if (persisted) { estado = normalizarEstado(idbBase); renderTudo(false); }
-    return persisted;
-}
-function syncEntityKey(entry) { return recordEntityKey(entry); }
-function financialSettings(source = estado) { return { version: source.versao || 3, categories: [...(source.categorias || [])].sort(), theme: source.tema || "claro", budgets: source.orcamentos || { padrao: {}, meses: {} } }; }
-function updateSettingsConflictActive(uid, meta, session = syncSessions.current()) {
-    if (isCurrentSyncSession(session, uid)) settingsConflictActive = (meta.conflicts || []).some(item => item.kind === "settings");
-}
-async function registerSettingsConflict(uid, local, remote, source, session = syncSessions.current()) {
-    const contextoAtualizacao = typeof barreiraPersistencia === 'undefined' ? null : barreiraPersistencia.contexto();
-    const bancoAtualizacao = contextoAtualizacao ? contextoAtualizacao.banco(idbBanco) : (typeof idbBanco === 'undefined' ? null : idbBanco);
-    const servicoAtualizacao = contextoAtualizacao ? contextoAtualizacao.servico(idbServico) : (typeof idbServico === 'undefined' ? null : idbServico);
-
-    let meta;
-    try { meta = await servicoAtualizacao.registrarConflitoSettings(uid, { kind: "settings", local, remote, ...(source ? { source } : {}) }, () => isCurrentSyncSession(session, uid) && !idbBloqueado); }
-    catch (error) { if (isCurrentSyncSession(session, uid) && error?.code !== 'persistence/cancelled') idbBloqueado = true; throw error; }
-    updateSettingsConflictActive(uid, meta, session);
-    return meta;
-}
-async function rememberSettingsBaseline(uid, settings, session) {
-    const contextoAtualizacao = typeof barreiraPersistencia === 'undefined' ? null : barreiraPersistencia.contexto();
-    const bancoAtualizacao = contextoAtualizacao ? contextoAtualizacao.banco(idbBanco) : (typeof idbBanco === 'undefined' ? null : idbBanco);
-    const servicoAtualizacao = contextoAtualizacao ? contextoAtualizacao.servico(idbServico) : (typeof idbServico === 'undefined' ? null : idbServico);
-
-    const baseline = functionalSettings(settings);
-    let meta;
-    try { meta = await servicoAtualizacao.alterarFila(uid, queue => {
-            if (!isCurrentSyncSession(session, uid) || idbBloqueado) throw Object.assign(new Error('Sessão de persistência invalidada'), { code: 'persistence/cancelled' });
-            if (!queue.conflicts.some(item => item.kind === "settings")) queue.settingsBaseline = baseline;
-            return queue;
-        });
-    } catch (error) { if (isCurrentSyncSession(session, uid) && error?.code !== 'persistence/cancelled') idbBloqueado = true; throw error; }
-    updateSettingsConflictActive(uid, meta, session);
-}
-function validarRegistrosRemotos(records) {
-    if (!Array.isArray(records) || inspectRemoteKeys(records).duplicates.length) return null;
-    const meses = {}, validos = [];
-    for (const item of records) {
-        if (!item || !mesFinanceiroValido(item.month) || !["receitas", "despesas"].includes(item.type) || typeof item.id !== "string" || !item.id.trim() || typeof item.deleted !== "boolean") return null;
-        if (item.deleted) { if (!validRemoteTombstone(item)) return null; validos.push(item); continue; }
-        const allowed = ["month", "type", "id", "record", "deleted", "revision", "updatedAt", "_docId", "hasPendingWrites"];
-        if (Object.keys(item).some((key) => !allowed.includes(key)) || typeof item.revision !== "string" || !item.revision || item.revision.length > 128
-            || !item.updatedAt || !Number.isInteger(item.updatedAt.seconds) || !Number.isInteger(item.updatedAt.nanoseconds)
-            || (item._docId !== undefined && typeof item._docId !== "string")
-            || (item.hasPendingWrites !== undefined && typeof item.hasPendingWrites !== "boolean")
-            || !item.record || typeof item.record !== "object" || Array.isArray(item.record) || item.record.id !== item.id
-            || !validConflictRecord(item, { remote: true })) return null;
-        const record = { ...item.record, id: item.id, valor: normalizarValorMonetario(item.record.valor) };
-        meses[item.month] ||= { receitas: [], despesas: [] }; meses[item.month][item.type].push(record);
-        validos.push({ ...item, record });
-    }
-    return validarBackup({ versao: 3, meses }) ? validos : null;
-}
-function validarConfiguracoesRemotas(settings) {
-    return validateRemoteSettings(settings);
-}
-function googleAuthMessage(error) {
-    switch (error?.code) {
-        case 'auth/popup-closed-by-user': case 'auth/cancelled-popup-request': return 'Login cancelado. Seus dados continuam neste dispositivo.';
-        case 'auth/popup-blocked': case 'auth/operation-not-supported-in-this-environment': return 'Permita popups e tente novamente. No iPhone/iPad ou aplicativo instalado, abra este mesmo endereco no Safari ou Chrome para entrar.';
-        case 'auth/network-request-failed': return 'Sem conexao com o Google. Verifique a internet e tente novamente.';
-        case 'auth/unauthorized-domain': return 'Este dominio nao esta autorizado no Firebase Authentication. Contate o responsavel pelo aplicativo.';
-        case 'auth/operation-not-allowed': return 'O login Google nao esta habilitado neste projeto Firebase.';
-        case 'auth/web-storage-unsupported': return 'O navegador bloqueou o armazenamento da sessao. Abra em uma janela normal do navegador.';
-        default: return 'Nao foi possivel entrar com Google. Tente novamente no navegador. Codigo: ' + (error?.code || 'indisponivel');
-    }
-}
-let firebaseInitPromise = null, firebaseReady = false, googleLoginPending = false;
-let googleAuthUser = null, googleAuthRevision = 0;
-let firebaseAuthStop = null, firebaseAuthGeneration = 0;
-function stopFirebaseAuthObserver() {
-    const stop = firebaseAuthStop;
-    firebaseAuthStop = null;
-    firebaseAuthGeneration += 1;
-    firebaseReady = false;
-    stop?.();
-}
-function updateGoogleLoginButton() {
-    syncUi.login.disabled = !!(firebaseInitPromise || googleLoginPending || googleAuthUser || syncUser);
-}
-function setGoogleAuthUser(user) {
-    googleAuthUser = user || null;
-    googleAuthRevision += 1;
-    updateGoogleLoginButton();
-}
-function loadFirebaseSync() {
-    if (firebaseInitPromise) return firebaseInitPromise;
-    if (firebaseReady) { updateGoogleLoginButton(); return Promise.resolve(); }
-    if (IDB_HOMOLOGACAO) { setSyncStatus("Firebase desativado no ensaio IndexedDB."); return Promise.resolve(); }
-    if (!firebaseConfigurado(firebaseConfig)) { setSyncStatus("Configure o projeto Firebase neste dispositivo para habilitar o login."); return Promise.resolve(); }
-    firebaseInitPromise = (async () => {
-        try {
-            setSyncStatus("Conectando ao Firebase...");
-            const sdk = await dependenciasAplicacao.loadFirebase(VERSAO_BUNDLE);
-            firebaseClient = sdk.criarFirebaseSync(firebaseConfig);
-            const user = await firebaseClient.ready();
-            stopFirebaseAuthObserver();
-            const generation = firebaseAuthGeneration;
-            let observing = false, received = false, observedUser;
-            const deliver = user => {
-                if (generation !== firebaseAuthGeneration) return;
-                Promise.resolve(onFirebaseUser(user)).catch(error => {
-                    if (generation === firebaseAuthGeneration) setSyncStatus(googleAuthMessage(error), true);
-                });
-            };
-            firebaseAuthStop = firebaseClient.onUser(user => {
-                if (generation !== firebaseAuthGeneration) return;
-                if (!observing) { received = true; observedUser = user; return; }
-                deliver(user);
-            });
-            // Publish ready()'s provisional user only after observer registration succeeds.
-            observing = true;
-            firebaseReady = true;
-            if (received) deliver(observedUser);
-            else setGoogleAuthUser(user);
-        } catch (error) {
-            stopFirebaseAuthObserver();
-            firebaseClient = null;
-            console.warn("Falha de autenticacao.", error?.code || "unknown");
-            setSyncStatus(googleAuthMessage(error), true);
-        } finally {
-            firebaseInitPromise = null;
-            updateGoogleLoginButton();
-        }
-    })();
-    updateGoogleLoginButton();
-    return firebaseInitPromise;
-}
-function startGoogleLogin() {
-    if (firebaseInitPromise || googleLoginPending || googleAuthUser || syncUser) return;
-    if (!firebaseReady || !firebaseClient) { void loadFirebaseSync(); return; }
-    googleLoginPending = true;
-    const revision = googleAuthRevision;
-    updateGoogleLoginButton();
-    setSyncStatus('Aguardando entrada com Google...');
-    try {
-        // Keep this call synchronous in the user's click; no await before popup.
-        const popup = firebaseClient.login();
-        Promise.resolve(popup).then(result => {
-            if (revision === googleAuthRevision && result?.user) setGoogleAuthUser(result.user);
-        }).catch(error => {
-            if (revision === googleAuthRevision) setSyncStatus(googleAuthMessage(error), true);
-        }).finally(() => {
-            googleLoginPending = false;
-            updateGoogleLoginButton();
-        });
-    } catch (error) {
-        googleLoginPending = false;
-        if (revision === googleAuthRevision) setSyncStatus(googleAuthMessage(error), true);
-        updateGoogleLoginButton();
-    }
-}
-async function onFirebaseUser(user) {
-    setGoogleAuthUser(user);
-    const previousUid = syncUser?.uid || null;
-    const session = syncSessions.begin(), uid = user?.uid || null;
-    const key = uid ? chaveLocalConta(uid) : CHAVE_ESTADO;
-    const current = () => isCurrentSyncSession(session, uid) && chaveEstadoAtual === key;
-    let draining;
-    do { draining = idbPendente; await draining.catch(() => {}); } while (draining !== idbPendente);
-    if (!isCurrentSyncSession(session, previousUid)) return;
-    idbBloqueado = true;
-    syncStopListener?.(); syncSettingsStop?.(); syncConflictsStop?.(); syncStopListener = null; syncSettingsStop = null; syncConflictsStop = null; syncUser = user || null; updateGoogleLoginButton(); syncRemoteRecords = []; syncRemoteRecordsLoaded = false; syncRemoteSettings = null;
-    chaveEstadoAtual = key;
-    settingsConflictActive = false; syncUi.last.textContent = ""; if (syncUi.last.dataset) delete syncUi.last.dataset.i18nDate; syncUi.conflictList?.replaceChildren();
-    if (previousUid !== uid) resetFinancialInteractions();
-    try {
-    if (!user) {
-        syncUi.account.textContent = ""; syncUi.login.hidden = false; syncUi.logout.hidden = true; syncUi.enabledLine.hidden = true;
-        const local = lerEstadoPersistido(CHAVE_ESTADO);
-        const durable = await idbBanco.ler(IDB_HOMOLOGACAO ? "estado:local" : "estado:@local");
-        if (!current()) return;
-        idbBloqueado = false; chaveEstadoAtual = CHAVE_ESTADO; estado = normalizarEstado(durable.dados); idbBase = structuredClone(estadoParaSalvar()); renderTudo(false);
-        setSyncStatus("Somente neste dispositivo."); return;
-    }
-    chaveEstadoAtual = chaveLocalConta(user.uid); estado = normalizarEstado(null); renderTudo(false);
-    syncUi.account.setAttribute?.("data-i18n-preserve", ""); syncUi.account.textContent = user.email || user.displayName || user.uid; syncUi.login.hidden = true; syncUi.logout.hidden = false; syncUi.enabledLine.hidden = false;
-    const saved = lerEstadoPersistido(key);
-    if (!["valido", "ausente"].includes(saved.estado)) throw new Error("Dados legados inv?lidos");
-    chaveEstadoAtual = key; estado = normalizarEstado(saved.estado === "valido" ? saved.valor : null); renderTudo(false);
-    if (!idbServico) throw new Error("IndexedDB indispon?vel");
-    const legacyMeta = dependenciasAplicacao.readLegacyMetadata(user.uid);
-    const initialized = await idbServico.inicializar(user.uid, estadoParaSalvar(), { outbox: [], conflicts: [], lastConfirmed: null, ...legacyMeta, firstLinkSource: saved.estado === "valido" ? "account" : "anonymous" });
-    if (!current()) return;
-    idbBloqueado = false; estado = normalizarEstado(initialized.estado.dados); idbBase = structuredClone(estadoParaSalvar()); renderTudo(false);
-    let meta = await readSyncMeta(uid);
-    if (!current()) return;
-    syncUi.enabled.checked = meta.enabled !== false;
-    updateSettingsConflictActive(uid, meta, session);
-    syncUi.restore.hidden = !meta.restoredPending;
-    if (false) { setSyncStatus("Não foi possível persistir os dados locais desta conta. A sincronização foi pausada.", true); return; }
-    else if (recuperacaoFinanceira.protegido) { setSyncStatus("Migração suspensa: recupere os dados locais protegidos antes de continuar.", true); return; }
-    setSyncStatus("Carregando dados desta conta…");
-        if (!syncUi.enabled.checked) { setSyncStatus("Sincronização desativada. Os dados permanecem locais."); return; }
-        const remoteRaw = await firebaseClient.list(user.uid, { serverOnly: true });
-        if (!current()) return;
-        const remote = validarRegistrosRemotos(remoteRaw);
-        if (!remote) throw new Error("Há lançamentos remotos inválidos; a migração foi interrompida para preservar os dados.");
-        syncRemoteRecords = remote; syncRemoteRecordsLoaded = true;
-        if (inspectRemoteKeys(remote).mismatches.length) {
-            // list(serverOnly) has already verified server metadata. Preserve legacy reads without migrating keys.
-            await onRemoteRecords(remote, { fromCache: false, hasPendingWrites: false }, session);
-            if (!current()) return;
-            setSyncStatus("Há documentos remotos com chaves legadas. A leitura foi preservada; o envio exige revisão.", true);
-            return;
-        }
-        const remoteSettings = await firebaseClient.getSettings(user.uid, { serverOnly: true });
-        if (!current()) return;
-        if (!validarConfiguracoesRemotas(remoteSettings)) throw new Error("As configurações financeiras remotas são inválidas; nenhuma combinação foi aplicada.");
-        syncRemoteSettings = remoteSettings;
-        const remoteConflicts = await firebaseClient.listConflicts(user.uid, { serverOnly: true });
-        if (!current()) return;
-        if (!validateRemoteConflicts(remoteConflicts)) throw new Error("Há conflitos remotos inválidos; os conflitos locais foram preservados.");
-        const currentMeta = await readSyncMeta(uid);
-        if (!current()) return;
-        currentMeta.conflicts = reconcileRemoteConflicts(currentMeta.conflicts, remoteConflicts);
-        const remoteResolved = new Set(remoteConflicts.filter((item) => item?.resolved === true).map((item) => item.operationId));
-        currentMeta.conflicts = currentMeta.conflicts.filter((item) => !remoteResolved.has(item.operationId || item.operation?.id));
-        const savedMeta = await writeSyncMeta(user.uid, currentMeta);
-        if (!current()) return;
-        updateSettingsConflictActive(uid, savedMeta, session);
-        if (meta.initialized && !meta.restoredPending) {
-            await onRemoteRecords(remote, { fromCache: false, hasPendingWrites: false }, session, true);
-            if (!current()) return;
-        }
-        meta = await readSyncMeta(uid);
-        if (!current()) return;
-        if (!meta.initialized) {
-            let next = structuredClone(estado);
-            if (!meta.firstLinkReviewed) {
-                const anonymous = storage.lerJsonResultado(CHAVE_ESTADO);
-                const anonymousState = await idbBanco.ler("estado:@local");
-                if (!current()) return;
-                const anonymousQueue = await idbBanco.ler("fila:@local");
-                if (!current()) return;
-                meta = await readSyncMeta(uid);
-                if (!current()) return;
-                if (meta.firstLinkReviewed || meta.initialized) {
-                    setSyncStatus("Vínculo já revisado em outra aba. Tente novamente para continuar.", true); return;
-                }
-                const localState = meta.firstLinkSource !== "anonymous" || saved.estado === "valido" || registrosFinanceiros(estado).length
-                    || !settingsEquivalent(financialSettings(estado), financialSettings(normalizarEstado(null))) ? structuredClone(estado)
-                    : anonymousState?.dados || (anonymous.estado === "valido" ? anonymous.valor : normalizarEstado(null));
-                const pristine = meta.firstLinkSource === "anonymous" && saved.estado === "ausente" && anonymousQueue?.settingsPristine === true
-                    && !registrosFinanceiros(localState).length && !anonymousQueue.outbox?.length && !anonymousQueue.conflicts?.length
-                    && !meta.outbox?.length && !meta.conflicts?.length
-                    && settingsEquivalent(financialSettings(localState), financialSettings(normalizarEstado(null)));
-                const local = registrosFinanceiros(localState), validRemote = remote.filter((item) => item.month && item.type && item.id && item.record);
-                const merged = combinarRegistros(local, validRemote);
-                if (!confirm(textoTraduzido(`Primeiro vínculo com ${user.email || textoTraduzido("esta conta")}.\n\nNeste dispositivo: ${local.length} lançamentos.\nNa nuvem: ${validRemote.length}.\nPossíveis duplicidades, que serão mantidas: ${merged.possiveisDuplicatas.length}.\nConflitos de mesmo ID, preservados dos dois lados: ${merged.conflitos.length}.\nConfigurações financeiras na nuvem: ${remoteSettings ? textoTraduzido("sim") : textoTraduzido("não")}.\n\nSerá guardado um backup local antes da combinação. Continuar?`))) { setSyncStatus("Vínculo aguardando sua confirmação.", true); return; }
-                migrationBackup(localState, { get: (k) => localStorage.getItem(k), set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } } }, user.uid);
-                const months = {};
-                for (const item of merged.records) { months[item.month] ||= { receitas: [], despesas: [] }; months[item.month][item.type].push(item.record); }
-                if (!validarBackup({ ...localState, meses: months })) throw new Error("A combinação inicial excede os limites ou contém dados inválidos. As cópias foram preservadas.");
-                next = normalizarEstado({ ...localState, tema: estado.tema !== initialized.estado.dados.tema ? estado.tema : localState.tema, meses: months });
-                if (pristine && remoteSettings) next = normalizarEstado({ ...next, categorias: remoteSettings.categories, orcamentos: remoteSettings.budgets });
-                if (remoteSettings && !settingsEquivalent(financialSettings(next), remoteSettings)) {
-                    const existingConflict = (meta.conflicts || []).some(item => item.kind === "settings"
-                        && settingsEquivalent(item.local, financialSettings(next)) && settingsEquivalent(item.remote, remoteSettings));
-                    const useLocal = existingConflict || confirm(textoTraduzido("As categorias ou os orçamentos diferem. OK mantém os deste dispositivo; Cancelar usa os da nuvem. As duas cópias serão preservadas no registro de conflito."));
-                    await registerSettingsConflict(uid, financialSettings(next), remoteSettings, undefined, session);
-                    if (!current()) return;
-                    if (!useLocal) next = normalizarEstado({ ...next, categorias: remoteSettings.categories, orcamentos: remoteSettings.budgets });
-                }
-                if (!await setFinancialStateKey(key, next, current, { conflicts: merged.conflitos })) throw new Error("Não foi possível salvar a cópia local antes da migração.");
-                if (!current()) return;
-                next = structuredClone(estado);
-            }
-            await stageFirebaseState(uid, next, remote);
-            if (!current()) return;
-            await publishFirebaseState(next, remote);
-            if (!current()) return;
-            const initializedMeta = await readSyncMeta(uid);
-            if (!current()) return;
-            await writeSyncMeta(uid, { ...initializedMeta, initialized: true, ...(!(initializedMeta.conflicts || []).some(item => item.kind === "settings") ? { settingsBaseline: financialSettings(next) } : {}) });
-            if (!current()) return;
-        }
-        if (meta.initialized && !settingsConflictActive && remoteSettings && meta.settingsBaseline) {
-            const baseline = meta.settingsBaseline, localNow = financialSettings(estado);
-            const localChanged = !settingsEquivalent(localNow, baseline);
-            const remoteChanged = !settingsEquivalent(remoteSettings, baseline);
-            if (localChanged && remoteChanged && !settingsEquivalent(localNow, remoteSettings)) {
-                await registerSettingsConflict(uid, localNow, remoteSettings, undefined, session);
-                if (!current()) return;
-            } else if (remoteChanged && !localChanged) {
-                const next = normalizarEstado({ ...estado, categorias: remoteSettings.categories, orcamentos: remoteSettings.budgets });
-                const persisted = await persistirEstadoFinanceiro(key, next);
-                if (!current()) return;
-                if (!persisted) throw new Error("Falha ao persistir configuracoes da conta.");
-                estado = normalizarEstado(idbBase); renderTudo(false);
-            }
-        }
-        if (syncUi.enabled.checked) { await publishFirebaseState(estado, syncRemoteRecords); if (!current()) return; }
-        const listenerMetarecords = await readSyncMeta(uid);
-        if (!current()) return;
-        if (syncUi.enabled.checked && !listenerMetarecords.restoredPending) syncStopListener = firebaseClient.listen(user.uid,
-            (records, metadata) => { void onRecordsSnapshot(records, metadata, session, uid).catch((error) => {
-                if (current()) { console.warn("Falha de sincronizacao.", error?.code || "unknown", error?.message); setSyncStatus("Falha na reconciliação. A fila foi preservada.", true); }
-            }); },
-            (error) => { if (current()) { syncRemoteRecordsLoaded = false; console.warn("Falha de sincronizacao.", error?.code || "unknown", error?.message); setSyncStatus("Erro ao observar alterações remotas.", true); } });
-        const listenerMetasettings = await readSyncMeta(uid);
-        if (!current()) return;
-        if (syncUi.enabled.checked && !listenerMetasettings.restoredPending) syncSettingsStop = firebaseClient.listenSettings(user.uid, (value, snapshotMetadata) => {
-            if (current()) void onRemoteSettings(value, snapshotMetadata, session).catch(error => {
-                if (current()) { console.warn("Falha de sincronizacao.", error?.code || "unknown", error?.message); setSyncStatus("Não foi possível preservar as configurações remotas. Tente novamente.", true); }
-            });
-        }, (error) => { if (current()) { console.warn("Falha de sincronizacao.", error?.code || "unknown", error?.message); setSyncStatus("Erro ao observar configurações remotas.", true); } });
-        const listenerMetaconflicts = await readSyncMeta(uid);
-        if (!current()) return;
-        if (syncUi.enabled.checked && !listenerMetaconflicts.restoredPending) syncConflictsStop = firebaseClient.listenConflicts(user.uid, (items, metadata) => { if (current()) onRemoteConflicts(items, session, metadata); }, (error) => { if (current()) { console.warn("Falha de sincronizacao.", error?.code || "unknown", error?.message); setSyncStatus("Erro ao recuperar conflitos remotos.", true); } });
-        const finalMeta = await readSyncMeta(uid);
-        if (!current()) return;
-        syncUi.last.textContent = finalMeta.lastConfirmed ? formatLastSync(finalMeta.lastConfirmed) : "Ainda não há sincronização confirmada.";
-        if (!navigator.onLine) setSyncStatus("Offline — as alterações serão enviadas quando houver conexão.");
-        else if (finalMeta.outbox?.length) setSyncStatus("Aguardando envio.");
-        else if (finalMeta.conflictDecisions?.some(item => item.status !== 'confirmed')) setSyncStatus("Aguardando sincronização");
-        else if (pendingConflictCount(finalMeta)) setSyncStatus(`Há ${pendingConflictCount(finalMeta)} conflito(s) para revisar.`);
-    } catch (error) { if (!current()) return; console.warn("Falha de sincronizacao.", error?.code || "unknown", error?.message, { requestedUid: uid, activeUid: syncUser?.uid || null, session, activeSession: syncSessions.current() }); setSyncStatus("Falha ao carregar a conta. Os dados locais foram mantidos.", true); }
-}
-let syncPublishChain = Promise.resolve();
-let syncSettingsChain = { session: null, pending: Promise.resolve(), version: 0, count: 0, retry: false };
-function settingsCoordination(session) {
-    if (syncSettingsChain.session !== session) syncSettingsChain = { session, pending: Promise.resolve(), version: 0, count: 0, retry: false };
-    return syncSettingsChain;
-}
-function scheduleSettingsRetry(coordination, session, uid) {
-    if (!coordination.retry || coordination.count || coordination.scheduled || coordination !== syncSettingsChain
-        || !isCurrentSyncSession(session, uid) || idbBloqueado) return;
-    coordination.scheduled = true; coordination.retry = false;
-    // Enqueue only after staging has finished. No publisher awaits this retry,
-    // and no network read holds the snapshot chain or an IndexedDB transaction.
-    void Promise.resolve().then(() => {
-        coordination.scheduled = false;
-        if (coordination === syncSettingsChain && isCurrentSyncSession(session, uid) && !idbBloqueado) return publishFirebaseState(estado);
-    }).catch(() => { if (isCurrentSyncSession(session, uid)) setSyncStatus("Falha no envio. Os dados locais foram preservados.", true); });
-}
-async function publishFirebaseState(financialState, remote = syncRemoteRecords, skipSettings = false, reviewedConflict = null, deletions = []) {
-    const admissaoAtualizacao = typeof barreiraPersistencia === 'undefined' ? null : barreiraPersistencia.admitir();
-
-    const session = syncSessions.current(), uid = syncUser?.uid;
-    financialState = structuredClone(financialState);
-    const prior = idbPendente.catch(() => {});
-    const staged = prior.then(async () => {
-        if (idbBloqueado) throw new Error("Persistencia bloqueada");
-        if (isCurrentSyncSession(session, uid) && financialStatesEquivalent(financialState, estadoParaSalvar()) && syncUi.enabled.checked) {
-            const meta = await readSyncMeta(uid);
-            if (meta.restoredPending) return;
-            const decision = !reviewedConflict && !skipSettings && meta.conflictDecisions?.find(item => item.status !== 'confirmed');
-            if (decision && (decision.conflict.kind === 'settings'
-                ? settingsEquivalent(financialSettings(decision.state), financialSettings(financialState))
-                : financialStatesEquivalent(decision.state, financialState))) return {resumeDecision: decision};
-            return admissaoAtualizacao ? barreiraPersistencia.comPermissao(admissaoAtualizacao.token, () => stageFirebaseState(uid, financialState, remote, reviewedConflict, deletions)) : stageFirebaseState(uid, financialState, remote, reviewedConflict, deletions);
-        }
-    });
-    void staged.then(() => admissaoAtualizacao?.concluir(), error => admissaoAtualizacao?.concluir(error));
-    idbPendente = staged;
-    const prepared = await staged;
-    if (prepared?.resumeDecision) {
-        if (isCurrentSyncSession(session, uid)) return resolveSyncConflict(prepared.resumeDecision.conflict, prepared.resumeDecision.choice);
-        return;
-    }
-    if (prepared) financialState = structuredClone(prepared);
-    const pending = syncPublishChain.catch(() => {}).then(() => {
-        if (isCurrentSyncSession(session, uid)) return publishFirebaseStateNow(financialState, remote, skipSettings, reviewedConflict);
-    });
-    syncPublishChain = pending;
-    try { return await pending; } catch (error) { if (isCurrentSyncSession(session, uid)) throw error; }
-}
-async function stageFirebaseState(uid, financialState, remote, reviewedConflict = null, deletions = []) {
-    const contextoAtualizacao = typeof barreiraPersistencia === 'undefined' ? null : barreiraPersistencia.contexto();
-    const bancoAtualizacao = contextoAtualizacao ? contextoAtualizacao.banco(idbBanco) : (typeof idbBanco === 'undefined' ? null : idbBanco);
-    const servicoAtualizacao = contextoAtualizacao ? contextoAtualizacao.servico(idbServico) : (typeof idbServico === 'undefined' ? null : idbServico);
-
-    const key = chaveEstadoAtual, base = structuredClone(idbBase), session = syncSessions.current();
-    const canStage = () => isCurrentSyncSession(session, uid) && key === chaveEstadoAtual && !idbBloqueado
-        && financialStatesEquivalent(financialState, estadoParaSalvar());
-    const result = await servicoAtualizacao.prepararPublicacao(uid, base, financialState, remote, reviewedConflict, deletions, canStage);
-    if (key === chaveEstadoAtual && syncUser?.uid === uid && financialStatesEquivalent(estado, financialState)) {
-        idbBase = structuredClone(result.estado.dados);
-        estado = normalizarEstado(result.estado.dados);
-    }
-    return result.estado.dados;
-}
-async function publishFirebaseStateNow(financialState, remote = syncRemoteRecords, skipSettings = false, reviewedConflict = null) {
-    if (!syncUser || !syncUi.enabled.checked) return;
-    const uid = syncUser.uid, session = syncSessions.current();
-    const key = chaveEstadoAtual, coordination = settingsCoordination(session), version = coordination.version;
-    const expectedSettings = structuredClone(reviewedConflict?.kind === "settings" ? reviewedConflict.remote : syncRemoteSettings);
-    const persistence = idbPendente;
-    const current = () => isCurrentSyncSession(session, uid) && key === chaveEstadoAtual;
-    const canPublish = () => current() && !idbBloqueado && syncUi.enabled.checked && persistence === idbPendente
-        && coordination === syncSettingsChain && coordination.version === version && !coordination.count
-        && financialStatesEquivalent(financialState, estadoParaSalvar());
-    const defer = () => {
-        if (!current()) return;
-        coordination.retry = coordination.version !== version || !!coordination.count;
-        setSyncStatus(idbBloqueado ? "A persistência falhou. A sincronização foi pausada; os dados locais foram preservados." : "Aguardando envio.", idbBloqueado);
-        scheduleSettingsRetry(coordination, session, uid);
-    };
-    if (!canPublish()) { defer(); return; }
-    if ((await readSyncMeta(uid)).restoredPending) { setSyncStatus("Backup restaurado: confirme a combinação com a nuvem antes do envio."); return; }
-    if (!navigator.onLine) { setSyncStatus("Offline — alterações pendentes."); return; }
-    let unappliedRemote = false;
-    const fresh = validarRegistrosRemotos(await firebaseClient.list(uid, { serverOnly: true }));
-    if (!isCurrentSyncSession(session, uid)) return;
-    if (!fresh) throw new Error("H? lan?amentos remotos inv?lidos ou duplicados; a fila foi preservada.");
-    if (inspectRemoteKeys(fresh).mismatches.length) throw new Error("Chaves remotas incompat?veis");
-    if (!financialStatesEquivalent(financialState, estadoParaSalvar())) { setSyncStatus("Aguardando envio."); return; }
-    syncRemoteRecords = fresh; syncRemoteRecordsLoaded = true;
-    unappliedRemote = fresh.some(item => !item.deleted && !registrosFinanceiros(financialState).some(local => recordEntityKey(local) === recordEntityKey(item)));
-    const blocked = blockedConflictKeys((await readSyncMeta(uid)).conflicts, reviewedConflict);
-    await idbServico.enviarFila(uid, (accountUid, operation) => {
-        return firebaseClient.commit(accountUid, operation);
-    }, () => isCurrentSyncSession(session, uid) && !idbBloqueado, op => !blocked.has(op.entityKey), fresh);
-    if (!isCurrentSyncSession(session, uid)) return;
-    const latestSettings = await firebaseClient.getSettings(uid, { serverOnly: true });
-    if (!isCurrentSyncSession(session, uid)) return;
-    if (!canPublish()) { defer(); return; }
-    if (!validarConfiguracoesRemotas(latestSettings)) throw new Error("Configurações remotas inválidas; a confirmação foi suspensa.");
-    const settings = financialSettings(financialState);
-    const settingsMeta = await readSyncMeta(uid);
-    if (!isCurrentSyncSession(session, uid)) return;
-    updateSettingsConflictActive(uid, settingsMeta, session);
-    const durable = await idbBanco.ler(`estado:${uid}`);
-    if (!canPublish()) { defer(); return; }
-    if (!durable || !financialStatesEquivalent(durable.dados, financialState)) { setSyncStatus("Aguardando envio."); return; }
-    let settingsConflict = false;
-    if (!skipSettings && (!settingsConflictActive || reviewedConflict?.kind === "settings") && !settingsEquivalent(settings, latestSettings)) {
-        const canWriteSettings = () => canPublish() && (!settingsConflictActive || reviewedConflict?.kind === "settings");
-        // No await between the final guard and SDK invocation. The SDK repeats
-        // this guard after its own asynchronous reads and transaction retries.
-        if (!canWriteSettings()) { defer(); return; }
-        let savedSettings;
-        try { savedSettings = await idbServico.coordenarSettings(uid, async () => {
-            if (!canWriteSettings()) throw Object.assign(new Error('Stale settings'), {code:'sync/settings-stale'});
-            const persisted = await readSyncMeta(uid);
-            if (!canWriteSettings()) throw Object.assign(new Error('Stale settings'), {code:'sync/settings-stale'});
-            updateSettingsConflictActive(uid, persisted, session);
-            const remaining = (persisted.conflicts || []).filter(item => item.kind === 'settings' &&
-                !(reviewedConflict?.kind === 'settings' && equivalentConflict(item, reviewedConflict)));
-            if (remaining.length || !canWriteSettings()) throw Object.assign(new Error('Pending settings conflicts'), {code:'sync/settings-stale'});
-            const durableNow = await idbBanco.ler('estado:' + uid);
-            if (!canWriteSettings() || !durableNow || !financialStatesEquivalent(durableNow.dados, financialState))
-                throw Object.assign(new Error('Stale durable settings'), {code:'sync/settings-stale'});
-            return firebaseClient.saveSettings(uid, settings, expectedSettings?.revision || null, canWriteSettings);
-        }, true); }
-        catch (error) { if (error?.code === 'sync/settings-stale') { defer(); return; } throw error; }
-        if (!isCurrentSyncSession(session, uid)) return;
-        if (!canPublish()) { defer(); return; }
-        if (savedSettings.conflict) {
-            if (!validarConfiguracoesRemotas(savedSettings.remote)) throw new Error("Configurações remotas inválidas após rejeição de revisão.");
-            if (!settingsEquivalent(settings, savedSettings.remote)) {
-                await registerSettingsConflict(uid, settings, savedSettings.remote, undefined, session);
-                if (!isCurrentSyncSession(session, uid)) return;
-                syncRemoteSettings = savedSettings.remote;
-                settingsConflict = true;
-            } else {
-                // The server already has the requested result. Keep its revision;
-                // do not retry a remote write or resolve any existing conflict.
-                syncRemoteSettings = savedSettings.remote;
-                await rememberSettingsBaseline(uid, savedSettings.remote, session);
-            }
-        }
-        else { syncRemoteSettings = { ...settings, revision: savedSettings.revision }; await rememberSettingsBaseline(uid, settings, session); }
-    } else if (settingsEquivalent(settings, latestSettings)) {
-        syncRemoteSettings = latestSettings;
-    }
-    if (!isCurrentSyncSession(session, uid)) return;
-    const finalMeta = (await readSyncMeta(uid));
-    if (!isCurrentSyncSession(session, uid)) return;
-    updateSettingsConflictActive(uid, finalMeta, session);
-    if (settingsConflict) setSyncStatus("Conflito de configurações preservado para revisão.", true);
-    else if (finalMeta.outbox?.length) setSyncStatus("Aguardando envio.");
-    else if (finalMeta.conflictDecisions?.some(item => item.status !== 'confirmed')) setSyncStatus("Aguardando sincronização");
-    else if (pendingConflictCount(finalMeta)) setSyncStatus(`Há ${pendingConflictCount(finalMeta)} conflito(s) para revisar.`);
-    else if (!canPublish() || skipSettings || settingsConflictActive || unappliedRemote
-        || !settingsEquivalent(settings, syncRemoteSettings)) { defer(); }
-    else {
-        let confirmation;
-        try { confirmation = await idbServico.confirmarSincronizacao(uid, financialState, new Date().toISOString(),
-            () => canPublish() && settingsEquivalent(settings, syncRemoteSettings)); }
-        catch (error) { if (current()) idbBloqueado = true; throw error; }
-        if (!current()) return;
-        updateSettingsConflictActive(uid, confirmation.fila, session);
-        if (!confirmation.confirmed || !canPublish()) { defer(); return; }
-        syncUi.last.textContent = formatLastSync(confirmation.fila.lastConfirmed);
-        setSyncStatus("Sincronizado");
-    }
-    return { settingsConfirmed: !skipSettings && canPublish() && settingsEquivalent(settings, syncRemoteSettings) };
-}
-function onRemoteSettings(remote, snapshotMetadata, session = syncSessions.current()) {
-    if (!isCurrentSyncSession(session, syncUser?.uid)) return Promise.resolve();
-    // Preserve callback order across asynchronous storage, without making a new
-    // account wait for a snapshot still running in the previous session.
-    if (!remote || !snapshotConfirmed(snapshotMetadata)) return Promise.resolve();
-    const coordination = settingsCoordination(session), uid = syncUser?.uid;
-    coordination.version += 1; coordination.count += 1;
-    const pending = coordination.pending.catch(() => {}).then(() => applyRemoteSettings(remote, snapshotMetadata, session)).finally(() => {
-        coordination.count -= 1;
-        scheduleSettingsRetry(coordination, session, uid);
-    });
-    coordination.pending = pending;
-    return pending;
-}
-async function applyRemoteSettings(remote, snapshotMetadata, session) {
-    const contextoAtualizacao = typeof barreiraPersistencia === 'undefined' ? null : barreiraPersistencia.contexto();
-    const bancoAtualizacao = contextoAtualizacao ? contextoAtualizacao.banco(idbBanco) : (typeof idbBanco === 'undefined' ? null : idbBanco);
-    const servicoAtualizacao = contextoAtualizacao ? contextoAtualizacao.servico(idbServico) : (typeof idbServico === 'undefined' ? null : idbServico);
-
-    const capturedUid = syncUser?.uid, capturedKey = chaveEstadoAtual;
-    const currentSession = () => isCurrentSyncSession(session, capturedUid) && chaveEstadoAtual === capturedKey;
-    if (!remote || !syncUser || !currentSession() || !syncUi.enabled.checked || !snapshotConfirmed(snapshotMetadata)) return;
-    if (!validarConfiguracoesRemotas(remote)) { setSyncStatus("As configurações remotas são inválidas. A cópia local foi preservada; corrija os dados na nuvem e tente novamente.", true); return; }
-    const meta = await readSyncMeta(capturedUid);
-    if (!currentSession()) return;
-    updateSettingsConflictActive(capturedUid, meta, session);
-    const incoming = functionalSettings(remote), local = financialSettings(estado), previous = syncRemoteSettings;
-    const equivalent = settingsEquivalent(local, remote);
-    const localChanged = previous && !settingsEquivalent(local, previous);
-    const remoteChanged = previous && !settingsEquivalent(remote, previous);
-    if (!equivalent && (settingsConflictActive || (localChanged && remoteChanged))) {
-        await (contextoAtualizacao ? contextoAtualizacao.vincular(registerSettingsConflict) : registerSettingsConflict)(capturedUid, local, remote, undefined, session);
-        if (!currentSession()) return;
-        syncRemoteSettings = remote;
-        setSyncStatus("Configurações alteradas em outro dispositivo; as duas versões foram preservadas.", true); return;
-    }
-    // Pending conflicts are never resolved implicitly, even after convergence.
-    if (settingsConflictActive || (!equivalent && localChanged)) { syncRemoteSettings = remote; return; }
-    if (!equivalent) {
-        const mergedSettings = mergeRemoteSettings(estado, remote);
-        if (!validarBackup(mergedSettings.state)) { setSyncStatus("As configurações remotas são inválidas. A cópia local foi preservada.", true); return; }
-        const normalized = normalizarEstado(mergedSettings.state);
-        if (!await (contextoAtualizacao ? contextoAtualizacao.vincular(persistirEstadoFinanceiro) : persistirEstadoFinanceiro)(capturedKey, normalized)) { if (currentSession()) setSyncStatus("Não foi possível salvar as configurações remotas. A cópia local foi preservada.", true); return; }
-        if (!currentSession()) return;
-        applyingRemoteSync = true; estado = normalizarEstado(idbBase); renderTudo(false); applyingRemoteSync = false;
-    }
-    await (contextoAtualizacao ? contextoAtualizacao.vincular(rememberSettingsBaseline) : rememberSettingsBaseline)(capturedUid, incoming, session);
-    if (currentSession() && !idbBloqueado) syncRemoteSettings = remote;
-}
-async function onRemoteRecords(records, snapshotMetadata, session = null, preserveDivergent = false) {
-    const contextoAtualizacao = typeof barreiraPersistencia === 'undefined' ? null : barreiraPersistencia.contexto();
-    const bancoAtualizacao = contextoAtualizacao ? contextoAtualizacao.banco(idbBanco) : (typeof idbBanco === 'undefined' ? null : idbBanco);
-    const servicoAtualizacao = contextoAtualizacao ? contextoAtualizacao.servico(idbServico) : (typeof idbServico === 'undefined' ? null : idbServico);
-
-    const capturedUid = syncUser?.uid, capturedKey = chaveEstadoAtual;
-    if (!syncUser || !syncUi.enabled.checked) return;
-    if (session !== null && !isCurrentSyncSession(session, syncUser.uid)) return;
-    if (!snapshotConfirmed(snapshotMetadata)) {
-        syncRemoteRecordsLoaded = false;
-        setSyncStatus("Offline — aguardando confirmação do servidor. Os dados locais continuam disponíveis.");
-        return;
-    }
-    const validRecords = validarRegistrosRemotos(records);
-    if (!validRecords) { syncRemoteRecordsLoaded = false; setSyncStatus("Há lançamentos remotos inválidos ou duplicados. Os dados locais foram mantidos; nenhum envio foi feito.", true); return; }
-    syncRemoteRecords = validRecords; syncRemoteRecordsLoaded = true; records = validRecords;
-    const next = structuredClone(estado); let changed = false;
-    const metadata = (await readSyncMeta(capturedUid)), pendingKeys = new Set((metadata.outbox || []).map((entry) => entry.entityKey));
-    if (syncUser?.uid !== capturedUid || chaveEstadoAtual !== capturedKey || (session !== null && !isCurrentSyncSession(session, capturedUid))) return;
-    const blocked = blockedConflictKeys(metadata.conflicts);
-    for (const item of records) {
-        const entityKey = syncEntityKey(item);
-        if (pendingKeys.has(entityKey)) {
-            const pending = metadata.outbox.find((operation) => operation.entityKey === entityKey);
-            const local = next.meses?.[item.month]?.[item.type]?.find((record) => record.id === item.id);
-            const equivalent = item.deleted ? !local : local && recordsEquivalent(local, item.record);
-            if (!equivalent && item.revision !== pending.baseRevision && !(metadata.conflicts || []).some((entry) =>
-                entry.kind === "remote-changed-while-pending" && entry.month === item.month && entry.type === item.type
-                && entry.id === item.id && entry.remote?.revision === item.revision)) {
-                metadata.conflicts = [...(metadata.conflicts || []), { kind: "remote-changed-while-pending",
-                    operation: pending, month: item.month, type: item.type, id: item.id, local, remote: item }];
-            }
-            continue;
-        }
-        if (blocked.has(entityKey)) continue;
-        next.meses ||= {}; next.meses[item.month] ||= { receitas: [], despesas: [] };
-        const list = next.meses[item.month][item.type], index = list.findIndex((record) => record.id === item.id);
-        if (preserveDivergent && index >= 0 && (item.deleted || !recordsEquivalent(list[index], item.record))) {
-            if (!(metadata.conflicts || []).some((conflict) => conflict.kind === "initial-divergence"
-                && conflict.month === item.month && conflict.type === item.type && conflict.id === item.id)) {
-                metadata.conflicts = [...(metadata.conflicts || []), { kind: "initial-divergence",
-                    month: item.month, type: item.type, id: item.id, local: list[index], remote: item }];
-            }
-            continue;
-        }
-        if (item.deleted) { if (index >= 0) { list.splice(index, 1); changed = true; } }
-        else if (index < 0) { list.push(item.record); changed = true; }
-        else if (!recordsEquivalent(list[index], item.record)) { list[index] = item.record; changed = true; }
-    }
-    metadata.remoteRevisions = Object.fromEntries(records.map(item => [recordEntityKey(item), item.revision]));
-    await (contextoAtualizacao ? contextoAtualizacao.vincular(writeSyncMeta) : writeSyncMeta)(capturedUid, metadata);
-    if (syncUser?.uid !== capturedUid || chaveEstadoAtual !== capturedKey || (session !== null && !isCurrentSyncSession(session, capturedUid))) return;
-    if (changed) {
-        if (!validarBackup(next)) { syncRemoteRecordsLoaded = false; setSyncStatus("A combinação remota excede os limites ou contém dados inválidos. A cópia local foi preservada.", true); return; }
-        const normalized = normalizarEstado(next);
-        if (!await (contextoAtualizacao ? contextoAtualizacao.vincular(persistirEstadoFinanceiro) : persistirEstadoFinanceiro)(capturedKey, normalized)) { syncRemoteRecordsLoaded = false; setSyncStatus("Não foi possível salvar os dados remotos localmente. A cópia anterior foi preservada.", true); return; }
-        if (syncUser?.uid !== capturedUid || chaveEstadoAtual !== capturedKey || (session !== null && !isCurrentSyncSession(session, capturedUid))) return;
-        applyingRemoteSync = true; estado = normalizarEstado(idbBase); renderTudo(false); applyingRemoteSync = false;
-    }
-    if (inspectRemoteKeys(records).mismatches.length) setSyncStatus("Há documentos remotos com chaves legadas. A leitura foi preservada; o envio exige revisão.", true);
-}
-async function onRemoteConflicts(remoteConflicts, session, snapshotMetadata) {
-    const contextoAtualizacao = typeof barreiraPersistencia === 'undefined' ? null : barreiraPersistencia.contexto();
-    const bancoAtualizacao = contextoAtualizacao ? contextoAtualizacao.banco(idbBanco) : (typeof idbBanco === 'undefined' ? null : idbBanco);
-    const servicoAtualizacao = contextoAtualizacao ? contextoAtualizacao.servico(idbServico) : (typeof idbServico === 'undefined' ? null : idbServico);
-
-    const capturedUid = syncUser?.uid, capturedKey = chaveEstadoAtual;
-    if (!syncUser || !syncUi.enabled.checked || !isCurrentSyncSession(session, syncUser.uid)) return;
-    if (!snapshotConfirmed(snapshotMetadata)) return;
-    if (!validateRemoteConflicts(remoteConflicts)) { setSyncStatus("Há conflitos remotos inválidos. A lista local foi preservada; corrija os dados na nuvem e tente novamente.", true); return; }
-    const meta = (await readSyncMeta(capturedUid)), before = meta.conflicts || [];
-    if (!isCurrentSyncSession(session, capturedUid)) return;
-    const after = reconcileRemoteConflicts(before, remoteConflicts);
-    const resolved = new Set(remoteConflicts.filter((item) => item?.resolved === true).map((item) => item.operationId));
-    meta.conflicts = after.filter((item) => !resolved.has(item.operationId || item.operation?.id));
-    const saved = await (contextoAtualizacao ? contextoAtualizacao.vincular(writeSyncMeta) : writeSyncMeta)(capturedUid, meta); if (syncUser?.uid !== capturedUid || !isCurrentSyncSession(session, capturedUid)) return; updateSettingsConflictActive(capturedUid, saved, session);
-    renderSyncConflicts();
-    if (pendingConflictCount(saved)) setSyncStatus(`Há ${pendingConflictCount(saved)} conflito(s) para revisar.`);
-    else if (saved.conflictDecisions?.some(item => item.status !== 'confirmed')) setSyncStatus("Aguardando sincronização");
-}
-async function onRecordsSnapshot(records, metadata, session, uid) {
-    const contextoAtualizacao = typeof barreiraPersistencia === 'undefined' ? null : barreiraPersistencia.contexto();
-    const bancoAtualizacao = contextoAtualizacao ? contextoAtualizacao.banco(idbBanco) : (typeof idbBanco === 'undefined' ? null : idbBanco);
-    const servicoAtualizacao = contextoAtualizacao ? contextoAtualizacao.servico(idbServico) : (typeof idbServico === 'undefined' ? null : idbServico);
-
-    if (!isCurrentSyncSession(session, uid)) return;
-    await (contextoAtualizacao ? contextoAtualizacao.vincular(onRemoteRecords) : onRemoteRecords)(records, metadata, session);
-    if (!isCurrentSyncSession(session, uid)) return;
-    if (snapshotConfirmed(metadata) && syncRemoteRecordsLoaded && !inspectRemoteKeys(records).mismatches.length) {
-        await publishFirebaseState(estado);
-    }
-}
-window.addEventListener("finance-backup-restored", () => {
-    if (!syncUser) return;
-    const uid = syncUser.uid, session = syncSessions.current();
-    void idbServico.alterarFila(uid, meta => { if (!isCurrentSyncSession(session, uid)) throw Object.assign(new Error("Session invalidated"), {code:"persistence/cancelled"}); meta.restoredPending = true; return meta; }).then(() => { if (isCurrentSyncSession(session, uid)) syncUi.restore.hidden = false; }).catch(() => { if (isCurrentSyncSession(session, uid)) idbBloqueado = true; });
-});
-window.addEventListener("finance-local-change", (event) => { if (!applyingRemoteSync && syncUser && event.detail.uid === syncUser.uid) { setSyncStatus(navigator.onLine ? "Aguardando envio." : "Offline — alterações pendentes."); if (syncUi.enabled.checked) void publishFirebaseState(event.detail.state, undefined, false, null, event.detail.deletedRecords || []).catch((error) => { console.warn("Falha de sincronizacao.", error?.code || "unknown", error?.message); setSyncStatus("Falha no envio. As alterações continuam salvas localmente.", true); }); } });
-window.addEventListener("online", () => { if (syncUser) void publishFirebaseState(estado).catch(() => setSyncStatus("Falha no envio. Tente novamente.", true)); });
-// These callbacks are scoped to the disabled legacy coordinator, so protect
-// them only after their block-scoped declarations are initialized.
-[stageFirebaseState, applyRemoteSettings, onRemoteRecords, onRemoteConflicts, onRecordsSnapshot, registerSettingsConflict, rememberSettingsBaseline, setFinancialStateKey] = [stageFirebaseState, applyRemoteSettings, onRemoteRecords, onRemoteConflicts, onRecordsSnapshot, registerSettingsConflict, rememberSettingsBaseline, setFinancialStateKey].map(fn => barreiraPersistencia.protegerFuncao(fn));
-
-syncUi.login.addEventListener("click", startGoogleLogin);
-syncUi.logout.addEventListener("click", () => { if (firebaseClient) void firebaseClient.logout(); });
-syncUi.retry.addEventListener("click", () => { if (syncUser) void onFirebaseUser(syncUser); else void loadFirebaseSync(); });
-syncUi.restore.addEventListener("click", async () => {
-    if (!syncUser || !confirm(textoTraduzido("Combinar os registros do backup com os dados atuais da nuvem? Nenhum registro remoto ausente no backup será excluído."))) return;
-    const session = syncSessions.current(), uid = syncUser.uid;
-    try {
-        const remote = validarRegistrosRemotos(await firebaseClient.list(uid, { serverOnly: true }));
-        if (!isCurrentSyncSession(session, uid)) return;
-        if (!remote || inspectRemoteKeys(remote).mismatches.length) throw new Error("Registros remotos inválidos, duplicados ou com chaves legadas. A restauração foi preservada.");
-        const merged = combinarRegistros(registrosFinanceiros(estado), remote.filter((item) => !item.deleted && item.record));
-        const localSettings = financialSettings(estado);
-        if (syncRemoteSettings && !settingsEquivalent(localSettings, syncRemoteSettings)) {
-            await registerSettingsConflict(uid, localSettings, syncRemoteSettings, "restored-backup", session);
-            if (!isCurrentSyncSession(session, uid)) return;
-        }
-        const months = {};
-        for (const item of merged.records) { months[item.month] ||= { receitas: [], despesas: [] }; months[item.month][item.type].push(item.record); }
-        if (!validarBackup({ ...estado, meses: months })) throw new Error("A combinação do backup excede os limites ou contém dados inválidos.");
-        const restored = normalizarEstado({ ...estado, meses: months });
-        if (!await persistirEstadoFinanceiro(chaveEstadoAtual, restored)) throw new Error("Não foi possível persistir a combinação do backup.");
-        if (!isCurrentSyncSession(session, uid)) return;
-        estado = restored; renderTudo(false);
-        const meta = (await readSyncMeta(uid)); meta.restoredPending = false; meta.conflicts = [...(meta.conflicts || []), ...merged.conflitos]; await writeSyncMeta(uid, meta);
-        await stageFirebaseState(uid, estado, remote);
-        syncUi.restore.hidden = true; await publishFirebaseState(estado, remote, true); if (!isCurrentSyncSession(session, uid)) return; await onFirebaseUser(syncUser);
-    } catch (error) { if (!isCurrentSyncSession(session, uid)) return; console.warn("Falha de sincronizacao.", error?.code || "unknown", error?.message); setSyncStatus("Não foi possível sincronizar o backup; a cópia local continua preservada.", true); }
-});
-syncUi.enabled.addEventListener("change", async () => {
-    if (!syncUser) return;
-    const session = syncSessions.current(), uid = syncUser.uid, enabled = syncUi.enabled.checked;
-    try {
-        const meta = await readSyncMeta(uid);
-        if (!isCurrentSyncSession(session, uid)) return;
-        meta.enabled = enabled;
-        await writeSyncMeta(uid, meta);
-        if (!isCurrentSyncSession(session, uid)) return;
-        if (!enabled) {
-            syncStopListener?.(); syncSettingsStop?.(); syncConflictsStop?.();
-            syncStopListener = null; syncSettingsStop = null; syncConflictsStop = null;
-            setSyncStatus("Sincronização desativada. Os dados permanecem locais.");
-        } else void onFirebaseUser(syncUser);
-    } catch (error) { if (isCurrentSyncSession(session, uid)) setSyncStatus("Não foi possível salvar a preferência de sincronização.", true); }
-});
-async function renderSyncConflicts() {
-    const rendering = (renderSyncConflicts.version || 0) + 1;
-    renderSyncConflicts.version = rendering;
-    const uid = syncUser?.uid, session = syncSessions.current(), key = chaveEstadoAtual;
-    const meta = uid ? await readSyncMeta(uid) : {conflicts:[]};
-    if (rendering !== renderSyncConflicts.version || syncUser?.uid !== uid || chaveEstadoAtual !== key || !isCurrentSyncSession(session, uid)) return;
-    syncUi.conflictList.replaceChildren();
-    const groups = [];
-    for (const conflict of meta.conflicts || []) if (!groups.some(item => equivalentConflict(item, conflict))) groups.push(conflict);
-    syncUi.conflicts.hidden = !groups.length && !meta.conflictHistory?.length;
-    for (const conflict of groups) {
-        const decision = meta.conflictDecisions?.find(item => equivalentConflict(item.conflict, conflict) && item.status !== 'confirmed');
-        const row = document.createElement('section'); row.className = 'ajustes-secao sync-conflict';
-        const title = document.createElement('strong'); title.textContent = decision?.status === 'failed' ? 'Falha — aguardando sincronização' : decision ? 'Aguardando sincronização' : 'Decisão pendente'; row.append(title);
-        const sides = document.createElement('div'); sides.className = 'sync-conflict-comparison';
-        for (const [label, value] of [['Dispositivo', conflict.local || conflict.operation?.value], ['Nuvem', conflict.remote]]) {
-            const side = document.createElement('div'), heading = document.createElement('h4'); heading.textContent = label; side.append(heading);
-            const content = document.createElement('p'); content.setAttribute('data-i18n-preserve','');
-            if (conflict.kind === 'settings') {
-                const other = label === 'Dispositivo' ? conflict.remote : conflict.local;
-                const lines = [];
-                if (!recordsEquivalent([...(value?.categories || [])].sort(), [...(other?.categories || [])].sort())) lines.push('Categorias: ' + (value?.categories || []).join(', '));
-                if (!recordsEquivalent(value?.budgets, other?.budgets)) {
-                    for (const [scope, entries] of Object.entries(value?.budgets || {})) {
-                        const walk = (obj, comparison, path) => { for (const [name, amount] of Object.entries(obj || {})) if (amount && typeof amount === 'object') walk(amount, comparison?.[name], path ? path + ' / ' + name : name); else if (!recordsEquivalent(amount, comparison?.[name])) lines.push((path ? path + ' / ' : '') + name + ': ' + (valoresOcultos ? '••••' : String(amount))); };
-                        walk(entries, other?.budgets?.[scope], scope === 'padrao' ? 'Orçamentos' : 'Orçamentos mensais');
-                    }
-                }
-                content.textContent = lines.join('\n') || (!recordsEquivalent(value?.budgets, other?.budgets) ? 'Nenhum orçamento diferente configurado nesta versão' : 'Sem diferenças financeiras');
-            } else {
-                const record = value?.record || value;
-                content.textContent = value?.deleted ? 'Excluído' : [record?.nome || record?.descricao, record?.categoria, record?.data, valoresOcultos ? '••••' : record?.valor].filter(item => item !== undefined).join(' · ');
-            }
-            side.append(content); sides.append(side);
-        }
-        row.append(sides);
-        const details = document.createElement('details'), summary = document.createElement('summary'), pre = document.createElement('pre');
-        summary.textContent = 'Detalhes técnicos'; pre.setAttribute('data-i18n-preserve',''); pre.textContent = JSON.stringify(conflict, (_key,value) => valoresOcultos && typeof value === 'number' ? '••••' : value, 2); details.append(summary, pre); row.append(details);
-        const actions = document.createElement('div'); actions.className = 'acoes';
-        const choices = decision ? [[decision.choice, 'Tentar sincronizar']] : conflict.kind === 'settings' ? [['local','Manter configurações locais'],['remote','Usar configurações da nuvem']] : [['local','Manter versão local'],['remote','Usar versão da nuvem'],['both','Manter as duas versões']];
-        for (const [choice,label] of choices) {
-            const button = document.createElement('button'); button.type = 'button'; button.className = 'btn btn-secundario'; button.textContent = label;
-            button.addEventListener('click', async () => { button.disabled = true; try { await resolveSyncConflict(conflict, choice); } catch { if (isCurrentSyncSession(session, uid)) setSyncStatus('Falha no envio. As alterações continuam salvas localmente.', true); } finally { button.disabled = false; } }); actions.append(button);
-        }
-        row.append(actions); syncUi.conflictList.append(row);
-    }
-    if (meta.conflictHistory?.length) {
-        const history = document.createElement('details'), summary = document.createElement('summary'), content = document.createElement('pre');
-        history.className = 'sync-conflict'; summary.textContent = 'Sincronizado: ' + meta.conflictHistory.length;
-        content.setAttribute('data-i18n-preserve', ''); content.textContent = JSON.stringify(meta.conflictHistory, (_key,value) => valoresOcultos && typeof value === 'number' ? '••••' : value, 2);
-        history.append(summary, content); syncUi.conflictList.append(history);
-    }
-}
-async function resolveSyncConflict(index, choice) {
-    const admissaoAtualizacao = typeof barreiraPersistencia === 'undefined' ? null : barreiraPersistencia.admitir();
-    let contextoAtualizacao = typeof barreiraPersistencia === 'undefined' ? null : barreiraPersistencia.contexto(admissaoAtualizacao.token);
-    let bancoAtualizacao = contextoAtualizacao ? contextoAtualizacao.banco(idbBanco) : (typeof idbBanco === 'undefined' ? null : idbBanco);
-    let servicoAtualizacao = contextoAtualizacao ? contextoAtualizacao.servico(idbServico) : (typeof idbServico === 'undefined' ? null : idbServico);
-    try {
-
-    if (!syncUser) return;
-    const session = syncSessions.current(), conflictUserUid = syncUser.uid, conflictKey = chaveEstadoAtual;
-    const current = () => isCurrentSyncSession(session, conflictUserUid) && chaveEstadoAtual === conflictKey;
-    const meta = await readSyncMeta(conflictUserUid);
-    if (!current()) return;
-    const conflict = typeof index === 'number' ? meta.conflicts?.[index] : meta.conflicts?.find(item => equivalentConflict(item, index)); if (!conflict) return;
-    const decision = meta.conflictDecisions?.find(item => equivalentConflict(item.conflict, conflict) && item.status !== 'confirmed');
-    if (!["local", "remote", "both"].includes(choice)) return;
-    if (decision && choice !== decision.choice) return;
-    const matchesDecision = state => conflict.kind === 'settings'
-        ? settingsEquivalent(financialSettings(decision.state), financialSettings(state))
-        : financialStatesEquivalent(decision.state, state);
-    if (decision && !matchesDecision(estadoParaSalvar())) {
-        setSyncStatus("A escolha aguarda sincronização; há alterações posteriores para revisar.", true); return;
-    }
-    let nextState = structuredClone(estado);
-    let resolutionRemote = syncRemoteRecords, deletions = [];
-    if (conflict.kind === "settings") {
-        const selected = choice === "local" ? conflict.local : conflict.remote;
-        if (!selected?.categories || !selected?.budgets) { setSyncStatus("Conflito inválido. Os dados locais foram preservados.", true); return; }
-        nextState = { ...nextState, categorias: selected.categories, orcamentos: selected.budgets };
-        } else {
-        const operation = conflict.operation;
-        const localItem = operation?.value || conflict.local;
-        const remoteItem = conflict.remote;
-        const item = localItem?.month ? { deleted: false, ...localItem } : conflict.month && localItem ? { ...conflict, record: localItem, deleted: false } : null;
-        const remoteEnvelope = remoteItem && { deleted: false, ...remoteItem };
-        if (!validConflictRecord(item) || remoteEnvelope && (!validConflictRecord(remoteEnvelope)
-            || remoteEnvelope.month !== item.month || remoteEnvelope.type !== item.type || remoteEnvelope.id !== item.id)) {
-            setSyncStatus("Conflito inválido. Os dados locais e a fila foram preservados.", true); return;
-        }
-        if (item?.month && item.type && item.id) {
-            resolutionRemote = syncRemoteRecords.filter((entry) => syncEntityKey(entry) !== syncEntityKey(item));
-            if (remoteEnvelope) resolutionRemote = [...resolutionRemote, remoteEnvelope];
-            const month = item.month, type = item.type; nextState.meses[month] ||= { receitas: [], despesas: [] }; const list = nextState.meses[month][type];
-            if (operation?.value?.deleted && choice !== "remote") {
-                if (choice === "both") { setSyncStatus("Uma exclusão não possui segunda versão para copiar. Escolha manter a exclusão ou usar a nuvem.", true); return; }
-                deletions = [item];
-                // The local deletion remains in force and will be retried against the newly reviewed revision.
-            } else if (choice === "remote") {
-                const at = list.findIndex((entry) => entry.id === item.id);
-                if (!remoteItem || remoteItem.deleted) { if (at >= 0) list.splice(at, 1); }
-                else if (at >= 0) list[at] = remoteItem.record || remoteItem; else list.push(remoteItem.record || remoteItem);
-                if (conflict.preserved?.id) { const copied = list.findIndex((entry) => entry.id === conflict.preserved.id); if (copied >= 0) list.splice(copied, 1); }
-            } else if (choice === "local" || choice === "both") {
-                let wanted = item;
-                if (choice === "both" || remoteItem?.deleted) {
-                    const sourceRecord = item.record || item, recordId = `copy-${operationId(syncEntityKey(item), null, sourceRecord)}`;
-                    wanted = { ...item, id: recordId, record: { ...sourceRecord, id: recordId } };
-                    const original = list.findIndex((entry) => entry.id === item.id);
-                    if (remoteItem && !remoteItem.deleted) { if (original >= 0) list[original] = remoteItem.record; else list.push(remoteItem.record); }
-                    else if (original >= 0) list.splice(original, 1);
-                }
-                const record = wanted.record || wanted; const at = list.findIndex((entry) => entry.id === wanted.id);
-                if (at >= 0) list[at] = record; else list.push(record);
-                if (conflict.preserved?.id && choice === "local") { const copied = list.findIndex((entry) => entry.id === conflict.preserved.id); if (copied >= 0) list.splice(copied, 1); }
-            }
-        }
-    }
-    if (!validarBackup(nextState)) { setSyncStatus("A resolução contém dados inválidos ou excede o limite mensal. Os dados locais foram preservados.", true); return; }
-    const normalized = normalizarEstado(nextState);
-    if (decision && !matchesDecision(normalized)) {
-        setSyncStatus("A escolha aguarda sincronização; há alterações posteriores para revisar.", true); return;
-    }
-    const persisted = await servicoAtualizacao.coordenarSettings(conflictUserUid, () => (contextoAtualizacao ? contextoAtualizacao.vincular(persistirEstadoFinanceiro) : persistirEstadoFinanceiro)(conflictKey, normalized, false, false, false, (queue, mergedState) => {
-        if (!current() || !queue.conflicts.some(item => equivalentConflict(item, conflict))) throw Object.assign(new Error('Conflict changed'), {code:'persistence/cancelled'});
-        queue.conflictDecisions ||= [];
-        const existing = queue.conflictDecisions.find(item => equivalentConflict(item.conflict, conflict) && item.status !== 'confirmed');
-        if (existing && existing.choice !== choice) throw Object.assign(new Error('Concurrent conflict decision'), {code:'persistence/cancelled'});
-        if (existing) { existing.status = 'pending'; existing.state = structuredClone(mergedState || normalized); }
-        if (!existing) {
-            const entity = conflict.kind !== 'settings' && (conflict.operation?.entityKey || syncEntityKey(conflict.remote || conflict.operation?.value || conflict.local || conflict));
-            const superseded = entity ? queue.outbox.filter(op => op.entityKey === entity) : [];
-            if (superseded.some(op => queue.attempted?.[op.id] || !meta.outbox.some(old => recordsEquivalent(old, op))))
-                throw Object.assign(new Error('An operation is in flight or changed; retry after synchronization'), {code:'persistence/cancelled'});
-            if (entity) queue.outbox = queue.outbox.filter(op => op.entityKey !== entity);
-            queue.conflictDecisions.push({ conflict: structuredClone(conflict), choice, state: structuredClone(mergedState || normalized), supersededOperations: structuredClone(superseded), status: 'pending', decidedAt: new Date().toISOString() });
-        }
-    }));
-    if (!current()) return;
-    if (!persisted) { setSyncStatus("Não foi possível salvar a resolução. A cópia local e o conflito foram preservados.", true); return; }
-    admissaoAtualizacao?.concluir(); contextoAtualizacao = null; bancoAtualizacao = idbBanco; servicoAtualizacao = idbServico;
-    if (!current()) return;
-    estado = normalizarEstado(idbBase); renderTudo(false);
-    setSyncStatus("Aguardando sincronização");
-    if (conflict.kind === "settings" && choice === "remote") syncRemoteSettings = conflict.remote;
-    // The decision is already durable. Never overwrite that transaction with a stale queue.
-    if (!current()) return;
-    try {
-    if (!navigator.onLine) return;
-    if (choice !== 'remote') {
-        const result = await publishFirebaseState(estado, resolutionRemote, false, conflict, deletions);
-        if (!current()) return;
-        if (conflict.kind === 'settings' && result?.settingsConfirmed !== true) return;
-    }
-    if (!current() || !navigator.onLine || idbBloqueado) return;
-    // Verify the selected value on the server, including the cloud choice. Local writes are not ACKs.
-    const confirmed = conflict.kind === 'settings'
-        ? settingsEquivalent(financialSettings(estado), await firebaseClient.getSettings(conflictUserUid, { serverOnly: true }))
-        : await firebaseClient.list(conflictUserUid, { serverOnly: true }).then(records => {
-            const key = conflict.operation?.entityKey || syncEntityKey(conflict.remote || conflict.operation?.value || conflict.local || conflict);
-            const remote = records.find(item => syncEntityKey(item) === key);
-            const local = registrosFinanceiros(estado).find(item => syncEntityKey(item) === key);
-            return local ? remote && !remote.deleted && recordsEquivalent(local.record, remote.record) : !remote || remote.deleted;
-        });
-    if (!current() || !confirmed) return;
-    if (conflict.source === 'firestore' && conflict.operationId) {
-        if (!await firebaseClient.resolveConflict(conflictUserUid, conflict.operationId, choice)) throw new Error('Remote resolution unavailable');
-        if (!current()) return;
-    }
-    const completed = await servicoAtualizacao.confirmarDecisao(conflictUserUid, conflict, estadoParaSalvar(), () => current() && !idbBloqueado);
-    if (current()) {
-        const queue = completed.get('fila:' + conflictUserUid);
-        updateSettingsConflictActive(conflictUserUid, queue, session);
-        setSyncStatus(queue.conflictDecisions?.some(item => item.status !== 'confirmed') ? "Aguardando sincronização" : "Escolha confirmada na nuvem.");
-    }
-    } catch (error) {
-        if (!current()) return;
-        await servicoAtualizacao.alterarFila(conflictUserUid, queue => {
-            if (!current()) throw Object.assign(new Error('Session invalidated'), {code:'persistence/cancelled'});
-            const item = queue.conflictDecisions?.find(item => equivalentConflict(item.conflict, conflict) && item.status !== 'confirmed');
-            if (item) item.status = 'failed';
-            return queue;
-        });
-        setSyncStatus('Falha no envio. As alterações continuam salvas localmente.', true);
-    }
-    if (current()) renderSyncConflicts();
-
-    } finally { admissaoAtualizacao?.concluir(); }
-}
-syncUi.conflicts.addEventListener("click", () => { renderSyncConflicts(); abrirDialogoModal(syncUi.conflictDialog); });
-syncUi.closeConflicts.addEventListener("click", () => syncUi.conflictDialog.close());
-if (!IDB_HOMOLOGACAO && firebaseConfigurado(firebaseConfig)) void loadFirebaseSync();
-}
-
-// The existing Firestore wire protocol stays in use; Epoch is not activated here.
+// Sincronização recordsV2 (único caminho).
 if (!IDB_HOMOLOGACAO && $("entrar-google") && $("sair-google") && firebaseConfigurado(firebaseConfig)) {
     const login = $("entrar-google"), logout = $("sair-google"), status = $("estado-sincronizacao"), account = $("conta-sincronizacao");
     let client = null, loadedSdk = null, initialization = null, initTimer = null;
@@ -5369,7 +4395,7 @@ if (!IDB_HOMOLOGACAO && $("entrar-google") && $("sair-google") && firebaseConfig
         for (const name of ['receitaNome','receitaValor','despesaNome','despesaValor']) if (ui[name]) ui[name].value = '';
     };
     const prepararAutenticacao = sdk => {
-        client ||= sdk.criarFirebaseSync(firebaseConfig, {}, { syncB: SYNC_B });
+        client ||= sdk.criarFirebaseSync(firebaseConfig);
     };
     // Anonymous sources stay separate; no legacy coordinator or implicit import.
     const migrationPanel = document.createElement('section');
@@ -5661,15 +4687,11 @@ if (!IDB_HOMOLOGACAO && $("entrar-google") && $("sair-google") && firebaseConfig
         if (!s) { avisar('Entre com Google antes de exportar o histórico.'); return; }
         try {
             const local = await idbServico.lerFila(s.uid);
-            const pendingAcknowledgements = await idbBanco.exportarRecuperacaoAck(s.uid);
             const restorations = await Promise.all((local.recoveryKeys || []).map(key => idbBanco.ler(key)));
             const blockedEdits = await idbBanco.listarRecuperacoesConta(s.uid);
-            let remote = [], remoteUnavailable = false;
-            try { if (navigator.onLine && !s.localOnly) remote = await client.listAutomaticHistory(s.uid); else remoteUnavailable = true; }
-            catch { remoteUnavailable = true; }
             if (automaticController.session !== s || !await politicaDadosConta.isCurrent()) return;
             baixarArquivo(JSON.stringify({ type: 'financial-recovery-history', uid: s.uid,
-                local: local.automaticHistory || [], restorations, blockedEdits, remote, remoteUnavailable, pendingAcknowledgements }, null, 2), 'controle-financeiro-recuperacao.json', 'application/json');
+                local: local.automaticHistory || [], restorations, blockedEdits }, null, 2), 'controle-financeiro-recuperacao.json', 'application/json');
             const included = new Set((local.recoveryNotices || []).map(item => item.id));
             const queue = await idbServico.alterarFila(s.uid, queue => {
                 if (automaticController.session !== s) throw new Error('Sessão alterada.');
@@ -5678,16 +4700,6 @@ if (!IDB_HOMOLOGACAO && $("entrar-google") && $("sair-google") && firebaseConfig
             });
             if (automaticController.session === s) { renderAvisosFinanceiros(queue); automaticController.localChanged(); }
         } catch (error) { avisar(error.message || 'Falha ao exportar histórico.'); }
-    });
-    $('rever-confirmacoes-financeiras')?.addEventListener('click', async event => {
-        const controller = automaticController, session = controller?.session;
-        if (!controller || !session) return;
-        event.currentTarget.disabled = true;
-        try {
-            await controller.reverConfirmacoes();
-            /* Revisao concluida sem notificacao rotineira. */
-        } catch (cause) { if (controller.session === session) avisar(cause.message || 'Operações preservadas para recuperação.'); }
-        finally { const button = $('rever-confirmacoes-financeiras'); if (button) button.disabled = false; }
     });
     window.addEventListener('pagehide', () => { clearTimeout(initTimer); automaticController?.stop(); }, { once: true });
     void initialize();

@@ -43,7 +43,6 @@ function simulate(meta) {
     const elements = {
         'aviso-recuperacao-financeira': recovery,
         'aviso-compatibilidade-financeira': compatibility,
-        'rever-confirmacoes-financeiras': recheck
     };
 
     const document = {
@@ -54,7 +53,6 @@ function simulate(meta) {
     const context = {
         document,
         avisosFinanceiros: [],
-        confirmacoesPendentes: 0,
         atualizacaoObrigatoria: false,
         textoTraduzido: value => value
     };
@@ -63,30 +61,27 @@ function simulate(meta) {
     vm.runInContext(functionSource, context);
     context.renderAvisosFinanceiros(meta);
 
-    return { recovery, compatibility, recheck, paragraph };
+    return { recovery, compatibility, paragraph };
 }
 
-test('confirmações pendentes mostram a seção e o botão Rever confirmação', () => {
+test('meta antiga com acknowledgementPending não reabre a seção', () => {
     const result = simulate({
         recoveryNotices: [],
         acknowledgementPending: 2,
         compatibilityBlocked: false
     });
 
-    assert.equal(result.recovery.hidden, false);
-    assert.equal(result.recheck.hidden, false);
-    assert.match(result.paragraph.textContent, /confirmação pendente/);
+    assert.equal(result.recovery.hidden, true);
+    assert.equal(result.paragraph.textContent, '');
 });
 
 test('sem pendências nem avisos a seção continua oculta', () => {
     const result = simulate({
         recoveryNotices: [],
-        acknowledgementPending: 0,
         compatibilityBlocked: false
     });
 
     assert.equal(result.recovery.hidden, true);
-    assert.equal(result.recheck.hidden, true);
     assert.equal(result.paragraph.textContent, '');
 });
 
@@ -95,7 +90,6 @@ test('recuperação financeira continua visível', () => {
         recoveryNotices: [
             { code: 'archived-offline', acknowledged: false }
         ],
-        acknowledgementPending: 0,
         compatibilityBlocked: false
     });
 
@@ -106,7 +100,6 @@ test('recuperação financeira continua visível', () => {
 test('incompatibilidade continua protegida', () => {
     const result = simulate({
         recoveryNotices: [],
-        acknowledgementPending: 0,
         compatibilityBlocked: true
     });
 
@@ -118,7 +111,6 @@ test('aviso reconhecido não reaparece', () => {
         recoveryNotices: [
             { code: 'archived-offline', acknowledged: true }
         ],
-        acknowledgementPending: 0,
         compatibilityBlocked: false
     });
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RecordsV2Sync, resolverFlagSyncB, syncBAtivo, MS_SEMEADURA,
+import { RecordsV2Sync, MS_SEMEADURA,
     documentoRegistroV2, validarDocumentoRegistroV2, validarDocumentoConfiguracoesV3,
     planejarPublicacaoRegistros, planejarPublicacaoConfiguracoes,
     reconciliarDocumentosRemotos, reconciliarConfiguracoesRemotas } from '../records-v2-sync.js';
@@ -25,19 +25,6 @@ const chaveDespesa = recordEntityKey(itemDespesa());
 const configBase = (updatedAtMs = 5000) => ({ version: 3, categories: ['Mercado', 'Outros'], theme: 'claro',
     budgets: { padrao: { Mercado: 500 }, meses: {} }, updatedAtMs });
 const aguardarMicrotarefas = () => new Promise(resolve => setImmediate(resolve));
-
-test('flag sync B: desligada por padrão, ?syncB=1 grava e ?syncB=0 remove', () => {
-    assert.deepEqual(resolverFlagSyncB(null, null), { ativo: false, acao: null });
-    assert.deepEqual(resolverFlagSyncB(null, '1'), { ativo: true, acao: null });
-    assert.deepEqual(resolverFlagSyncB('1', null), { ativo: true, acao: 'gravar' });
-    assert.deepEqual(resolverFlagSyncB('0', '1'), { ativo: false, acao: 'remover' });
-    const dados = new Map();
-    const storage = { getItem: k => dados.get(k) ?? null, setItem: (k, v) => dados.set(k, v), removeItem: k => dados.delete(k) };
-    assert.equal(syncBAtivo({ href: 'https://exemplo.test/app?syncB=1' }, storage), true);
-    assert.equal(syncBAtivo({ href: 'https://exemplo.test/app' }, storage), true);
-    assert.equal(syncBAtivo({ href: 'https://exemplo.test/app?syncB=0' }, storage), false);
-    assert.equal(syncBAtivo({ href: 'https://exemplo.test/app' }, storage), false);
-});
 
 test('planejar publicação: semeadura só cria ausentes com carimbo mínimo', () => {
     const conhecidos = new Map([[chaveDespesa, documentoRegistroV2(itemDespesa(999), 5000)]]);
@@ -223,7 +210,6 @@ test('semeadura: remoto existente vence, ausente é criado, fila antiga vira arq
     assert.equal(fila.compatibilityBlocked, undefined);
     assert.equal(fila.restoreJob, undefined);
     assert.equal(fila.syncB.ativo, true);
-    assert.equal(h.estadosEmitidos.at(-1).meta.acknowledgementPending, 0);
 });
 
 test('edição e exclusão locais publicam documento e tombstone com carimbo atual', async () => {
@@ -312,7 +298,7 @@ test('flushForLogout publica e aguarda a fila nativa do SDK', async () => {
     await h.entregarConfig(null);
     await h.controller.flushForLogout();
     assert.equal(h.client.aguardouPendentes, true);
-    await h.controller.reverConfirmacoes();
+    assert.equal(h.controller.reverConfirmacoes, undefined);
 });
 
 test('cache-first pós-semeadura online: não publica nem aplica antes do snapshot do servidor', async () => {

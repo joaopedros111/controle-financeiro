@@ -90,7 +90,7 @@ try {
     const html = await response.text(), csp = response.headers()['content-security-policy'];
     const originalHtml = await readFile(new URL('../index.html', import.meta.url), 'utf8');
     const registrationBlock = [...originalHtml.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/g)]
-        .find(match => match[0].includes("navigator.serviceWorker.register('sw.js')"))?.[0];
+        .find(match => match[0].includes("navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })"))?.[0];
     assert.ok(registrationBlock);
     assert.equal(html.replace('<!-- Service Worker desabilitado somente nesta cópia de QA. -->', ''),
         originalHtml.replace(registrationBlock, ''), 'Only the temporary registration block may change');

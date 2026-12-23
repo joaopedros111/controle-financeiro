@@ -33,7 +33,7 @@ test("ativação limpa apenas caches deste app e aguarda o controle dos clientes
     assert.equal(clientesReclamados, true);
 });
 
-test("Service Worker não ativa atualização pendente automaticamente e só faz skipWaiting após confirmação", async () => {
+test("Service Worker ativa a atualização ao instalar (skipWaiting) sem esperar fechar o PWA", async () => {
     const source = await readFile(new URL("../sw.js", import.meta.url), "utf8");
     const versao = await lerVersaoRelease();
     const handlers = {};
@@ -57,7 +57,7 @@ test("Service Worker não ativa atualização pendente automaticamente e só faz
     let instalacao;
     handlers.install({ waitUntil: (promise) => { instalacao = promise; } });
     await instalacao;
-    assert.equal(skipWaitingChamado, 0);
+    assert.equal(skipWaitingChamado, 1);
     assert.doesNotMatch(source, /localStorage|indexedDB/);
 
     let ativacao;
@@ -66,7 +66,41 @@ test("Service Worker não ativa atualização pendente automaticamente e só faz
         waitUntil: (promise) => { ativacao = promise; }
     });
     await ativacao;
-    assert.equal(skipWaitingChamado, 1);
+    assert.equal(skipWaitingChamado, 2);
+});
+
+test("SW publicado: instalação faz skipWaiting e ativação apaga caches antigos do app", async () => {
+    const source = await readFile(new URL("../published-site/sw.js", import.meta.url), "utf8");
+    assert.match(source, /skipWaiting/);
+    assert.doesNotMatch(source, /automatic-finance-sync/);
+    const handlers = {};
+    const apagados = [];
+    const navegados = [];
+    let clientesReclamados = false;
+    const self = {
+        registration: { scope: "https://example.test/finance/" },
+        addEventListener: (nome, handler) => { handlers[nome] = handler; },
+        skipWaiting: () => Promise.resolve(),
+        clients: { claim: async () => { clientesReclamados = true; },
+            matchAll: async () => [{ url: "https://example.test/finance/",
+                navigate: async (url) => { navegados.push(url); } }] }
+    };
+    const atual = source.match(/const CACHE = PREFIXO_CACHE \+ "(v\d+)"/)[1];
+    const caches = {
+        keys: async () => ["outro-app-cache-v1", "controle-financeiro-v5",
+            "controle-financeiro-pwa-cache-v1", `controle-financeiro-pwa-cache-${atual}`],
+        delete: async (chave) => { apagados.push(chave); return true; }
+    };
+    vm.runInNewContext(source, { self, caches, URL, Promise, Set, Response, fetch: globalThis.fetch, crypto: globalThis.crypto, TextEncoder });
+    let aguardado;
+    handlers.activate({ waitUntil: (promise) => { aguardado = promise; } });
+    await aguardado;
+    assert.deepEqual(apagados.sort(), ["controle-financeiro-pwa-cache-v1", "controle-financeiro-v5"]);
+    assert.equal(clientesReclamados, true);
+    assert.deepEqual(navegados, ["https://example.test/finance/"]);
+    // Admissão não conta caches antigos que o activate apaga (senão o
+    // aparelho acima do limite nunca instala o worker que limpa).
+    assert.match(source, /existentes\.filter\(nome => nome === CACHE\)/);
 });
 
 test("instalação precacheia recursos com URL exclusiva do release e revalida o cache HTTP", async () => {

@@ -52,6 +52,7 @@ self.addEventListener("install", (event) => {
         if (!versaoEmCache || (await versaoEmCache.json()).version !== VERSAO_SERVICE_WORKER) {
             throw new Error("Os metadados precacheados não correspondem à versão do Service Worker.");
         }
+        await self.skipWaiting();
     })());
 });
 

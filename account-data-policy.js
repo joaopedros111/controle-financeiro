@@ -25,8 +25,16 @@ export function pendingFinancialData(queue) {
         || queue.backupJobs?.some(x => x.status !== 'confirmed');
 }
 export function confirmedForRemoval(state, queue) {
-    return !!state && validarBackup(state.dados) && validarTotaisMonetarios(state.dados) && Number.isSafeInteger(state.revisao) && state.revisao >= 0
-        && !pendingFinancialData(queue) && Number.isFinite(Date.parse(queue.lastConfirmed))
+    if (!state || !validarBackup(state.dados) || !validarTotaisMonetarios(state.dados)
+        || !Number.isSafeInteger(state.revisao) || state.revisao < 0 || !queue) return false;
+    // recordsV2 (único caminho desde a 1.1.43): o controlador carimba a
+    // revisão confirmada ao atingir "Sincronizado". Outbox/conflitos/
+    // históricos antigos são arquivo e não bloqueiam a exclusão local.
+    if (queue.syncB === true)
+        return !queue.restoreJob && !queue.compatibilityBlocked && !queue.migrationPending
+            && Number.isFinite(Date.parse(queue.syncBConfirmedAt))
+            && queue.syncBConfirmedRevision === state.revisao;
+    return !pendingFinancialData(queue) && Number.isFinite(Date.parse(queue.lastConfirmed))
         && queue.confirmedRevision === state.revisao
         && queue.confirmedGeneration === (queue.generation || 'legacy');
 }

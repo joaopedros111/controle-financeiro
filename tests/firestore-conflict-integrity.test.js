@@ -3,9 +3,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { doc, setDoc, getDoc, writeBatch, Timestamp, serverTimestamp } from 'firebase/firestore';
-import { criarFirebaseSync } from '../firebase-sync-entry.js';
-import { makeOperation, operationId, recordEntityKey } from '../sync-core.js';
-import { loadPublishedClient } from './fixtures/published-source.mjs';
+import { makeOperation, recordEntityKey } from '../sync-core.js';
+
+// Os subtestes que chamavam commit/resolveConflict/saveAutomaticHistory do
+// cliente foram removidos na 1.1.43 junto com o sync antigo. Restam as
+// validações cruas das regras candidatas de integridade (operations/
+// conflicts do arquivo legado), que não dependem do cliente atual.
 
 const emulator = process.env.FIRESTORE_EMULATOR_HOST;
 const skip = !emulator && 'Requires Firestore Emulator';
@@ -25,13 +28,8 @@ async function environment(rulesFile, suffix, callback) {
     await env.clearFirestore();
     try { await callback(env, env.authenticatedContext(uid).firestore()); } finally { await env.cleanup(); }
 }
-const factory = (create, db) => create({ projectId: 'demo-conflict-factory' }, {
-    createApp: () => ({}), createAuth: () => ({ currentUser: { uid } }), createFirestore: () => db,
-    checkAuthPersistence() {}, getRedirectResult: async () => null
-});
 
-for (const generation of ['legacy', 'synthetic-generation']) test(`paired conflict/history candidate: ${generation}`, { skip }, async t => {
-    const published = await loadPublishedClient();
+for (const generation of ['legacy', 'synthetic-generation']) test(`paired conflict candidate: ${generation}`, { skip }, async t => {
     await environment('firestore.integrity.rules', generation, async (env, db) => {
         const prefix = ['users', uid, ...(generation === 'legacy' ? [] : ['financeGenerations', generation])];
         const ref = (kind, id) => doc(db, ...prefix, kind, id);
@@ -59,20 +57,6 @@ for (const generation of ['legacy', 'synthetic-generation']) test(`paired confli
             await denied(rawPair(op.id, { conflict: false }));
             assert.equal((await getDoc(ref('operations', op.id))).exists(), false);
         });
-        await t.test('old and new real clients create paired conflicts, replay them and preserve long keys', async () => {
-            for (const [index, create] of [published.criarFirebaseSync, criarFirebaseSync].entries()) {
-                const client = factory(create, db);
-                const op = { ...makeOperation(key, value(v.id, 20 + index), 'stale-base'), generation };
-                const result = await client.commit(uid, op);
-                assert.equal(result.conflict, true); assert.equal(result.acknowledged, true);
-                const repeated = await client.commit(uid, op);
-                assert.equal(repeated.conflict, true); assert.equal(repeated.duplicate, true);
-                assert.equal((await getDoc(ref('conflicts', op.id))).data().entityKey, key);
-                assert.equal((await getDoc(ref('conflicts', op.id))).data().remote.revision, stored.revision);
-                await client.resolveConflict(uid, op.id, 'remote', generation);
-                assert.equal((await getDoc(ref('conflicts', op.id))).data().resolved, true);
-            }
-        });
         await t.test('partial/mismatched pairs, forged remote and mismatched local identity are rejected', async () => {
             await denied(rawPair('only-document', { receipt: false }));
             await denied(rawPair('wrong-pair', { conflictId: 'other-document' }));
@@ -82,30 +66,6 @@ for (const generation of ['legacy', 'synthetic-generation']) test(`paired confli
                 assert.equal((await getDoc(ref('operations', id))).exists(), false);
                 assert.equal((await getDoc(ref('conflicts', id))).exists(), false);
             }
-        });
-        await t.test('old/new automatic recovery histories remain independent, immutable and reserved', async () => {
-            for (const [index, create] of [published.criarFirebaseSync, criarFirebaseSync].entries()) {
-                const client = factory(create, db), id = 'auto-history-' + operationId('synthetic-history', null, index);
-                const item = { id, entityKey: key, policy: 'server-confirmed-wins', local: { record: v.record }, remote: stored, uploaded: false };
-                await client.saveAutomaticHistory(uid, item, generation);
-                await client.saveAutomaticHistory(uid, { ...item, policy: 'changed' }, generation);
-                assert.equal((await getDoc(ref('operations', id))).data().status, 'conflict');
-                assert.equal((await getDoc(ref('conflicts', id))).exists(), false);
-                await denied(setDoc(ref('operations', id), { status: 'conflict', createdAt: serverTimestamp() }));
-            }
-            const data = generation === 'legacy'
-                ? { status: 'conflict', operationId: 'normal-operation', entityKey: key, local: { policy: 'fake-history', value: {} }, remote: {}, createdAt: serverTimestamp() }
-                : { status: 'conflict', local: { id: 'normal-operation', entityKey: key, policy: 'fake-history' }, createdAt: serverTimestamp() };
-            await denied(setDoc(ref('operations', 'normal-operation'), data));
-        });
-        await t.test('historical unpaired conflicts stay readable and resolvable without rewriting old receipts', async () => {
-            await env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), ...prefix, 'conflicts', 'historical'), {
-                operationId: 'historical', entityKey: key, local: v, remote: stored, createdAt: Timestamp.fromMillis(1)
-            }));
-            const client = factory(criarFirebaseSync, db);
-            assert.equal((await getDoc(ref('conflicts', 'historical'))).data().operationId, 'historical');
-            await client.resolveConflict(uid, 'historical', 'remote', generation);
-            assert.equal((await getDoc(ref('conflicts', 'historical'))).data().resolved, true);
         });
         await t.test('known blocker: complete conflict pair cannot prove the absent base revision or recompute operation hash', async () => {
             await rawPair('synthetic-false-conflict');

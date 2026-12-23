@@ -23,7 +23,7 @@ for (const name of assets) await copyFile(path.join(source, name), path.join(tem
 // o HTML e o Service Worker publicados permanecem intactos.
 const htmlPath = path.join(temp, 'index.html');
 const html = await readFile(htmlPath, 'utf8');
-const registroServiceWorker = /<script>\s*if \('serviceWorker' in navigator\) \{\s*window\.addEventListener\('load', \(\) => \{\s*navigator\.serviceWorker\.register\('sw\.js'\)\.catch\(console\.error\);\s*\}\);\s*\}\s*<\/script>/g;
+const registroServiceWorker = /<script>\s*if \('serviceWorker' in navigator\) \{\s*window\.addEventListener\('load', \(\) => \{\s*navigator\.serviceWorker\.register\('sw\.js', \{ updateViaCache: 'none' \}\)\s*\.then\(\(registro\) => registro\.update\(\)\)\s*\.catch\(console\.error\);\s*\}\);\s*\}\s*<\/script>/g;
 // Se o bootstrap original mudar, não servir silenciosamente um QA com cache ativo.
 if ([...html.matchAll(registroServiceWorker)].length !== 1) {
     throw new Error('Registro de Service Worker inesperado no HTML; revise o isolamento do QA.');
