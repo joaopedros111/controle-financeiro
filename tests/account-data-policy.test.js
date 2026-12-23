@@ -24,6 +24,12 @@ test('account deletion requires exact revision, generation, valid data and no pe
     for (const patch of [ { confirmedRevision: 6 }, { confirmedGeneration: 'older' }, { lastConfirmed: null }, { outbox: [{ id: 'unacked' }] }, { conflicts: [{}] }, { recoveryKeys: ['only-copy'] }, { conflictHistory: [{}] }, { automaticSettingsDirty: true }, { migrationPending: true }, { restoreJob: {} }, { attempted: { op: true } }, { backupJobs: [{ status: 'pending' }] } ])
         assert.equal(confirmedForRemoval(state(), { ...queue(), ...patch }), false, JSON.stringify(patch));
     assert.equal(confirmedForRemoval({ ...state(), dados: { invalid: true } }, queue()), false);
+    // recordsV2: carimbo de sincronização confirma mesmo com arquivo antigo.
+    const filaSyncB = { ...queue(), syncB: true, outbox: [{ id: 'antiga' }],
+        syncBConfirmedRevision: 7, syncBConfirmedAt: '2026-12-23T12:00:00.000Z' };
+    assert.equal(confirmedForRemoval(state(), filaSyncB), true);
+    assert.equal(confirmedForRemoval(state(), { ...filaSyncB, syncBConfirmedRevision: 6 }), false);
+    assert.equal(confirmedForRemoval(state(), { ...filaSyncB, restoreJob: {} }), false);
     assert.equal(pendingFinancialData(null), true);
 });
 test('logout drains local saves, confirms, revokes, signs out, then cleans', async () => {

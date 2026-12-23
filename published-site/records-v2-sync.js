@@ -1,7 +1,8 @@
-// Sync B (recordsV2): um documento Firestore por lançamento em
+// Sincronização (recordsV2): um documento Firestore por lançamento em
 // users/<uid>/recordsV2, um único documento de configurações em
 // users/<uid>/settingsV3/finance e a fila offline nativa do SDK
-// (persistentLocalCache, ativada no cliente quando a flag está ligada).
+// (persistentLocalCache, sempre ativa no cliente). É o único caminho de
+// sincronização desde a 1.1.43; não há flag nem parâmetro de ativação.
 //
 // Não há outbox, journal, recibo nem CAS neste caminho: a escrita é um
 // setDoc idempotente por entityKey e o conflito é last-writer-wins por
@@ -21,30 +22,12 @@
 // que já existem no servidor vencem a cópia local divergente e só os
 // ausentes são criados (com updatedAtMs mínimo, para nunca vencer uma
 // edição real de outro aparelho). Divergência não bloqueia a sincronização.
-import { registrosFinanceiros, recordEntityKey, recordsEquivalent, validConflictRecord, validSyncIdentity, chaveLocalConta } from './sync-core.js?_release=1.1.42';
-import { normalizarEstado, validarBackup, validarTotaisMonetarios } from './finance-core.js?_release=1.1.42';
-import { financeSettings, prepareGenerationRestore, transientSyncError } from './automatic-sync-policy.js?_release=1.1.42';
+import { registrosFinanceiros, recordEntityKey, recordsEquivalent, validConflictRecord, validSyncIdentity, chaveLocalConta } from './sync-core.js?_release=1.1.43';
+import { normalizarEstado, validarBackup, validarTotaisMonetarios } from './finance-core.js?_release=1.1.43';
+import { financeSettings, prepareGenerationRestore, transientSyncError } from './automatic-sync-policy.js?_release=1.1.43';
 
 const error = (code, message) => Object.assign(new Error(message), { code });
 const copy = value => structuredClone(value);
-
-// Flag por aparelho, desligada por padrão: ?syncB=1 grava a preferência,
-// ?syncB=0 remove. Sem parâmetro, vale a preferência gravada.
-export const CHAVE_SYNC_B = 'controleFinanceiro:syncB';
-export function resolverFlagSyncB(parametro, gravado) {
-    if (parametro === '1') return { ativo: true, acao: 'gravar' };
-    if (parametro === '0') return { ativo: false, acao: 'remover' };
-    return { ativo: gravado === '1', acao: null };
-}
-export function syncBAtivo(locationLike = globalThis.location, storage = globalThis.localStorage) {
-    try {
-        const parametro = new URL(locationLike.href).searchParams.get('syncB');
-        const { ativo, acao } = resolverFlagSyncB(parametro, storage?.getItem(CHAVE_SYNC_B));
-        if (acao === 'gravar') storage?.setItem(CHAVE_SYNC_B, '1');
-        if (acao === 'remover') storage?.removeItem(CHAVE_SYNC_B);
-        return ativo;
-    } catch { return false; }
-}
 
 // Semeadura usa o menor carimbo possível: qualquer edição real (agora) ou
 // documento já semeado/editado em outro aparelho vence a cópia semeada.
@@ -189,7 +172,7 @@ export function reconciliarConfiguracoesRemotas(estado, documento, conhecida) {
 
 const chaveSemeadura = uid => `controleFinanceiro:syncB:semeado:${uid}`;
 const mensagemRede = 'Conexão lenta ou indisponível. Dados locais preservados; tentando novamente.';
-const mensagemPermissao = 'Sync B sem permissão no Firestore. Publique as regras de recordsV2/settingsV3 ou desative com ?syncB=0. Dados locais preservados.';
+const mensagemPermissao = 'Sem permissão no Firestore para recordsV2/settingsV3. Publique as regras atuais. Dados locais preservados.';
 
 export class RecordsV2Sync {
     constructor({ client, db, service, readLegacy, onAccount, onState, onStatus, onTransition = () => {},
@@ -301,11 +284,8 @@ export class RecordsV2Sync {
     emitState(s, stored, queue) {
         if (!this.current(s) || (s.visibleRevision ?? -1) > stored.revisao) return;
         s.visibleRevision = stored.revisao;
-        // Confirmações pendentes da estrutura antiga são arquivo no sync B:
-        // não geram aviso nem bloqueiam nada.
         this.onState(stored.dados, { generation: queue?.generation || 'legacy',
-            recoveryNotices: (queue?.recoveryNotices || []).filter(item => !item.acknowledged),
-            compatibilityBlocked: false, acknowledgementPending: 0 });
+            recoveryNotices: (queue?.recoveryNotices || []).filter(item => !item.acknowledged) });
     }
     async useLocal(unlocked) {
         const access = unlocked?.access;
@@ -681,6 +661,21 @@ export class RecordsV2Sync {
             ? new Date(this.agora()).toISOString() : null;
         s.statusAtual = texto;
         this.status(texto, false, confirmado);
+        if (confirmado) {
+            // Carimbo para o logout poder confirmar a exclusão local sem
+            // depender dos campos do modelo antigo (lastConfirmed etc.).
+            void (async () => {
+                try {
+                    const estado = await this.db.ler(`estado:${s.uid}`);
+                    if (!estado || !this.current(s)) return;
+                    await this.service.alterarFila(s.uid, fila => {
+                        fila.syncBConfirmedRevision = estado.revisao;
+                        fila.syncBConfirmedAt = confirmado;
+                        return fila;
+                    });
+                } catch { /* sem carimbo, o logout pede confirmação de perda */ }
+            })();
+        }
     }
     report(cause, s = this.session) {
         if (!s || !this.current(s) || cause?.code === 'persistence/cancelled' || cause?.code === 'update/draining') return;
@@ -690,8 +685,6 @@ export class RecordsV2Sync {
         if (transientSyncError(cause) || !this.online) { this.status(this.online ? mensagemRede : 'Offline'); return; }
         this.status(cause?.message || 'Falha na sincronização.', true);
     }
-    // Nada a rever no sync B: não há confirmações pendentes neste caminho.
-    async reverConfirmacoes() {}
     async flushForLogout() {
         const s = this.session;
         if (s?.localMigration?.pending) throw error('migration/review-required', 'Fontes locais preservadas; revise antes de sincronizar.');

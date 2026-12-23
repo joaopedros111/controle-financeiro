@@ -1,4 +1,4 @@
-import { ACCOUNT_ACCESS_KEY, assertAccountAccess, validAccountControl, confirmedForRemoval } from './account-data-policy.js?_release=1.1.42';
+import { ACCOUNT_ACCESS_KEY, assertAccountAccess, validAccountControl, confirmedForRemoval } from './account-data-policy.js?_release=1.1.43';
 // Persistência transacional opt-in. Não substitui o armazenamento legado até a homologação.
 const DATABASE = 'controleFinanceiro:integridade:v1';
 const STORE = 'documents';
@@ -150,27 +150,6 @@ export class PersistenciaFinanceira {
             };
             tx.oncomplete = () => resolve(rows); tx.onabort = () => reject(tx.error || new Error('Leitura de recuperação interrompida'));
             tx.onerror = () => reject(tx.error);
-        });
-    }
-    // One read-only snapshot of the current pair and all generations' ACK
-    // journals. Exporting this evidence never confirms or removes an intention.
-    exportarRecuperacaoAck(uid) {
-        if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid || '')) return Promise.reject(new Error('UID inválido'));
-        return new Promise((resolve, reject) => {
-            const tx = this.db.transaction(STORE, 'readonly'), docs = new Map(), access = this.acessoConta;
-            const cursor = tx.objectStore(STORE).openCursor();
-            cursor.onsuccess = () => { const row = cursor.result; if (!row) return; docs.set(row.key, row.value); row.continue(); };
-            tx.oncomplete = () => {
-                try {
-                    if (this.requerConta) assertAccountAccess(docs.get(ACCOUNT_ACCESS_KEY), access, ['fila:' + uid]);
-                    const journals = [...docs].filter(([key, value]) => typeof key === 'string' && key.startsWith(`restore-recovery:${uid}:ack-`) && value !== null)
-                        .map(([, value]) => { if (value.uid !== uid || value.kind !== 'financial-ack-intent') throw new Error('Diário inválido'); return structuredClone(value); });
-                    resolve({ version: 1, kind: 'financial-ack-recovery', uid, state: structuredClone(docs.get('estado:' + uid)),
-                        queue: structuredClone(docs.get('fila:' + uid)), journals });
-                } catch (cause) { reject(cause); }
-            };
-            tx.onabort = () => reject(tx.error || new Error('Exportação interrompida'));
-            tx.onerror = () => reject(tx.error || new Error('Falha ao ler recuperação'));
         });
     }
     // Deletes obsolete access verifiers only; never touches financial documents.

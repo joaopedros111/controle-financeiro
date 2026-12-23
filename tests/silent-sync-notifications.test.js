@@ -12,16 +12,10 @@ const html = readFileSync(
     'utf8'
 );
 
-test('banner abre por confirmacoes pendentes para expor o Rever confirmacao', () => {
-    assert.match(
-        app,
-        /recovery\.hidden = avisosFinanceiros\.length === 0 && confirmacoesPendentes === 0;/
-    );
-
-    assert.doesNotMatch(
-        app,
-        /messages\.push\('Há operações com confirmação inconclusiva/
-    );
+test('banner de recuperação não depende de confirmações pendentes', () => {
+    assert.match(app, /recovery\.hidden = avisosFinanceiros\.length === 0;/);
+    assert.doesNotMatch(app, /confirmacoesPendentes|Rever confirmação/);
+    assert.doesNotMatch(html, /rever-confirmacoes/);
 });
 
 test('sincronizacao rotineira nao gera notificacoes', () => {
@@ -60,9 +54,7 @@ test('status de sincronizacao nao faz anuncios automaticos', () => {
 
 test('recuperacao e integridade permanecem presentes', () => {
     assert.match(app, /recoveryNotices/);
-    assert.match(app, /ackUnverifiable/);
     assert.match(app, /compatibilityBlocked/);
-    assert.match(app, /reverConfirmacoes\(\)/);
     assert.match(app, /Alteração concorrente preservada no histórico/);
 
     assert.match(html, /id="aviso-recuperacao-financeira"/);
