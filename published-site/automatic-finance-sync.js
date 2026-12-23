@@ -1,8 +1,8 @@
 import { chaveLocalConta, registrosFinanceiros, recordEntityKey, makeOperation, validateRemoteSettings, validRemoteTombstone,
     validateRemoteConflicts, snapshotConfirmed, inspectRemoteKeys, settingsEquivalent, recordsEquivalent, validConflictRecord,
-    functionalSettings, readSyncMetadata, operationId, acknowledgementJournalKey, acknowledgementError } from './sync-core.js?_release=1.1.40';
-import { normalizarEstado, validarBackup, validarTotaisMonetarios } from './finance-core.js?_release=1.1.40';
-import { financeSettings, reconcileAutomatic, prepareGenerationRestore, transientSyncError } from './automatic-sync-policy.js?_release=1.1.40';
+    functionalSettings, readSyncMetadata, operationId, acknowledgementJournalKey, acknowledgementError } from './sync-core.js?_release=1.1.41';
+import { normalizarEstado, validarBackup, validarTotaisMonetarios } from './finance-core.js?_release=1.1.41';
+import { financeSettings, reconcileAutomatic, prepareGenerationRestore, transientSyncError } from './automatic-sync-policy.js?_release=1.1.41';
 
 const error = (code, message) => Object.assign(new Error(message), { code });
 const upgradeMessage = 'Atualização obrigatória: esta versão não é compatível com a geração da conta. Os dados locais foram preservados.';
@@ -537,7 +537,13 @@ stop() {
             recoveryNotices: (queue?.recoveryNotices || []).filter(item => !item.acknowledged), compatibilityBlocked: Boolean(queue?.compatibilityBlocked),
             acknowledgementPending: Object.keys(queue?.ackUnverifiable || {}).length });
     }
-    // Explicit recovery only: verifyOperation performs no financial writes.
+    // Explicit recovery only. Receipt verification performs no financial
+    // writes; when it proves an ambiguous operation was never applied, this
+    // resolves it instead of leaving it blocking the queue forever: a newer
+    // pending operation for the same entity/baseRevision supersedes it
+    // (archived locally, journal kept), otherwise the operation itself is
+    // resent through the idempotent CAS commit, which either applies it or
+    // records a preserved conflict without overwriting or duplicating.
     async reverConfirmacoes() {
         const s = this.session;
         if (!s || !this.current(s)) throw error('persistence/cancelled', 'Sessão alterada.');
@@ -558,7 +564,35 @@ stop() {
                     await this.service.concluirOperacao(s.uid, op, result);
                 } catch (cause) {
                     if (!this.current(s) || cause?.code === 'persistence/cancelled') throw cause;
-                    failures.push(cause);
+                    // Only a missing receipt is resolvable here. A divergent
+                    // receipt (sync/invalid-ack) or any other failure stays
+                    // preserved exactly as before.
+                    if (cause?.code !== 'sync/ack-unverifiable') { failures.push(cause); continue; }
+                    try {
+                        const proof = await this.network(s, () => this.client.verifyOperation(s.uid, op, { allowPending: true }));
+                        if (!this.current(s)) throw error('persistence/cancelled', 'Sessão alterada.');
+                        if (proof.acknowledged) { await this.service.concluirOperacao(s.uid, op, proof); continue; }
+                        if (!proof.pending) throw cause;
+                        // No receipt and the record is not this operation:
+                        // it was never applied on the server.
+                        const current = await this.service.lerFila(s.uid);
+                        if (!this.current(s)) throw error('persistence/cancelled', 'Sessão alterada.');
+                        const successor = current.outbox.filter(item => item.entityKey === op.entityKey
+                            && item.id !== op.id && !current.ackUnverifiable?.[item.id]
+                            && (item.baseRevision ?? null) === (op.baseRevision ?? null)).at(-1);
+                        if (successor) await this.service.arquivarOperacaoSuperada(s.uid, op, successor);
+                        else {
+                            if (!this.client.commit) throw cause;
+                            const resent = await this.network(s, active => active()
+                                ? this.client.commit(s.uid, op)
+                                : Promise.reject(error('persistence/cancelled', 'Sessão alterada.')), { write: true });
+                            if (!this.current(s)) throw error('persistence/cancelled', 'Sessão alterada.');
+                            await this.service.concluirOperacao(s.uid, op, resent);
+                        }
+                    } catch (failure) {
+                        if (!this.current(s) || failure?.code === 'persistence/cancelled') throw failure;
+                        failures.push(failure);
+                    }
                 }
             }
         } finally {

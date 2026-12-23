@@ -4,7 +4,7 @@ const falha = (code = 'update/draining') => Object.assign(new Error(code === 'up
 const escritasBanco = new Set(['alterar', 'alterarDocumentos', 'alterarComLeituras', 'preservarOperacaoBloqueada',
     'removerCredenciaisLocaisObsoletas', 'removerContasConfirmadas', 'importarLegado', 'enfileirar', 'confirmar']);
 const escritasServico = new Set(['inicializar', 'preservarEdicaoRejeitada', 'aplicarEdicao', 'prepararPublicacao',
-    'preservarIntencoes', 'preservarConfirmacaoInconclusiva', 'concluirOperacao', 'aplicar', 'confirmarSincronizacao',
+    'preservarIntencoes', 'preservarConfirmacaoInconclusiva', 'concluirOperacao', 'arquivarOperacaoSuperada', 'aplicar', 'confirmarSincronizacao',
     'confirmarDecisao', 'alterarFila', 'enfileirar', 'registrarConflitoSettings', 'registrarConflito', 'confirmar', 'coordenarSettings']);
 
 // Local to one JavaScript realm. Permits are capabilities, never UID-based.

@@ -332,3 +332,46 @@ test('verifyOperation sem recibo aceita registro equivalente na revisão da oper
     assert.deepEqual(await client.verifyOperation('alice', op, { allowPending: true }), { pending: true });
     await assert.rejects(client.verifyOperation('alice', op), { code: 'sync/ack-unverifiable' });
 });
+
+test('reenvio após prova de não aplicada aplica uma vez; servidor adiantado vira conflito preservado', async () => {
+    const stamp = { seconds: 10, nanoseconds: 0 };
+    const key = recordEntityKey(value()), op = { ...makeOperation(key, value(), null), generation: 'gen1' };
+    const data = new Map([['users/alice/control/restore', { protocol: 2, activeGeneration: 'gen1' }]]);
+    const snapshot = (path) => ({ exists: () => data.has(path), data: () => structuredClone(data.get(path)),
+        metadata: { fromCache: false, hasPendingWrites: false } });
+    const sdk = {
+        collection: (...parts) => parts.filter((part) => typeof part === 'string').join('/'),
+        doc: (...parts) => parts.filter((part) => typeof part === 'string').join('/'),
+        getDocFromServer: async (path) => snapshot(path),
+        getDocsFromServer: async () => ({ docs: [], metadata: { fromCache: false, hasPendingWrites: false } }),
+        onSnapshot: () => () => {},
+        runTransaction: async (_db, callback) => {
+            const writes = [];
+            const result = await callback({ get: async (path) => snapshot(path),
+                set: (path, item) => writes.push([path, structuredClone(item)]),
+                update: (path, item) => writes.push([path, item]) });
+            for (const [path, item] of writes) data.set(path, item);
+            return result;
+        },
+        serverTimestamp: () => stamp, Timestamp: { now: () => stamp }
+    };
+    const client = withFinanceGenerations({}, {}, () => {}, sdk);
+    // No receipt, no record: proof of never-applied, then the CAS resend applies.
+    assert.deepEqual(await client.verifyOperation('alice', op, { allowPending: true }), { pending: true });
+    const resent = await client.commit('alice', op);
+    assert.equal(resent.acknowledged, true);
+    assert.equal(data.get(`users/alice/financeGenerations/gen1/records/${key}`).value.revision, op.id);
+    // Resending again is a duplicate, never a second application.
+    const again = await client.commit('alice', op);
+    assert.equal(again.duplicate, true);
+    // A different operation whose base the server has moved past: pending
+    // proof holds, and the resend records a preserved conflict instead of
+    // overwriting the newer remote value.
+    const stale = { ...makeOperation(key, value(77), null), generation: 'gen1' };
+    assert.deepEqual(await client.verifyOperation('alice', stale, { allowPending: true }), { pending: true });
+    const conflicted = await client.commit('alice', stale);
+    assert.equal(conflicted.acknowledged, true);
+    assert.equal(conflicted.conflict, true);
+    assert.equal(data.get(`users/alice/financeGenerations/gen1/records/${key}`).value.record.valor, 10);
+    assert.ok(data.has(`users/alice/financeGenerations/gen1/conflicts/${stale.id}`));
+});
