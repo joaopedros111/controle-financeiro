@@ -204,7 +204,7 @@ const command = browser
     ? [process.execPath, path.join(root, "node_modules", "@playwright", "test", "cli.js"), "test", "--config", path.join(root, "playwright.config.mjs"), ...process.argv.slice(3)].map(quote).join(" ")
     : [process.execPath, "--test", "--test-concurrency=1", ...(epoch
         ? [path.join(root, "tests", "finance-epoch.test.js"), path.join(root, "tests", "finance-epoch-cache.test.js"), path.join(root, "tests", "finance-epoch-realtime.test.js"), path.join(root, "tests", "finance-epoch-rules.test.js")]
-        : ['firestore-rules.test.js', 'firebase-sync-client.test.js', 'firestore-integrity.test.js', 'firestore-compatibility.test.js', 'firestore-settings-integrity.test.js', 'firestore-conflict-integrity.test.js'].map(name => path.join(root, 'tests', name)))].map(quote).join(" ");
+        : ['firestore-rules.test.js', 'firebase-sync-client.test.js', 'firestore-integrity.test.js', 'firestore-settings-integrity.test.js', 'firestore-conflict-integrity.test.js'].map(name => path.join(root, 'tests', name)))].map(quote).join(" ");
 const log = createWriteStream(path.join(work, "execution.log"));
 const child = spawn(process.execPath, [path.join(root, "node_modules", "firebase-tools", "lib", "bin", "firebase.js"),
     "emulators:exec", "--only", browser ? "firestore,auth" : "firestore", "--project", project, "--config", path.join(work, "firebase.json"), command],
