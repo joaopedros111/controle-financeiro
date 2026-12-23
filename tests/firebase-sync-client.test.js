@@ -147,7 +147,9 @@ test('localMigrationSnapshot lê recordsV2/settingsV3 do servidor no formato da 
     await assert.rejects(h.client.localMigrationSnapshot('bob'), /autenticado/);
 });
 
-for (const rulesFile of ['firestore.rules', 'firestore.integrity.rules']) test(`cliente de produção recordsV2/settingsV3: ${rulesFile}`, {
+// Só as regras publicadas têm recordsV2/settingsV3; as de integridade são
+// candidatas do modelo antigo e negam essas coleções.
+for (const rulesFile of ['firestore.rules']) test(`cliente de produção recordsV2/settingsV3: ${rulesFile}`, {
     skip: !process.env.FIRESTORE_EMULATOR_HOST && "Requires Firestore Emulator"
 }, async () => {
     const sdk = await import("firebase/firestore");
