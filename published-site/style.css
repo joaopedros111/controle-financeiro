@@ -3444,7 +3444,7 @@ body .conteudo-rolavel > * {flex-shrink:0;}
 body .conteudo-rolavel > :is(.bloco,.resumo,.visao-geral) {margin-bottom:0;}
 html:has(main.container > .conteudo-rolavel) {overflow:hidden;}
 
-/* 1.1.40 — Categorias e Limites como linhas discretas no rodapé do
+/* 1.1.41 — Categorias e Limites como linhas discretas no rodapé do
    detalhamento: sem preenchimento, separados por linha fina, para o
    destaque voltar aos gastos do cartão. */
 body .visao-geral .categorias-retratil > .acoes-financeiras-inicio {

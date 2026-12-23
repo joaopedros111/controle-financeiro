@@ -1,8 +1,8 @@
 // API transacional para integração futura com os handlers do aplicativo.
 // Não altera o armazenamento legado e não realiza operações de rede.
-import { ConflitoPersistencia } from './transactional-state.js?_release=1.1.40';
-import { combinarEdicaoFinanceira } from './financial-intents.js?_release=1.1.40';
-import { registrosFinanceiros, recordEntityKey, operationId, coalesceOutbox, recordsEquivalent, blockedConflictKeys, validSyncIdentity, functionalSettings, settingsEquivalent, validateRemoteSettings, financialStatesEquivalent, equivalentConflict, acknowledgementJournalKey, acknowledgementError } from './sync-core.js?_release=1.1.40';
+import { ConflitoPersistencia } from './transactional-state.js?_release=1.1.41';
+import { combinarEdicaoFinanceira } from './financial-intents.js?_release=1.1.41';
+import { registrosFinanceiros, recordEntityKey, operationId, coalesceOutbox, recordsEquivalent, blockedConflictKeys, validSyncIdentity, functionalSettings, settingsEquivalent, validateRemoteSettings, financialStatesEquivalent, equivalentConflict, acknowledgementJournalKey, acknowledgementError } from './sync-core.js?_release=1.1.41';
 
 const copy = (value) => structuredClone(value);
 const validRevision = (value) => Number.isSafeInteger(value) && value >= 0;
@@ -210,6 +210,37 @@ export class ServicoFinanceiroAtomico {
             if (fila.ackUnverifiable) delete fila.ackUnverifiable[operation.id];
             docs.set(key, { version: 1, kind: 'financial-ack-intent', uid, generation: operation.generation || 'legacy',
                 operation: copy(operation), status: result.conflict ? 'conflict' : 'acknowledged' });
+            fila.ackJournalKeys = [...new Set([...(fila.ackJournalKeys || []), key])];
+            docs.set(queueKey, fila); return docs;
+        }));
+        return docs.get(queueKey);
+    }
+    // Explicit recovery only, after the server proved the ambiguous operation
+    // was never applied: a newer pending operation for the same entity and
+    // baseRevision carries the current local intention, so the ambiguous older
+    // version is archived (journal kept) instead of blocking the queue. The
+    // successor itself is untouched and still goes through the normal commit.
+    async arquivarOperacaoSuperada(uid, operation, successor) {
+        const queueKey = `fila:${uid}`, key = acknowledgementJournalKey(uid, operation);
+        const docs = await this.coordenarSettings(uid, () => this.db.alterarDocumentos([queueKey, key], docs => {
+            const fila = docs.get(queueKey), saved = docs.get(key);
+            if (!fila || !this.validarFila(fila)) throw new Error('Fila inválida');
+            if ((fila.generation || 'legacy') !== (operation.generation || 'legacy')) return docs;
+            const queued = fila.outbox.find(op => op.id === operation.id);
+            if (!queued) return docs;
+            if (!recordsEquivalent(queued, operation)) throw acknowledgementError('sync/invalid-ack');
+            if (!fila.ackUnverifiable?.[operation.id]) throw acknowledgementError(fila.ackUnverifiable?.[operation.id]);
+            const current = fila.outbox.filter(op => op.entityKey === operation.entityKey
+                && op.id !== operation.id && !fila.ackUnverifiable?.[op.id]
+                && (op.baseRevision ?? null) === (operation.baseRevision ?? null)).at(-1);
+            if (!current || current.id !== successor?.id || !recordsEquivalent(current, successor))
+                throw acknowledgementError();
+            if (saved && !recordsEquivalent(saved.operation, operation)) throw new Error('Intenção divergente no diário');
+            fila.outbox = fila.outbox.filter(op => op.id !== operation.id);
+            if (fila.attempted) delete fila.attempted[operation.id];
+            delete fila.ackUnverifiable[operation.id];
+            docs.set(key, { version: 1, kind: 'financial-ack-intent', uid, generation: operation.generation || 'legacy',
+                operation: copy(operation), status: 'archived', reason: 'superseded-by-pending-operation', supersededBy: current.id });
             fila.ackJournalKeys = [...new Set([...(fila.ackJournalKeys || []), key])];
             docs.set(queueKey, fila); return docs;
         }));
