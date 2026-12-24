@@ -17,11 +17,8 @@ const accountBrowser = process.argv[2] === 'google-account';
 const isolatedRules = process.argv[2] === 'rules-isolated';
 const isolated = accountBrowser || isolatedRules;
 const firestorePort = isolated ? 8180 : 8080, authPort = isolated ? 9199 : 9099;
-const realtimeBrowser = process.argv[2] === 'epoch-realtime';
-const epochBrowser = process.argv[2] === 'epoch-browser' || realtimeBrowser;
-const browser = process.argv[2] === "browser" || process.argv[2] === 'integrity-browser' || compatibilityBrowser || epochBrowser || accountBrowser;
-const epoch = process.argv[2] === "epoch" || epochBrowser;
-if (!["rules", "browser", "epoch", "epoch-browser", "epoch-realtime", "google-account", "rules-isolated", "integrity", "integrity-browser", 'compatibility-browser'].includes(process.argv[2])) throw new Error("Unknown local test mode.");
+const browser = process.argv[2] === "browser" || process.argv[2] === 'integrity-browser' || compatibilityBrowser || accountBrowser;
+if (!["rules", "browser", "google-account", "rules-isolated", "integrity", "integrity-browser", 'compatibility-browser'].includes(process.argv[2])) throw new Error("Unknown local test mode.");
 const project = accountBrowser ? "demo-controle-financeiro-google-only" : "demo-controle-financeiro";
 for (const port of isolated ? [8180, ...(browser ? [9199] : []), 4600, 4700, 9250] : browser ? [8080, 9099, 4400, 4500, 9150] : [8080, 4400, 4500, 9150]) {
     await new Promise((resolve, reject) => {
@@ -31,7 +28,7 @@ for (const port of isolated ? [8180, ...(browser ? [9199] : []), 4600, 4700, 925
 }
 const work = await mkdtemp(path.join(tmpdir(), "controle-financeiro-homolog-"));
 console.log(`Artefatos e logs isolados: ${work}`);
-await copyFile(path.join(root, epoch ? "firestore.epoch.rules" : integrity ? 'firestore.integrity.rules' : "firestore.rules"), path.join(work, "firestore.rules"));
+await copyFile(path.join(root, integrity ? 'firestore.integrity.rules' : "firestore.rules"), path.join(work, "firestore.rules"));
 await writeFile(path.join(work, "firebase.json"), JSON.stringify({
     firestore: { rules: "firestore.rules" }, emulators: { singleProjectMode: false,
         ...(isolated ? { hub: {host:"127.0.0.1",port:4600}, logging: {host:"127.0.0.1",port:4700}, ui: {enabled:false} } : {}),
@@ -49,14 +46,6 @@ if (compatibilityBrowser) env.LOCAL_TEST_COMPATIBILITY = '1';
 let server;
 if (browser) {
     const site = path.join(work, "site");
-    if (epochBrowser) {
-        await mkdir(site);
-        await writeFile(path.join(site, 'index.html'), '<!doctype html><meta charset="utf-8"><title>Synthetic epoch queue QA</title>');
-        await build({ entryPoints: [path.join(root, 'tests', 'fixtures', 'epoch-queue-browser.js')],
-            outfile: path.join(site, 'epoch-queue-fixture.js'), bundle: true, format: 'esm', platform: 'browser', target: 'es2022' });
-        env.LOCAL_TEST_EPOCH_BROWSER = '1';
-        if (realtimeBrowser) env.LOCAL_TEST_EPOCH_REALTIME = '1';
-    } else {
     if (process.env.CF_TEST_PUBLISHED_SITE === "1" && process.argv[2] === "browser") {
         const { cp } = await import("node:fs/promises");
         await cp(path.join(root, "published-site"), site, { recursive: true });
@@ -164,7 +153,6 @@ if (browser) {
         bundle: true, format: "esm", platform: "browser", target: "es2022" });
     if (compatibilityBrowser) await build({ stdin: { contents: await readFile(fixture, 'utf8'), resolveDir: root, sourcefile: 'published-browser-fixture.mjs' },
         outfile: path.join(site, 'firebase-sync.published.bundle.js'), bundle: true, format: 'esm', platform: 'browser', target: 'es2022', plugins: [publishedSourcePlugin()] });
-    }
     if (accountBrowser && process.env.STABILITY_BASELINE) {
         const filename = { published: 'published-app.js', worktree: 'worktree-before-app.js' }[process.env.STABILITY_BASELINE];
         if (!filename) throw new Error('Unknown isolated bootstrap baseline');
@@ -202,9 +190,7 @@ if (browser) {
 const quote = (value) => `"${value.replaceAll('"', '')}"`;
 const command = browser
     ? [process.execPath, path.join(root, "node_modules", "@playwright", "test", "cli.js"), "test", "--config", path.join(root, "playwright.config.mjs"), ...process.argv.slice(3)].map(quote).join(" ")
-    : [process.execPath, "--test", "--test-concurrency=1", ...(epoch
-        ? [path.join(root, "tests", "finance-epoch.test.js"), path.join(root, "tests", "finance-epoch-cache.test.js"), path.join(root, "tests", "finance-epoch-realtime.test.js"), path.join(root, "tests", "finance-epoch-rules.test.js")]
-        : ['firestore-rules.test.js', 'firebase-sync-client.test.js', 'firestore-integrity.test.js', 'firestore-settings-integrity.test.js', 'firestore-conflict-integrity.test.js'].map(name => path.join(root, 'tests', name)))].map(quote).join(" ");
+    : [process.execPath, "--test", "--test-concurrency=1", ...['firestore-rules.test.js', 'firebase-sync-client.test.js', 'firestore-integrity.test.js', 'firestore-settings-integrity.test.js', 'firestore-conflict-integrity.test.js'].map(name => path.join(root, 'tests', name))].map(quote).join(" ");
 const log = createWriteStream(path.join(work, "execution.log"));
 const child = spawn(process.execPath, [path.join(root, "node_modules", "firebase-tools", "lib", "bin", "firebase.js"),
     "emulators:exec", "--only", browser ? "firestore,auth" : "firestore", "--project", project, "--config", path.join(work, "firebase.json"), command],

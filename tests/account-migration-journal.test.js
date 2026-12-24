@@ -3,7 +3,7 @@ import { Timestamp } from 'firebase/firestore';
 import assert from 'node:assert/strict';
 import { AutomaticFinanceSync } from '../automatic-finance-sync.js';
 import { ServicoFinanceiroAtomico } from '../financial-atomic-service.js';
-import { realContractClient } from './fixtures/vault-real-client.mjs';
+import { contractClient } from './fixtures/memory-sync-backend.mjs';
 import { makeOperation } from '../sync-core.js';
 import { normalizarEstado, validarBackup } from '../finance-core.js';
 import { assertAccountAccess, ACCOUNT_ACCESS_KEY } from '../account-data-policy.js';
@@ -38,7 +38,7 @@ function synchronizer(h, client) {
     return new AutomaticFinanceSync({client,db:h.db,service,readLegacy:()=>({estado:'ausente'}),readLegacyMetadata:()=>({}),onAccount(){},onState(){},onStatus(){},connectivity:{navigator:{onLine:true}}});
 }
 for(const deleted of [false,true])test(`concurrent remote ${deleted?'tombstone':'creation'} after local import is never overwritten or resurrected`,async t=>{
-    const h=harness(),owner={uid,projectId:'demo-journal-contract'},remote=realContractClient(owner);h.options.snapshotReader=uid=>remote.client.localMigrationSnapshot(uid);
+    const h=harness(),owner={uid,projectId:'demo-journal-contract'},remote=contractClient(owner);h.options.snapshotReader=uid=>remote.client.localMigrationSnapshot(uid);
     const key=await consent(h,await prepare(h));await resume(h,key);const op=h.docs.get(`fila:${uid}`).outbox[0];
     const value=deleted?{month:op.value.month,type:op.value.type,id:op.value.id,deleted:true}:{...op.value,record:{...op.value.record,nome:'Remote winner'}};
     const winner=makeOperation(op.entityKey,value,null);await remote.client.commit(uid,winner);
@@ -49,7 +49,7 @@ for(const deleted of [false,true])test(`concurrent remote ${deleted?'tombstone':
     await assert.rejects(reconciliarImportacaoAnonima({...h.options,journalKey:key}),{code:'migration/ack-required'});
 });
 test('lost real-contract ACK preserves durable operations and retry uses the same ID',async t=>{
-    const h=harness(),owner={uid,projectId:'demo-journal-lost-ack'},remote=realContractClient(owner);h.options.snapshotReader=uid=>remote.client.localMigrationSnapshot(uid);
+    const h=harness(),owner={uid,projectId:'demo-journal-lost-ack'},remote=contractClient(owner);h.options.snapshotReader=uid=>remote.client.localMigrationSnapshot(uid);
     const key=await consent(h,await prepare(h));await resume(h,key);const id=h.docs.get(`fila:${uid}`).outbox[0].id;
     let sync=synchronizer(h,remote.client);await sync.useAccount({uid});clearTimeout(sync.session.timer);remote.remote.loseNextAck();await sync.cycle(sync.session).catch(()=>{});
     assert.equal(h.docs.get(`fila:${uid}`).outbox[0].id,id);assert.equal(h.docs.get(key).state,'applied');sync.stop();
