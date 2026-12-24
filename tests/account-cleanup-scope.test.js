@@ -28,30 +28,34 @@ function fixture({ pending = false, epoch = 8 } = {}) {
     } });
     return { db, docs };
 }
-for (const selected of [a, b]) test('cleanup removes only selected owner ' + selected, async () => {
+test('cleanup removes only the selected owner', async () => {
+    for (const selected of [a, b]) {
     const h = fixture(), other = selected === a ? b : a;
     const original = structuredClone([...h.docs].filter(([k]) => k.includes(other)));
     assert.deepEqual((await h.db.removerContasConfirmadas(8, selected)).map(x => x.uid), [selected]);
     assert.equal(h.docs.has('estado:' + selected), false);
     assert.equal(h.docs.has('fila:' + selected), false);
     assert.deepEqual([...h.docs].filter(([k]) => k.includes(other)), original);
+    }
 });
-test('cleanup without explicit owner preserves every account', async () => {
+test('cleanup without explicit owner or with pending owner preserves every account', async () => {
+    { // Cenário: cleanup without explicit owner preserves every account
     const h = fixture(), before = structuredClone([...h.docs]);
     assert.deepEqual(await h.db.removerContasConfirmadas(8), []); assert.deepEqual([...h.docs], before);
-});
-test('pending selected owner is retained even if another account is confirmed', async () => {
+    }
+    { // Cenário: pending selected owner is retained even if another account is confirmed
     const h = fixture({ pending: true }), before = structuredClone([...h.docs]);
     assert.deepEqual(await h.db.removerContasConfirmadas(8, a), []); assert.deepEqual([...h.docs], before);
+    }
 });
-test('changed session aborts cleanup without partial removal', async () => {
+test('changed session aborts cleanup and journal discovery is read-only and scoped', async () => {
+    { // Cenário: changed session aborts cleanup without partial removal
     const h = fixture({ epoch: 9 }), before = structuredClone([...h.docs]);
     await assert.rejects(h.db.removerContasConfirmadas(8, a), /Session changed/); assert.deepEqual([...h.docs], before);
-});
-
-
-test('pending journal discovery is read-only, owner scoped and includes prepared plans without queue references', async () => {
+    }
+    { // Cenário: pending journal discovery is read-only, owner scoped and includes prepared plans without queue references
     const h = fixture(); h.docs.set('restore-recovery:' + a + ':migration-prepared', { state: 'prepared' });
     h.docs.set('restore-recovery:' + a + ':migration-done', { state: 'confirmed' }); h.docs.set('restore-recovery:' + b + ':migration-other', { state: 'applied' });
     const before = structuredClone([...h.docs]); assert.deepEqual(await h.db.listarImportacoesPendentes(a), ['restore-recovery:' + a + ':migration-prepared']); assert.deepEqual([...h.docs], before);
+    }
 });

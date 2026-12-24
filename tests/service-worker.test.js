@@ -8,7 +8,8 @@ async function lerVersaoRelease() {
     return JSON.parse(metadados).version;
 }
 
-test("ativação limpa apenas caches deste app e aguarda o controle dos clientes", async () => {
+test('ativação limpa caches do app e instalação ativa sem esperar fechar o PWA', async () => {
+    { // Cenário: ativação limpa apenas caches deste app e aguarda o controle dos clientes
     const source = await readFile(new URL("../sw.js", import.meta.url), "utf8");
     const handlers = {};
     const apagados = [];
@@ -31,9 +32,8 @@ test("ativação limpa apenas caches deste app e aguarda o controle dos clientes
 
     assert.deepEqual(apagados.sort(), ["controle-financeiro-pwa-cache-v5", "controle-financeiro-v5"]);
     assert.equal(clientesReclamados, true);
-});
-
-test("Service Worker ativa a atualização ao instalar (skipWaiting) sem esperar fechar o PWA", async () => {
+    }
+    { // Cenário: Service Worker ativa a atualização ao instalar (skipWaiting) sem esperar fechar o PWA
     const source = await readFile(new URL("../sw.js", import.meta.url), "utf8");
     const versao = await lerVersaoRelease();
     const handlers = {};
@@ -67,6 +67,7 @@ test("Service Worker ativa a atualização ao instalar (skipWaiting) sem esperar
     });
     await ativacao;
     assert.equal(skipWaitingChamado, 2);
+    }
 });
 
 test("SW publicado: instalação faz skipWaiting e ativação apaga caches antigos do app", async () => {
@@ -103,7 +104,8 @@ test("SW publicado: instalação faz skipWaiting e ativação apaga caches antig
     assert.match(source, /existentes\.filter\(nome => nome === CACHE\)/);
 });
 
-test("instalação precacheia recursos com URL exclusiva do release e revalida o cache HTTP", async () => {
+test('instalação precacheia o release e navegações recebem o index do mesmo release', async () => {
+    { // Cenário: instalação precacheia recursos com URL exclusiva do release e revalida o cache HTTP
     const source = await readFile(new URL("../sw.js", import.meta.url), "utf8");
     const versao = await lerVersaoRelease();
     const handlers = {};
@@ -132,9 +134,8 @@ test("instalação precacheia recursos com URL exclusiva do release e revalida o
     assert.ok(requisicoes.every((request) => request.cache === "reload"));
     assert.ok(requisicoes.some((request) => request.url.endsWith(`/app.js?_release=${versao}`)));
     assert.ok(requisicoes.some((request) => request.url.endsWith(`/index.html?_release=${versao}`)));
-});
-
-test("navegações recebem o index.html do mesmo release do Service Worker ativo", async () => {
+    }
+    { // Cenário: navegações recebem o index.html do mesmo release do Service Worker ativo
     const source = await readFile(new URL("../sw.js", import.meta.url), "utf8");
     const versao = await lerVersaoRelease();
     const handlers = {};
@@ -164,9 +165,11 @@ test("navegações recebem o index.html do mesmo release do Service Worker ativo
 
     assert.equal(await (await resposta).text(), "shell do release ativo");
     assert.ok(chavesConsultadas.some((chave) => chave.endsWith(`/index.html?_release=${versao}`)));
+    }
 });
 
-test("Service Worker informa sua identidade de build", async () => {
+test('informa identidade e só executa skipWaiting para a versão do build', async () => {
+    { // Cenário: Service Worker informa sua identidade de build
     const source = await readFile(new URL("../sw.js", import.meta.url), "utf8");
     const versao = await lerVersaoRelease();
     const handlers = {};
@@ -189,9 +192,8 @@ test("Service Worker informa sua identidade de build", async () => {
     assert.deepEqual(Object.keys(respostas[0]).sort(), ["tipo", "versao"]);
     assert.equal(respostas[0].tipo, "VERSAO_SERVICE_WORKER");
     assert.equal(respostas[0].versao, versao);
-});
-
-test("Service Worker só executa skipWaiting se a versão aceita corresponder ao build", async () => {
+    }
+    { // Cenário: Service Worker só executa skipWaiting se a versão aceita corresponder ao build
     const source = await readFile(new URL("../sw.js", import.meta.url), "utf8");
     const versao = await lerVersaoRelease();
     const versaoDiferente = versao === "0.0.0" ? "0.0.1" : "0.0.0";
@@ -229,6 +231,7 @@ test("Service Worker só executa skipWaiting se a versão aceita corresponder ao
     assert.deepEqual(Object.keys(respostaAceita).sort(), ["tipo", "versao"]);
     assert.equal(respostaAceita.tipo, "ATUALIZACAO_ACEITA");
     assert.equal(respostaAceita.versao, versao);
+    }
 });
 
 test("consultas de version.json para verificação ignoram o cache do Service Worker", async () => {

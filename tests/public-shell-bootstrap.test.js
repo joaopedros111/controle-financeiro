@@ -10,8 +10,14 @@ function harness(required){
  const context=vm.createContext({contaGoogleObrigatoria:required,IDB_HOMOLOGACAO:false,firebaseConfigurado:()=>true,firebaseConfig:{},ocultarDadosFinanceiros:()=>{hidden++;},renderTema:()=>{themes++;},$:id=>id==='estado-sincronizacao'?status:loading,document:{documentElement:{classList:{add:(...x)=>x.forEach(c=>classes.add(c)),remove:(...x)=>x.forEach(c=>classes.delete(c))}},body:{setAttribute(){},removeAttribute(){}}}});
  vm.runInContext(phase,context);return {context,classes,status,hidden:()=>hidden,themes:()=>themes};
 }
-test('Google-only public shell does not await Auth readiness and keeps finance hidden',()=>{const h=harness(true);assert.equal(h.classes.size,0);assert.equal(h.hidden(),1);assert.match(h.status.textContent,/Dados financeiros bloqueados/);vm.runInContext('iniciarCarregamentoConta()',h.context);assert.equal(h.classes.size,0);});
-test('legacy non-Google bootstrap boundary remains unchanged',()=>{const h=harness(false);assert.equal(h.classes.has('app-inicializando'),true);assert.equal(h.hidden(),0);vm.runInContext('iniciarCarregamentoConta()',h.context);assert.equal(h.classes.has('app-carregando-conta'),true);});
+test('public shell keeps finance hidden and legacy bootstrap boundary is unchanged', () => {
+    { // Cenário: Google-only public shell does not await Auth readiness and keeps finance hidden
+const h=harness(true);assert.equal(h.classes.size,0);assert.equal(h.hidden(),1);assert.match(h.status.textContent,/Dados financeiros bloqueados/);vm.runInContext('iniciarCarregamentoConta()',h.context);assert.equal(h.classes.size,0);
+    }
+    { // Cenário: legacy non-Google bootstrap boundary remains unchanged
+const h=harness(false);assert.equal(h.classes.has('app-inicializando'),true);assert.equal(h.hidden(),0);vm.runInContext('iniciarCarregamentoConta()',h.context);assert.equal(h.classes.has('app-carregando-conta'),true);
+    }
+});
 test('identity delivery alone cannot enable edits before current-owner state hydration',async()=>{
     const start=source.indexOf('onAccount: async user => {',source.indexOf('// The existing Firestore wire protocol'));
     const end=source.indexOf('\n            onState:',start);const fn=source.slice(start+'onAccount: '.length,end).trim().replace(/,$/,'');

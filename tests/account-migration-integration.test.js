@@ -36,36 +36,42 @@ test('unresolved anonymous sources pause automatic sync before any network publi
     assert.equal(JSON.stringify([h.docs.get('estado:@local'), h.docs.get('fila:@local')]), before);
     assert.deepEqual(h.docs.get(`estado:${uid}`).dados, h.financial);
 });
-test('explicit keep-separate resumes only the Google account without importing anonymous outbox', async t => {
+test('keep-separate resumes only the Google account; absent sources keep normal flow', async t => {
+    { // Cenário: explicit keep-separate resumes only the Google account without importing anonymous outbox
     const h = setup(t), before = JSON.stringify([h.docs.get('estado:@local'), h.docs.get('fila:@local')]); await h.sync.useAccount({ uid });
     const s = h.sync.session; await assert.rejects(h.sync.resumeAfterLocalReview(s, 'import'), { code: 'migration/review-required' });
     await h.sync.resumeAfterLocalReview(s, 'keep-separate'); clearTimeout(s.timer); await h.sync.cycle(s);
     assert.ok(h.calls.includes('generationSnapshot')); assert.equal(s.localMigration, null);
     assert.ok(!h.docs.get(`fila:${uid}`).outbox.some(op => op.id === 'never-transfer'));
     assert.equal(JSON.stringify([h.docs.get('estado:@local'), h.docs.get('fila:@local')]), before);
-});
-test('accounts with genuinely absent sources retain the normal automatic flow', async t => {
+    }
+    { // Cenário: accounts with genuinely absent sources retain the normal automatic flow
     const h = setup(t, async () => ({ required: false, keys: [], unavailable: [] })); await h.sync.useAccount({ uid }); clearTimeout(h.sync.session.timer);
     assert.equal(h.sync.session.localMigration, null); await h.sync.cycle(h.sync.session); assert.ok(h.calls.includes('generationSnapshot'));
+    }
 });
-test('logout and account replacement reject stale review consent without network calls', async t => {
+test('stale review consent and generation change are rejected without network', async t => {
+    { // Cenário: logout and account replacement reject stale review consent without network calls
     const h = setup(t); await h.sync.useAccount({ uid }); const old = h.sync.session; await h.sync.useAccount(null);
     await assert.rejects(h.sync.resumeAfterLocalReview(old, 'keep-separate'), { code: 'migration/review-required' }); assert.equal(h.calls.length, 0);
-});
-test('another tab changing account generation cannot be approved by an older review', async t => {
+    }
+    { // Cenário: another tab changing account generation cannot be approved by an older review
     const h = setup(t); await h.sync.useAccount({ uid }); h.docs.get(`fila:${uid}`).generation = 'synthetic-new-generation';
     await assert.rejects(h.sync.resumeAfterLocalReview(h.sync.session, 'keep-separate'), { code: 'sync/generation-changed' });
     assert.equal(h.calls.length, 0); assert.equal(h.sync.session.localMigration.pending, true);
+    }
 });
-test('discovery failure leaves the gate closed and preserves the existing Google state', async t => {
+test('discovery failure or late discovery never enables sync', async t => {
+    { // Cenário: discovery failure leaves the gate closed and preserves the existing Google state
     const h = setup(t, async () => { throw new Error('Synthetic source failure'); });
     await assert.rejects(h.sync.useAccount({ uid }), /source failure/); await h.sync.run(h.sync.session);
     assert.equal(h.calls.length, 0); assert.deepEqual(h.docs.get(`estado:${uid}`).dados, h.financial);
-});
-test('late discovery from a previous owner cannot enable a new session', async t => {
+    }
+    { // Cenário: late discovery from a previous owner cannot enable a new session
     let release, entered; const arrived = new Promise(r => { entered = r; });
     const h = setup(t, () => { entered(); return new Promise(r => { release = r; }); });
     const pending = h.sync.useAccount({ uid }); await arrived; await h.sync.useAccount(null);
     release({ required: false, keys: [], unavailable: [] }); await pending;
     assert.equal(h.sync.session, null); assert.equal(h.calls.length, 0);
+    }
 });
