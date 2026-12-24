@@ -4,7 +4,7 @@ import { AutomaticFinanceSync } from '../automatic-finance-sync.js';
 import { ServicoFinanceiroAtomico } from '../financial-atomic-service.js';
 import { normalizarEstado, validarBackup } from '../finance-core.js';
 import { makeOperation, recordEntityKey, registrosFinanceiros } from '../sync-core.js';
-import { realContractClient } from './fixtures/vault-real-client.mjs';
+import { contractClient } from './fixtures/memory-sync-backend.mjs';
 
 const uid = 'synthetic-review-owner', owner = { uid, projectId: 'demo-local-review' };
 function setup(t, discover = async () => ({ required: true, keys: ['estado:@local'], unavailable: [] })) {
@@ -17,7 +17,7 @@ function setup(t, discover = async () => ({ required: true, keys: ['estado:@loca
             assert.ok(keys.every(key => key !== 'estado:@local' && key !== 'fila:@local'), 'no anonymous key may be included in an authorized UID write');
             const next = serial.then(() => { const rows = fn(new Map(keys.map(k => [k, structuredClone(docs.get(k) ?? null)]))); for (const [key, value] of rows) docs.set(key, structuredClone(value)); writes.push([...keys]); return rows; }); serial = next.catch(() => {}); return next;
         } };
-    const service = new ServicoFinanceiroAtomico(db, validarBackup), remote = realContractClient(owner), calls = [];
+    const service = new ServicoFinanceiroAtomico(db, validarBackup), remote = contractClient(owner), calls = [];
     const client = { ...remote.client };
     for (const name of ['generationSnapshot','generationMarker','commit','saveSettings','publishRestore','saveAutomaticHistory']) { const fn = client[name]; if (fn) client[name] = (...args) => { calls.push(name); return fn(...args); }; }
     const sync = new AutomaticFinanceSync({ client, db, service, readLegacy: () => ({ estado: 'ausente' }), readLegacyMetadata: () => ({}), beforeAccountSync: discover,
