@@ -7,7 +7,8 @@ import { IDIOMAS, LOCALES, textoTraduzido } from "../localization.js";
 const source = await readFile(new URL("../app.js", import.meta.url), "utf8");
 const part = (start, end) => source.slice(source.indexOf(start), source.indexOf(end));
 
-test("changing interface language redraws without persisting financial state", () => {
+test('changing language redraws without persisting and sync status re-translates', () => {
+    { // Cenário: changing interface language redraws without persisting financial state
     for (const language of IDIOMAS) {
         let handler, saves = 0;
         const renders = [];
@@ -24,9 +25,8 @@ test("changing interface language redraws without persisting financial state", (
         assert.deepEqual(renders, [false]);
         assert.equal(saves, 1);
     }
-});
-
-test("sync statuses retain their source text so subsequent language switches can translate again", () => {
+    }
+    { // Cenário: sync statuses retain their source text so subsequent language switches can translate again
     const status = { textContent: "", dataset: {} }, retry = {};
     const context = vm.createContext({ syncUi: { status, retry }, renderSyncConflicts: async () => {} });
     vm.runInContext(part("function setSyncStatus(", "function formatLastSync("), context);
@@ -36,17 +36,18 @@ test("sync statuses retain their source text so subsequent language switches can
     context.setSyncStatus("Falha no envio. Tente novamente.", true);
     assert.equal(status.dataset.state, "error");
     assert.equal(retry.hidden, false);
+    }
 });
 
-test("last sync retains the original timestamp for immediate locale changes", () => {
+test('last sync timestamp and category prompt localize without changing data', () => {
+    { // Cenário: last sync retains the original timestamp for immediate locale changes
     const last = { dataset: {} }, context = vm.createContext({ syncUi: { last }, LOCALES });
     vm.runInContext(part("function formatLastSync(", "function resetFinancialInteractions("), context);
     const timestamp = "2026-10-23T12:34:56.000Z";
     assert.match(context.formatLastSync(timestamp), /^Última sincronização confirmada:/);
     assert.equal(last.dataset.i18nDate, timestamp);
-});
-
-test("native category prompt localizes its sentence without changing the custom name or financial state", () => {
+    }
+    { // Cenário: native category prompt localizes its sentence without changing the custom name or financial state
     const name = "Entradas Despesas Moto Serasa";
     for (const language of IDIOMAS) {
         let message, initial;
@@ -59,5 +60,6 @@ test("native category prompt localizes its sentence without changing the custom 
         assert.equal(initial, name);
         assert.ok(message.includes(name));
         if (language !== "pt-BR") assert.ok(!message.startsWith("Novo nome para a categoria"));
+    }
     }
 });

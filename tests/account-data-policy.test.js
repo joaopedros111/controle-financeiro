@@ -39,76 +39,88 @@ test('logout drains local saves, confirms, revokes, signs out, then cleans', asy
     assert.equal(result.preserved, false); assert.equal(result.signedOut, true);
     await assert.rejects(h.policy.identify(userA), { code: 'account/access-revoked' });
 });
-test('offline pending logout without additional confirmation cancels and preserves authorization', async () => {
+test('offline pending logout and missing ACK/conflicts never authorize deletion', async () => {
+    { // Cenário: offline pending logout without additional confirmation cancels and preserves authorization
     const h = await ready(); h.docs.get('fila:' + userA.uid).outbox.push({ id: 'pending' });
     const before = JSON.stringify([...h.docs].filter(([k]) => k.startsWith('estado:') || k.startsWith('fila:')));
     const result = await h.policy.logout({ uid: userA.uid, flush: async () => { throw Object.assign(new Error('offline'), { code: 'account/offline' }); }, signOut: async () => h.calls.push('signOut') });
     assert.equal(result.preserved, true); assert.equal(result.cancelled, true); assert.equal(h.policy.access.uid, userA.uid); assert.ok(!h.calls.includes('cleanup'));
     assert.equal(JSON.stringify([...h.docs].filter(([k]) => k.startsWith('estado:') || k.startsWith('fila:'))), before);
-});
-test('missing ACK, conflicts and recovery references never authorize deletion', async () => {
+    }
+    { // Cenário: missing ACK, conflicts and recovery references never authorize deletion
     for (const patch of [{ outbox: [{ id: 'pending' }] }, { conflicts: [{}] }, { recoveryKeys: ['archive'] }, { confirmedRevision: 4 }]) {
         const h = await ready(); h.docs.set(`fila:${userA.uid}`, { ...queue(), ...patch });
         const result = await h.policy.logout({ uid: userA.uid, flush: async () => {}, signOut: async () => {} });
         assert.equal(result.cancelled, true); assert.equal(result.preserved, true); assert.ok(!h.calls.includes('cleanup'));
     }
+    }
 });
-test('signOut failure remains revoked after policy restart and does not delete anything', async () => {
+test('signOut failure stays revoked and logout beats a pending login', async () => {
+    { // Cenário: signOut failure remains revoked after policy restart and does not delete anything
     const h = await ready(); const result = await h.policy.logout({ uid: userA.uid, flush: async () => {}, signOut: async () => { throw new Error('SDK failed'); } });
     assert.equal(result.signedOut, false); assert.equal(result.preserved, true); assert.ok(!h.calls.includes('cleanup'));
     const restarted = new AccountDataPolicy(h.db, { storage: null }); await restarted.initialize();
     await assert.rejects(restarted.identify(userA), { code: 'account/access-revoked' });
-});
-test('logout takes precedence over a pending login and its delayed callback', async () => {
+    }
+    { // Cenário: logout takes precedence over a pending login and its delayed callback
     const h = await ready(), ticket = h.policy.loginIntent();
     await h.policy.logout({ uid: userA.uid, flush: async () => {}, signOut: async () => {} });
     await assert.rejects(h.policy.acceptLogin(userA, ticket, () => true), { code: 'account/stale-login' });
     assert.equal(h.policy.access, null);
+    }
 });
-test('A-B-A requires explicit current login and obsolete accounts cannot regain authority', async () => {
+test('A-B-A and duplicate identity keep epoch and cross-owner rules', async () => {
+    { // Cenário: A-B-A requires explicit current login and obsolete accounts cannot regain authority
     const h = await ready(), old = h.policy.access;
     await h.policy.acceptLogin(userB, h.policy.loginIntent(), () => true);
     assert.throws(() => assertAccountAccess(h.docs.get(ACCOUNT_ACCESS_KEY), old, [`estado:${userA.uid}`]), { code: 'account/access-revoked' });
     await assert.rejects(h.policy.identify(userA), { code: 'account/access-revoked' });
     await h.policy.acceptLogin(userA, h.policy.loginIntent(), () => true);
     assert.equal(h.policy.access.uid, userA.uid); assert.notEqual(h.policy.access.epoch, old.epoch);
-});
-test('duplicate identity does not advance durable epoch; cross-owner writes are rejected', async () => {
+    }
+    { // Cenário: duplicate identity does not advance durable epoch; cross-owner writes are rejected
     const h = await ready(), epoch = h.policy.access.epoch; await h.policy.identify(userA);
     assert.equal(h.policy.access.epoch, epoch);
     assert.throws(() => assertAccountAccess(h.docs.get(ACCOUNT_ACCESS_KEY), h.policy.access, [`fila:${userB.uid}`]), { code: 'account/access-revoked' });
+    }
 });
-test('interrupted logout restarts revoked and keeps the financial pair intact', async () => {
+test('interrupted logout and invalid control keep the financial pair intact', async () => {
+    { // Cenário: interrupted logout restarts revoked and keeps the financial pair intact
     const h = await ready(); await h.db.alterar(ACCOUNT_ACCESS_KEY, c => ({ ...c, closing: true, closingToken: 'interrupted' }));
     await h.policy.initialize(); assert.equal(h.docs.get(ACCOUNT_ACCESS_KEY).uid, null);
     await assert.rejects(h.policy.identify(userA), { code: 'account/access-revoked' });
     assert.deepEqual(h.docs.get(`estado:${userA.uid}`), state());
-});
-test('quota or invalid control does not become an empty financial state', async () => {
+    }
+    { // Cenário: quota or invalid control does not become an empty financial state
     const h = await ready(), before = clone(h.docs.get(`estado:${userA.uid}`)); h.docs.set(ACCOUNT_ACCESS_KEY, { invalid: true });
     await assert.rejects(h.policy.initialize(), { code: 'account/invalid-control' }); assert.deepEqual(h.docs.get(`estado:${userA.uid}`), before);
+    }
 });
 
-test('explicit confirmation permits discarding pending data only for the captured account', async () => {
+test('explicit discard confirmation applies only to the captured account', async () => {
+    { // Cenário: explicit confirmation permits discarding pending data only for the captured account
     const h = await ready(); h.docs.get('fila:' + userA.uid).outbox.push({ id: 'pending' }); let asked = 0;
     const result = await h.policy.logout({ uid: userA.uid, confirmDiscard: async () => { asked++; return true; }, signOut: async () => {} });
     assert.equal(asked, 1); assert.equal(result.preserved, false); assert.equal(result.signedOut, true);
-});
-test('a pending deletion confirmation cannot revoke a newer account', async () => {
+    }
+    { // Cenário: a pending deletion confirmation cannot revoke a newer account
     const h = await ready(); h.docs.get('fila:' + userA.uid).outbox.push({ id: 'pending' });
     const result = await h.policy.logout({ uid: userA.uid, confirmDiscard: async () => { await h.policy.identify(userB, () => true, true); return true; }, signOut: () => { throw Error('must not sign out new account'); } });
     assert.equal(result.cancelled, true); assert.equal(h.policy.access.uid, userB.uid); assert.ok(!h.calls.includes('cleanup'));
+    }
 });
 
-test('pending legacy account metadata also requires explicit confirmation before any logout', async () => {
+test('legacy metadata requires confirmation and legacy changes cancel cleanup', async () => {
+    { // Cenário: pending legacy account metadata also requires explicit confirmation before any logout
     const h = await ready(), before = clone([...h.docs]), access = h.policy.access;
     h.policy.storage = { getItem: key => key === 'controleFinanceiro:sync:' + userA.uid ? JSON.stringify({ outbox: [{ id: 'legacy-pending' }] }) : null };
     const result = await h.policy.logout({ uid: userA.uid, signOut: () => { throw Error('must not sign out'); } });
     assert.equal(result.cancelled, true); assert.equal(h.policy.access, access); assert.deepEqual([...h.docs], before);
-});
-test('legacy changes during signOut cancel cleanup and preserve every local copy', async () => {
+    }
+    { // Cenário: legacy changes during signOut cancel cleanup and preserve every local copy
     const h = await ready(); let raw = JSON.stringify(state().dados);
     h.policy.storage = { setItem() {}, getItem: key => key === 'controleFinanceiro:v3:uid:' + userA.uid ? raw : null };
     const result = await h.policy.logout({ uid: userA.uid, signOut: async () => { raw = JSON.stringify({ ...state().dados, changed: true }); } });
     assert.equal(result.preserved, true); assert.equal(result.error, 'account/local-changed'); assert.ok(!h.calls.includes('cleanup')); assert.ok(h.docs.has('estado:' + userA.uid));
+    }
 });

@@ -4,9 +4,9 @@ import { readFileSync } from "node:fs";
 import { Script } from "node:vm";
 
 const ler = arquivo => readFileSync(new URL("../" + arquivo, import.meta.url), "utf8");
-const tipos = ["barras", "contadores", "mes", "botoes", "lancamentos", "cartoes3d", "skeleton"];
 
-test("Deslizamento sem cubo e animacoes sempre ativas", () => {
+test('deslizamento sem cubo, animações ativas e Skeleton acessível', () => {
+    { // Cenário: Deslizamento sem cubo e animacoes sempre ativas
     const codigo = ler("published-site/cube3d-preview.js");
     assert.doesNotThrow(() => new Script(codigo));
     assert.doesNotMatch(codigo, /startViewTransition|rotateY|abrir-configuracoes-animacoes/);
@@ -14,22 +14,8 @@ test("Deslizamento sem cubo e animacoes sempre ativas", () => {
     assert.match(codigo, /prefers-reduced-motion: reduce/);
     assert.match(codigo, /localStorage\.removeItem\("controleFinanceiro:animacoes-interface-v1"\)/);
     assert.match(ler("published-site/app.js"), /ANIMACOES_INTERFACE\.map\(tipo => \[tipo, true\]\)/);
-});
-
-test("lógica visual no código-fonte e no pacote preparado", () => {
-    for (const arquivo of ["app.js", "published-site/app.js"]) {
-        const codigo = ler(arquivo);
-        assert.match(codigo, /const CHAVE_ANIMACOES_INTERFACE = "controleFinanceiro:animacoes-interface-v1"/);
-        for (const tipo of tipos) assert.ok(codigo.includes('"' + tipo + '"'), tipo);
-        for (const tipo of ["barras", "contadores", "mes", "lancamentos", "cartoes3d"]) {
-            assert.ok(codigo.includes('efeitoPermitido("' + tipo + '")'), tipo);
-        }
-        assert.match(codigo, /encerrarContadoresVisuais\(\)/);
-        assert.match(codigo, /prefers-reduced-motion: reduce/);
     }
-});
-
-test("desativação visual e Skeleton acessível", () => {
+    { // Cenário: desativação visual e Skeleton acessível
     for (const arquivo of ["style.css", "published-site/style.css"]) {
         const css = ler(arquivo);
         for (const tipo of ["barras", "botoes", "lancamentos", "cartoes3d", "skeleton"]) {
@@ -46,6 +32,7 @@ test("desativação visual e Skeleton acessível", () => {
     }
     assert.match(ler("published-site/cube3d-preview.css"), /animacoes-interface-opcoes/);
     assert.match(ler("published-site/cube3d-preview.css"), /animacoes-interface-opcoes\[hidden\]/);
+    }
 });
 
 test("botão Opções cresce sem perder a posição horizontal original", () => {

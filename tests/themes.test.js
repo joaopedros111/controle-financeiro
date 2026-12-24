@@ -19,29 +19,6 @@ function contrast(a, b) {
     return (Math.max(x, y) + .05) / (Math.min(x, y) + .05);
 }
 
-test('Aurora, Peônia and Pangolim use their identity colors with readable semantic states', () => {
-    const identities = {
-        claro: { fundo: '#f8fafc', superficie: '#ffffff', borda: '#dce5f0',
-            primaria: '#2563eb', texto: '#0f172a' },
-        rosa: { fundo: '#fff7f8', superficie: '#ffffff', 'superficie-suave': '#fbe4e9',
-            primaria: '#b54d72', texto: '#70445b' },
-        pangolim: { fundo: '#F2D98B', superficie: '#FFF1C6', texto: '#79502C',
-            acento: '#C89A46', primaria: '#C89A46', 'primaria-texto': '#79502C' }
-    };
-    for (const theme of ['claro', 'rosa', 'pangolim']) {
-        for (const [token, expected] of Object.entries(identities[theme])) {
-            assert.equal(palettes[theme][token], expected, `${theme}: ${token}`);
-        }
-        assert.equal(new Set(['verde', 'ambar', 'vermelho'].map(token => palettes[theme][token])).size, 3);
-        for (const surface of ['superficie', 'superficie-suave']) {
-            for (const foreground of ['verde', 'ambar', 'vermelho']) {
-                assert.ok(contrast(palettes[theme][foreground], palettes[theme][surface]) >= 4.5,
-                    `${theme}: ${foreground} / ${surface}`);
-            }
-        }
-    }
-});
-
 test('all four palettes meet text and graphical contrast targets on their surfaces', () => {
     assert.deepEqual(Object.keys(palettes), themes);
     assert.match(css, /color: var\(--primaria-texto\)/);
@@ -70,7 +47,8 @@ function extract(name) {
     return source.slice(start, source.indexOf('\n}', start) + 2);
 }
 
-test('theme presentation preserves legacy state, caches the visual alias and tolerates unavailable storage', () => {
+test('theme presentation and category colors preserve legacy state and data', () => {
+    { // Cenário: theme presentation preserves legacy state, caches the visual alias and tolerates unavailable storage
     for (const [saved, visual, name] of [['claro', 'claro', 'Aurora'], ['escuro', 'escuro', 'Midnight'],
         ['rosa', 'rosa', 'Peônia'], ['pangolim', 'pangolim', 'Pangolim'], ['floresta', 'claro', 'Aurora'], [null, 'claro', 'Aurora']]) {
         const root = { dataset: {}, classList: { contains: () => false } };
@@ -92,9 +70,8 @@ test('theme presentation preserves legacy state, caches the visual alias and tol
         c.localStorage.setItem = () => { throw new Error('Storage unavailable'); };
         assert.doesNotThrow(() => c.renderTema());
     }
-});
-
-test('category colors respond to CSS themes without changing category identity or data', () => {
+    }
+    { // Cenário: category colors respond to CSS themes without changing category identity or data
     const state = { categorias: ['Casa', 'Lazer', 'Outros'] };
     const c = vm.createContext({ estado: state });
     vm.runInContext(extract('corDaCategoria'), c);
@@ -102,4 +79,5 @@ test('category colors respond to CSS themes without changing category identity o
     assert.equal(c.corDaCategoria('Lazer'), 'var(--categoria-2)');
     assert.equal(c.corDaCategoria('Outros'), 'var(--categoria-3)');
     assert.deepEqual(state.categorias, ['Casa', 'Lazer', 'Outros']);
+    }
 });

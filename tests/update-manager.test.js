@@ -31,7 +31,8 @@ test("a aplicação rejeita documento ou módulo de uma versão diferente do Ser
     );
 });
 
-test("confirmação automática não repete aviso adiado da mesma versão e manual pode reabrir", () => {
+test('confirmação adiada não repete no automático e atualização obrigatória não aceita adiamento', async () => {
+    { // Cenário: confirmação automática não repete aviso adiado da mesma versão e manual pode reabrir
     const solicitacoes = [];
     const confirmar = criarConfirmacaoAtualizacao((instalada, publicada) => {
         solicitacoes.push([instalada, publicada]);
@@ -46,16 +47,17 @@ test("confirmação automática não repete aviso adiado da mesma versão e manu
     assert.equal(solicitacoes.length, 2);
     assert.equal(confirmar.confirmar("1.1.6", "1.3.0", true), false);
     assert.equal(solicitacoes.length, 3);
-});
-
-test('mandatory compatibility update uses the existing updater without accepting voluntary deferral', async () => {
+    }
+    { // Cenário: mandatory compatibility update uses the existing updater without accepting voluntary deferral
     let updates = 0, confirmations = 0;
     const result = await verificarComConfirmacao({ instalada: '1.1.9', publicada: '1.2.0', obrigatoria: true,
         confirmar: () => { confirmations++; return false; }, atualizar: async () => { updates++; } });
     assert.equal(result, 'atualizado-agora'); assert.equal(updates, 1); assert.equal(confirmations, 0);
+    }
 });
 
-test("verificador automático compartilha consulta em andamento e limita verificações bem-sucedidas", async () => {
+test('verificador automático limita sucessos e permite tentar após falha', async () => {
+    { // Cenário: verificador automático compartilha consulta em andamento e limita verificações bem-sucedidas
     let agora = 1000;
     let chamadas = 0;
     let concluir;
@@ -83,9 +85,8 @@ test("verificador automático compartilha consulta em andamento e limita verific
     agora += 60000;
     assert.equal(await verificar(), "atualizado");
     assert.equal(chamadas, 2);
-});
-
-test("verificador automático permite nova tentativa após falha ou ausência de conexão", async () => {
+    }
+    { // Cenário: verificador automático permite nova tentativa após falha ou ausência de conexão
     let chamadas = 0;
     const verificar = criarVerificadorAutomatico(async () => {
         chamadas += 1;
@@ -96,6 +97,7 @@ test("verificador automático permite nova tentativa após falha ou ausência de
     assert.equal(await verificar(), "falha");
     assert.equal(await verificar(), "atualizado");
     assert.equal(chamadas, 3);
+    }
 });
 
 test("versões usam MAJOR.MINOR.PATCH e são comparadas numericamente", () => {
@@ -108,7 +110,8 @@ test("versões usam MAJOR.MINOR.PATCH e são comparadas numericamente", () => {
     assert.throws(() => compararVersoes("invalida", "1.0.0"), /inválido/);
 });
 
-test("metadados instalados e publicados usam caminho relativo e bypass de cache na consulta publicada", async () => {
+test('metadados usam bypass de cache e precache offline não vira versão publicada', async () => {
+    { // Cenário: metadados instalados e publicados usam caminho relativo e bypass de cache na consulta publicada
     const requisicoes = [];
     const fetchImpl = async (url, opcoes) => {
         requisicoes.push({ url: new URL(url), opcoes });
@@ -125,9 +128,8 @@ test("metadados instalados e publicados usam caminho relativo e bypass de cache 
     assert.equal(requisicoes[1].url.searchParams.get("_verificacao"), "12345");
     assert.equal(requisicoes[0].opcoes.cache, "no-cache");
     assert.equal(requisicoes[1].opcoes.cache, "no-store");
-});
-
-test("versão instalada pode ser lida do precache offline sem usar esse cache como versão publicada", async () => {
+    }
+    { // Cenário: versão instalada pode ser lida do precache offline sem usar esse cache como versão publicada
     const cachesApi = {
         match: async (url) => {
             assert.ok(new URL(url).pathname.endsWith("/version.json"));
@@ -145,9 +147,11 @@ test("versão instalada pode ser lida do precache offline sem usar esse cache co
         cachesApi,
         agora: 99
     }), /offline/);
+    }
 });
 
-test("após recarregar, a identidade do controlador evita repetir aviso por metadados em cache", async () => {
+test('identidade do controlador evita aviso repetido e inválida falha com fallback', async () => {
+    { // Cenário: após recarregar, a identidade do controlador evita repetir aviso por metadados em cache
     const controlador = criarWorker("1.1.13", { state: "activated" });
     const instalada = await lerVersaoControlador(criarServiceWorkers(controlador));
     let confirmou = false;
@@ -161,9 +165,8 @@ test("após recarregar, a identidade do controlador evita repetir aviso por meta
     assert.equal(instalada, "1.1.13");
     assert.equal(resultado, "atualizado");
     assert.equal(confirmou, false);
-});
-
-test("identidade inválida do controlador falha e ausência de controlador permite fallback", async () => {
+    }
+    { // Cenário: identidade inválida do controlador falha e ausência de controlador permite fallback
     assert.equal(await lerVersaoControlador(criarServiceWorkers()), null);
 
     const controladorInvalido = {
@@ -175,9 +178,11 @@ test("identidade inválida do controlador falha e ausência de controlador permi
         lerVersaoControlador(criarServiceWorkers(controladorInvalido)),
         /versão válida/
     );
+    }
 });
 
-test("metadados inválidos e falha de rede não são tratados como aplicativo atualizado", async () => {
+test('metadados inválidos, sem versão nova ou cancelamento não atualizam', async () => {
+    { // Cenário: metadados inválidos e falha de rede não são tratados como aplicativo atualizado
     await assert.rejects(
         lerVersaoPublicada({ fetchImpl: async () => new Response("{}", { status: 200 }), agora: 1 }),
         /arquivo de versão publicado está inválido/
@@ -193,9 +198,8 @@ test("metadados inválidos e falha de rede não são tratados como aplicativo at
         }),
         /anterior à versão instalada/
     );
-});
-
-test("verificação sem versão mais nova não pede confirmação nem executa atualização", async () => {
+    }
+    { // Cenário: verificação sem versão mais nova não pede confirmação nem executa atualização
     let confirmou = false;
     let atualizou = false;
     const resultado = await verificarComConfirmacao({
@@ -206,9 +210,8 @@ test("verificação sem versão mais nova não pede confirmação nem executa at
     assert.equal(resultado, "atualizado");
     assert.equal(confirmou, false);
     assert.equal(atualizou, false);
-});
-
-test("cancelar atualização não instala nem ativa o novo Service Worker", async () => {
+    }
+    { // Cenário: cancelar atualização não instala nem ativa o novo Service Worker
     let atualizou = false;
     const resultado = await verificarComConfirmacao({
         instalada: "1.2.0", publicada: "1.3.0",
@@ -217,6 +220,7 @@ test("cancelar atualização não instala nem ativa o novo Service Worker", asyn
     });
     assert.equal(resultado, "cancelado");
     assert.equal(atualizou, false);
+    }
 });
 
 function criarServiceWorkers(controlador = null) {
@@ -299,7 +303,8 @@ test("atualiza o registro antes de escolher worker e ativa a versão nova apesar
     assert.equal(container.listenersAtivos, 0);
 });
 
-test("aceita a versão esperada que já controla a página após update mesmo sem waiting ou installing", async () => {
+test('aceita a versão esperada no controle e recusa waiting antigo', async () => {
+    { // Cenário: aceita a versão esperada que já controla a página após update mesmo sem waiting ou installing
     const controlador = criarWorker("1.1.7", { state: "activated" });
     const container = criarServiceWorkers();
     const registro = {
@@ -311,9 +316,8 @@ test("aceita a versão esperada que já controla a página após update mesmo se
     };
 
     assert.equal(await instalarAtualizacao(registro, container, "1.1.7", 1000), "1.1.7");
-});
-
-test("recusa worker waiting antigo se update não entregar a versão esperada", async () => {
+    }
+    { // Cenário: recusa worker waiting antigo se update não entregar a versão esperada
     let ativacoes = 0;
     const antigo = criarWorker("1.1.6", {
         aoAtivar() { ativacoes += 1; }
@@ -327,6 +331,7 @@ test("recusa worker waiting antigo se update não entregar a versão esperada", 
     );
     assert.equal(ativacoes, 0);
     assert.equal(container.listenersAtivos, 0);
+    }
 });
 
 test("permite nova tentativa após falha por identidade incompatível", async () => {
@@ -355,7 +360,8 @@ test("permite nova tentativa após falha por identidade incompatível", async ()
     assert.equal(container.listenersAtivos, 0);
 });
 
-test("falha com segurança se a instalação não terminar dentro do timeout", async () => {
+test('timeouts e recusa do worker falham sem deixar listeners ativos', async () => {
+    { // Cenário: falha com segurança se a instalação não terminar dentro do timeout
     const instalando = criarWorker("1.1.7", { state: "installing" });
     const registro = { waiting: null, installing: instalando, update: async () => {} };
     const container = criarServiceWorkers();
@@ -364,9 +370,8 @@ test("falha com segurança se a instalação não terminar dentro do timeout", a
         /instalação da atualização demorou demais/
     );
     assert.equal(container.listenersAtivos, 0);
-});
-
-test("falha se controllerchange não ocorrer mesmo após confirmação do worker", async () => {
+    }
+    { // Cenário: falha se controllerchange não ocorrer mesmo após confirmação do worker
     const controlador = criarWorker("1.1.7", {
         aoAtivar(worker, mensagem, porta) {
             porta.postMessage({ tipo: "ATUALIZACAO_ACEITA", versao: mensagem.versao });
@@ -380,9 +385,8 @@ test("falha se controllerchange não ocorrer mesmo após confirmação do worker
         /ainda não controla esta página/
     );
     assert.equal(container.listenersAtivos, 0);
-});
-
-test("falha de confirmação do worker não deixa listener de controllerchange ativo", async () => {
+    }
+    { // Cenário: falha de confirmação do worker não deixa listener de controllerchange ativo
     const worker = criarWorker("1.1.7", {
         aoAtivar(_worker, _mensagem, porta) {
             porta.postMessage({ tipo: "ATUALIZACAO_RECUSADA", versao: "1.1.7" });
@@ -396,9 +400,11 @@ test("falha de confirmação do worker não deixa listener de controllerchange a
         /identidade inválida/
     );
     assert.equal(container.listenersAtivos, 0);
+    }
 });
 
-test("propaga falha do registro e rejeita ausência de worker ou do container", async () => {
+test('propaga falha do registro e timeout da verificação não ativa worker pendente', async () => {
+    { // Cenário: propaga falha do registro e rejeita ausência de worker ou do container
     const container = criarServiceWorkers();
     await assert.rejects(
         instalarAtualizacao({ update: async () => { throw new Error("rede"); } }, container, "1.1.7"),
@@ -413,9 +419,8 @@ test("propaga falha do registro e rejeita ausência de worker ou do container", 
         instalarAtualizacao({ waiting: null, installing: null, update: async () => {} }, container, "1.1.7"),
         /Não foi encontrada uma instalação/
     );
-});
-
-test("timeout da verificação do registro não ativa um worker pendente", async () => {
+    }
+    { // Cenário: timeout da verificação do registro não ativa um worker pendente
     let ativacoes = 0;
     const waiting = criarWorker("1.1.7", { aoAtivar() { ativacoes += 1; } });
     const registro = {
@@ -425,4 +430,5 @@ test("timeout da verificação do registro não ativa um worker pendente", async
     };
     await assert.rejects(instalarAtualizacao(registro, criarServiceWorkers(), "1.1.7", 5), /verificação do Service Worker demorou demais/);
     assert.equal(ativacoes, 0);
+    }
 });
