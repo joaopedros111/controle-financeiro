@@ -10,11 +10,7 @@ export default defineConfig({
         ? { testMatch: '**/client-compatibility.spec.mjs' }
         : process.env.LOCAL_TEST_GOOGLE_ACCOUNT === "1"
         ? { testMatch: "**/google-account-policy.spec.mjs" }
-        : process.env.LOCAL_TEST_EPOCH_REALTIME === '1'
-        ? { testMatch: '**/epoch-realtime.spec.mjs' }
-        : process.env.LOCAL_TEST_EPOCH_BROWSER === '1'
-        ? { testMatch: '**/epoch-queue.spec.mjs' }
-        : { testIgnore: ['**/epoch-queue.spec.mjs', '**/epoch-realtime.spec.mjs', '**/google-account-policy.spec.mjs', '**/client-compatibility.spec.mjs'] }),
+        : { testIgnore: ['**/google-account-policy.spec.mjs', '**/client-compatibility.spec.mjs'] }),
     expect: { timeout: 15_000 }, reporter: "list",
     outputDir: `${process.env.LOCAL_TEST_OUTPUT}/browser-results`,
     use: { baseURL: process.env.LOCAL_TEST_BASE_URL, serviceWorkers: "block", trace: "retain-on-failure" },
@@ -23,11 +19,7 @@ export default defineConfig({
             ...["msedge", "chrome"].map((channel) => ({ name: channel, use: { channel } })),
             {
                 name: "webkit",
-                testMatch: process.env.LOCAL_TEST_EPOCH_REALTIME === '1'
-                    ? '**/epoch-realtime.spec.mjs'
-                    : process.env.LOCAL_TEST_EPOCH_BROWSER === '1'
-                    ? '**/epoch-queue.spec.mjs'
-                    : process.env.LOCAL_TEST_COMPATIBILITY === '1'
+                testMatch: process.env.LOCAL_TEST_COMPATIBILITY === '1'
                     ? '**/client-compatibility.spec.mjs'
                     : process.env.LOCAL_TEST_GOOGLE_ACCOUNT === '1'
                     ? '**/google-account-policy.spec.mjs'

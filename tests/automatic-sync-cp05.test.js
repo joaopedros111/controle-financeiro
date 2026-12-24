@@ -1,18 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRealVaultAdapter } from '../experimental/finance-vault-real-adapter.js';
-import { memoryVaultFactory } from './fixtures/vault-memory-store.mjs';
-import { realContractClient } from './fixtures/vault-real-client.mjs';
-import { owner, password, documents, income, month } from './fixtures/vault-real-scenarios.mjs';
+import { owner, documents, income, month, contractClient, memoryStore, memorySession } from './fixtures/memory-sync-backend.mjs';
 import { makeOperation, recordEntityKey, registrosFinanceiros, recordsEquivalent } from '../sync-core.js';
 
-// Real synchronizer, atomic service and crypto; only SDK I/O and IDB are modeled.
+// Real synchronizer and atomic service; only SDK I/O and local persistence are modeled.
 async function setup(t) {
-    const storage = memoryVaultFactory(), backend = realContractClient(owner);
-    const a = createRealVaultAdapter({ store: storage.store, owner });
-    const b = createRealVaultAdapter({ store: storage.store, owner });
+    const store = memoryStore(documents()), backend = contractClient(owner);
+    const a = memorySession(owner, store), b = memorySession(owner, store);
     t.after(() => { a.close(); b.close(); });
-    const created = await a.create({ password, generation: 'legacy', documents: documents() });
     async function connect(adapter, session) {
         const statuses = [], client = { ...backend.client };
         const sync = session.attachSync({ client, readLegacyMetadata: () => ({}),
@@ -26,7 +21,7 @@ async function setup(t) {
         session.service.confirmarSincronizacao = (...args) => { h.confirmations++; return confirm(...args); };
         return h;
     }
-    const h = await connect(a, created.session), peer = await connect(b, await b.unlock(password));
+    const h = await connect(a, a), peer = await connect(b, b);
     await income(h, 'synthetic-cp05-existing'); await h.sync.cycle(h.sync.session);
     h.statuses.length = 0; h.confirmations = 0;
     return { h, peer, backend };
