@@ -113,7 +113,7 @@ jobs:
       - name: E2E (Chromium e WebKit, emuladores isolados do job)
         env:
           CF_TEST_PUBLISHED_SITE: '1'
-          CF_TEST_OUTPUT_DIR: ${{ github.workspace }}/.e2e-artifacts/shard-${{ matrix.shard }}
+          CF_TEST_OUTPUT_DIR: ${{ github.workspace }}/e2e-artifacts/shard-${{ matrix.shard }}
         # Comportamento (sync, backup, IndexedDB, startup, recebimento,
         # panorama, temas, localização, responsivo, deslizamento) + 1 smoke
         # visual. google-account-policy e client-compatibility seguem
@@ -124,6 +124,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: e2e-shard-${{ matrix.shard }}-falha
-          path: .e2e-artifacts/
+          path: e2e-artifacts/
           retention-days: 7
           if-no-files-found: ignore

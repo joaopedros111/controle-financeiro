@@ -34,7 +34,11 @@ async function layoutProblems(page) {
         const clippedButtons = [...document.querySelectorAll('button')].filter(visible).flatMap(button =>
             button.scrollWidth > button.clientWidth + 1 || button.scrollHeight > button.clientHeight + 1
                 ? [`${button.id || button.className}: ${button.clientWidth}x${button.clientHeight}/${button.scrollWidth}x${button.scrollHeight}`] : []);
-        const clippedText = [...document.querySelectorAll('.grafico-rosca-centro strong, .grafico-categoria-nome > span:last-child')]
+        // O nome da categoria na legenda panorama corta com reticências por
+        // desenho do app publicado (ellipsis/nowrap, com title); a largura
+        // varia com a fonte, então não é defeito de layout. O valor no
+        // centro da rosca continua conferido.
+        const clippedText = [...document.querySelectorAll('.grafico-rosca-centro strong')]
             .filter(visible).flatMap(element => element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1
                 ? [`${element.className || element.tagName}: ${element.clientWidth}x${element.clientHeight}/${element.scrollWidth}x${element.scrollHeight}`] : []);
         const dialog = document.querySelector('dialog[open]');
