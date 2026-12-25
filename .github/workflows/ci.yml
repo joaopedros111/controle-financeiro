@@ -113,4 +113,8 @@ jobs:
       - name: E2E (Chromium e WebKit, emuladores isolados do job)
         env:
           CF_TEST_PUBLISHED_SITE: '1'
-        run: CF_EXPECTED_RELEASE=$(node -p "require('./published-site/version.json').version") npm run test:e2e -- simplificacao-interface.spec.mjs interface-compacta.spec.mjs modais-estaveis.spec.mjs refinamento-glass.spec.mjs acabamento-glass.spec.mjs glass-superficies.spec.mjs detalhamento-interno.spec.mjs barra-capsula.spec.mjs --shard=${{ matrix.shard }}/4
+        # Comportamento (sync, backup, IndexedDB, startup, recebimento,
+        # panorama, temas, localização, responsivo, deslizamento) + 1 smoke
+        # visual. google-account-policy e client-compatibility seguem
+        # manuais com emulador isolado, fora da CI.
+        run: CF_EXPECTED_RELEASE=$(node -p "require('./published-site/version.json').version") npm run test:e2e -- sync.spec.mjs automatic-sync.spec.mjs idb-transactions.spec.mjs backup-generation.spec.mjs startup.spec.mjs recebimento.spec.mjs responsive.spec.mjs themes.spec.mjs localization.spec.mjs panorama.spec.mjs deslizamento-mensal.spec.mjs smoke-visual.spec.mjs --shard=${{ matrix.shard }}/4
