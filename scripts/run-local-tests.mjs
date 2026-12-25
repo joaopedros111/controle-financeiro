@@ -27,7 +27,9 @@ for (const port of isolated ? [8180, ...(browser ? [9199] : []), 4600, 4700, 925
         probe.listen(port, "127.0.0.1", () => probe.close(resolve));
     });
 }
-const work = await mkdtemp(path.join(tmpdir(), "controle-financeiro-homolog-"));
+const outputBase = process.env.CF_TEST_OUTPUT_DIR;
+if (outputBase) await mkdir(outputBase, { recursive: true });
+const work = await mkdtemp(path.join(outputBase || tmpdir(), "controle-financeiro-homolog-"));
 console.log(`Artefatos e logs isolados: ${work}`);
 await copyFile(path.join(root, integrity ? 'firestore.integrity.rules' : "firestore.rules"), path.join(work, "firestore.rules"));
 await writeFile(path.join(work, "firebase.json"), JSON.stringify({

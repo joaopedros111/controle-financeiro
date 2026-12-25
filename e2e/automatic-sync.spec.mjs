@@ -91,7 +91,7 @@ test('automatic UI: backup A reaches B, B edits reach A, no decisions/buttons an
     await expect.poll(async () => (await rows(other, uid)).find(item => item.id === 'salary')?.valor).toBe(backup.meses['2026-10'].receitas[0].valor);
     // Reimportação gera novo id para item sem id (Parcel): o antigo
     // vira tombstone, vivos continuam 2, sem duplicar.
-    expect((await remoteRecords(request, uid)).filter(doc => !deletedOf(doc))).toHaveLength(2);
+    await expect.poll(async () => (await remoteRecords(request, uid)).filter(doc => !deletedOf(doc)).length).toBe(2);
     for (const tab of [page, other]) {
         expect(await tab.locator('#tentar-sincronizacao, #abrir-conflitos-sincronizacao, #sincronizar-backup-restaurado, #dialogo-conflitos-sincronizacao, #ativar-sincronizacao').count()).toBe(0);
         expect(await tab.evaluate(() => window.syncDialogs)).toEqual([]);
@@ -114,7 +114,7 @@ test('automatic UI: concurrent edits converge by last-write-wins; deletion vs de
     // A edição local concorrente de B publica por cima (LWW) e os dois convergem.
     await expect.poll(async () => (await rows(page, uid))[0]?.valor).toBe(30);
     await expect.poll(async () => (await rows(other, uid))[0]?.valor).toBe(30);
-    expect(await remoteRecords(request, uid)).toHaveLength(1);
+    await expect.poll(async () => (await remoteRecords(request, uid)).length).toBe(1);
     await otherContext.setOffline(true); await edit(other, 99);
     await removeFirst(page);
     await expect.poll(async () => deletedOf((await remoteRecords(request, uid))[0])).toBe(true);
@@ -124,7 +124,7 @@ test('automatic UI: concurrent edits converge by last-write-wins; deletion vs de
         const [a, b] = await Promise.all([rows(page, uid), rows(other, uid)]);
         return a.length === b.length && (a.length === 0 || a[0].valor === b[0].valor);
     }).toBe(true);
-    expect(await remoteRecords(request, uid)).toHaveLength(1);
+    await expect.poll(async () => (await remoteRecords(request, uid)).length).toBe(1);
     await page.reload(); await other.reload();
     await expect(page.locator('#estado-sincronizacao')).toHaveText('Sincronizado');
     await expect(other.locator('#estado-sincronizacao')).toHaveText('Sincronizado');
@@ -158,7 +158,7 @@ test('automatic UI: transient write failures retry; offline deletion vs newer re
         const [a, b] = await Promise.all([rows(page, uid), rows(other, uid)]);
         return a.length === b.length && (a.length === 0 || a[0].valor === b[0].valor);
     }).toBe(true);
-    expect(await remoteRecords(request, uid)).toHaveLength(1);
+    await expect.poll(async () => (await remoteRecords(request, uid)).length).toBe(1);
     expect(await other.evaluate(() => window.syncDialogs)).toEqual([]);
 });
 

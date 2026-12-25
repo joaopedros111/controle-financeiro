@@ -318,7 +318,7 @@ test('L: blocked Auth persistence preserves anonymous sources, denies unauthoriz
  await addIncome(page,'Autorizada apos recuperar Auth',20,account.localId);
  await expect(page.locator('#estado-sincronizacao')).toHaveText('Sincronizado');
  expect(await incomes(page,account.localId)).toHaveLength(1);
- expect(await remoteRecords(request,account)).toHaveLength(1);
+ await expect.poll(async()=>(await remoteRecords(request,account)).length).toBe(1);
  await page.locator('#abrir-ajustes').click();
     if (await page.locator('[data-ajustes-abrir="conta"]').isVisible()) await page.locator('[data-ajustes-abrir="conta"]').click();await page.locator('#sair-google').click();
  await page.locator('#sair-delete-confirmed').click();
@@ -335,6 +335,7 @@ test('L: authorized UID cache remains editable with Auth storage blocked and pub
  await prepare(context,page,account.email);await login(page,account);
  await addIncome(page,'Copia autorizada antes do bloqueio',10,account.localId);
  await expect(page.locator('#estado-sincronizacao')).toHaveText('Sincronizado');
+ await expect.poll(async()=>(await remoteRecords(request,account)).length).toBe(1);
  const beforeState=await stored(page,stateKey(account.localId)),confirmed=await remoteRecords(request,account);
  await page.addInitScript(()=>{
   const original=Storage.prototype.setItem;window.__allowAuthStorage=sessionStorage.getItem('__syntheticAllowAuthStorage')==='1';window.__blockedAuthProbes=0;
@@ -352,10 +353,10 @@ test('L: authorized UID cache remains editable with Auth storage blocked and pub
  await expect(page.locator('#estado-sincronizacao')).toHaveText('Sincronizado');
  const remoteNames=async()=>(await remoteRecords(request,account)).filter(row=>row.fields.deleted?.booleanValue!==true)
   .map(row=>row.fields.record.mapValue.fields.nome.stringValue).sort();
- expect(await remoteNames()).toEqual(['Copia autorizada antes do bloqueio','Persistida com Auth bloqueado']);
+ await expect.poll(remoteNames).toEqual(['Copia autorizada antes do bloqueio','Persistida com Auth bloqueado']);
  await page.reload();await expect(page.locator('#estado-sincronizacao')).toHaveText('Sincronizado');
  expect(await incomes(page,account.localId)).toHaveLength(2);
- expect(await remoteNames()).toEqual(['Copia autorizada antes do bloqueio','Persistida com Auth bloqueado']);
+ await expect.poll(remoteNames).toEqual(['Copia autorizada antes do bloqueio','Persistida com Auth bloqueado']);
 });
 
 // All accounts and writes below are restricted by the fixture to the demo Emulators.
