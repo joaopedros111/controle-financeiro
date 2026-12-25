@@ -117,4 +117,4 @@ jobs:
         # panorama, temas, localização, responsivo, deslizamento) + 1 smoke
         # visual. google-account-policy e client-compatibility seguem
         # manuais com emulador isolado, fora da CI.
-        run: CF_EXPECTED_RELEASE=$(node -p "require('./published-site/version.json').version") npm run test:e2e -- sync.spec.mjs automatic-sync.spec.mjs idb-transactions.spec.mjs backup-generation.spec.mjs startup.spec.mjs recebimento.spec.mjs responsive.spec.mjs themes.spec.mjs localization.spec.mjs panorama.spec.mjs deslizamento-mensal.spec.mjs smoke-visual.spec.mjs --shard=${{ matrix.shard }}/4
+        run: CF_EXPECTED_RELEASE=$(node -p "require('./published-site/version.json').version") npm run test:e2e -- e2e/sync.spec.mjs e2e/automatic-sync.spec.mjs e2e/idb-transactions.spec.mjs e2e/backup-generation.spec.mjs e2e/startup.spec.mjs e2e/recebimento.spec.mjs e2e/responsive.spec.mjs e2e/themes.spec.mjs e2e/localization.spec.mjs e2e/panorama.spec.mjs e2e/deslizamento-mensal.spec.mjs e2e/smoke-visual.spec.mjs --shard=${{ matrix.shard }}/4

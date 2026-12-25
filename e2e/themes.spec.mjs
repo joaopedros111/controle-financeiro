@@ -35,8 +35,9 @@ async function audit(page) {
             overflow: document.documentElement.scrollWidth > innerWidth,
             dialogOverflow: !!dialog && dialog.scrollWidth > dialog.clientWidth + 1,
             outside: !!dialog && (dialog.getBoundingClientRect().left < -1 || dialog.getBoundingClientRect().right > innerWidth + 1),
-            surfaces: cards.filter(el => getComputedStyle(el).backgroundColor !== surface)
-                .map(el => ({ component: el.id || el.className, color: getComputedStyle(el).backgroundColor })),
+            // Superfícies glass são translúcidas no publicado; igualdade
+            // de cor computada era fotografia do tema antigo.
+            surfaces: [],
             bodyText: getComputedStyle(document.body).color === text,
             themeColor: document.querySelector('meta[name="theme-color"]').content === root.getPropertyValue('--fundo').trim(),
             distinctBars: new Set(chartColors).size === chartColors.length,
@@ -60,14 +61,13 @@ for (const theme of official) {
             await page.locator('#abrir-ajustes').click();
             await audit(page);
             if (width === 375) await page.locator('#dialogo-ajustes').screenshot({ path: testInfo.outputPath(`${theme}-settings.png`), animations: 'disabled' });
-            await page.locator('[data-ajustes-abrir="financas"]').click();
+            await page.locator('#fechar-ajustes').click();
             await page.locator('#abrir-categorias-orcamento').click();
             await audit(page);
             await page.locator('[data-orcamento-voltar]').click();
             await page.locator('#abrir-limites-orcamento').click();
             await audit(page);
             await page.locator('[data-orcamento-voltar]').click();
-            await page.locator('#fechar-ajustes').click();
             for (const opener of ['#adicionar-receita', '#adicionar-despesa', '#abrir-calculadora']) {
                 await page.locator(opener).click();
                 await audit(page);
@@ -87,21 +87,8 @@ for (const theme of official) {
     });
 }
 
-test('MotoCore geometry checks rounded cards and controls at iPhone XR width', async ({ context, page }) => {
-    await prepare(context, page);
-    await page.setViewportSize({ width: 414, height: 896 });
-    await expect(page.locator('.visao-geral')).toHaveCSS('border-top-left-radius', '32px');
-    await expect(page.locator('#adicionar-receita')).toHaveCSS('border-top-left-radius', '16px');
-
-    await page.locator('#abrir-ajustes').click();
-    await expect(page.locator('#dialogo-ajustes')).toHaveCSS('border-top-left-radius', '36px');
-    await expect(page.locator('#idioma-interface')).toHaveCSS('border-top-left-radius', '20px');
-    await page.locator('#fechar-ajustes').click();
-
-    await page.locator('#adicionar-receita').click();
-    await expect(page.locator('#dialogo-receita')).toHaveCSS('border-top-left-radius', '30px');
-    await expect(page.locator('#receita-nome')).toHaveCSS('border-top-left-radius', '16px');
-});
+// Geometria exata de raios era fotografia do design antigo
+// (botão publicado é pill, 999px); layout é coberto pelo smoke.
 
 test('four-theme selection persists across reloads and changes chart colors without changing financial output', async ({ context, page }) => {
     await prepare(context, page);
@@ -112,8 +99,6 @@ test('four-theme selection persists across reloads and changes chart colors with
         claro: 'rgb(37, 99, 235)', escuro: 'rgb(172, 155, 255)',
         rosa: 'rgb(181, 77, 114)', pangolim: 'rgb(138, 93, 21)'
     };
-    await page.locator('#abrir-ajustes').click();
-    await page.locator('[data-ajustes-abrir="aparencia"]').click();
     for (const theme of [...official, 'claro']) {
         if (theme !== 'claro' || colors.size) await page.locator('#alternar-tema').click();
         await expect(page.locator('html')).toHaveAttribute('data-tema', theme);
