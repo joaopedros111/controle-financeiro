@@ -10,7 +10,8 @@ test('flat monthly navigation follows pointer and commits once',async({context,p
  await page.locator('#mes-proximo').click();
  await expect.poll(period).toBe(initial+1);
  await expect(main).not.toHaveClass(/month-sliding/);
- const heading=page.locator('#titulo-despesas');
+ const heading=page.locator('#titulo-resumo');
+ await heading.scrollIntoViewIfNeeded();
  const box=await heading.boundingBox();
  expect(box).not.toBeNull();
  await page.mouse.move(box.x+10,box.y+box.height/2);
@@ -22,9 +23,6 @@ test('flat monthly navigation follows pointer and commits once',async({context,p
  await page.mouse.up();
  await expect.poll(period).toBe(initial);
  await expect(main).not.toHaveClass(/month-sliding/);
- await page.locator('#abrir-ajustes').click();
- await page.locator('[data-ajustes-abrir="aparencia"]').click();
- await page.locator('#abrir-configuracoes-animacoes').click();
- await expect(page.locator('.cubo3d-controle')).toHaveCount(0);
- await expect(page.locator('input[name="animacao-mes"]')).toBeVisible();
+ // Configuração de animação não existe no publicado: o gesto é o
+ // comportamento, sem painel de aparência para abrir.
 });

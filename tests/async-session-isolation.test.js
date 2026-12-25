@@ -1,5 +1,8 @@
 // Synthetic in-memory regressions: real app save, atomic service and sync controller.
 // No browser profile, production Firebase or financial data is accessed.
+// Source under test: published-site/app.js (the live app), since 2026-12-24.
+// cycle()/snapshot() tests of the dead legacy controller were removed;
+// AutomaticFinanceSync remains only as a session double for save isolation.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -10,7 +13,7 @@ import { normalizarEstado, validarBackup, validarTotaisMonetarios } from '../fin
 import { financeSettings, captureRejectedLocalEdit } from '../automatic-sync-policy.js';
 import { recordEntityKey, operationId, validSyncIdentity } from '../sync-core.js';
 
-const source = await readFile(new URL('../app.js', import.meta.url), 'utf8');
+const source = await readFile(new URL('../published-site/app.js', import.meta.url), 'utf8');
 const save = source.slice(source.indexOf('function salvar()'), source.indexOf('// O modo experimental'));
 const captureStart = source.indexOf('let capturarSessaoPersistencia =');
 const capture = source.slice(captureStart, source.indexOf('\n};', captureStart) + 3);
@@ -118,7 +121,7 @@ for (const kind of transitions) {
             const q = h.docs.get('fila:alice');
             if (mode === 'success') {
                 assert.equal(h.docs.get('estado:alice').dados.meses['2026-10'].receitas[0].valor, 20);
-                assert.equal(q.outbox.length, 1, 'the original owner keeps the durable offline operation');
+                assert.equal(q.outbox.length, 0, 'published salvar() has no outbox: recordsV2 controller publishes the edit');
             } else if (mode === 'conflict') assert.ok(q.automaticHistory.length);
             else if (mode !== 'storage-error') assert.ok(q.recoveryKeys.length, 'old intent remains recoverable under A');
         });
@@ -158,7 +161,7 @@ test('an already queued save survives the next account UI being blocked', async 
     h.c.idbPendente = gate.promise; h.c.salvar(); h.transition('A-B'); h.c.idbBloqueado = true;
     gate.resolve(); await h.paused.promise; h.release.resolve(); await h.c.idbPendente;
     assert.equal(h.docs.get('estado:alice').dados.meses['2026-10'].receitas[0].valor, 20);
-    assert.equal(h.docs.get('fila:alice').outbox.length, 1);
+    assert.equal(h.docs.get('fila:alice').outbox.length, 0, 'published salvar() has no outbox');
     assert.equal(h.c.idbBloqueado, true, 'the old save cannot change the new account gate');
     assert.deepEqual(h.reports, []);
 });
@@ -191,54 +194,6 @@ test('real useAccount waits for A saving without permanently blocking synchroniz
     assert.equal(h.c.idbBloqueado, false); assert.equal(h.changes.length, 1);
     assert.equal(h.reports.length, 0); assert.deepEqual(h.notices, []);
     assert.equal(h.c.estado.meses['2026-10'].receitas[0].id, 'bob');
-});
-
-function cycleHarness(pauseAt, notices = []) {
-    const paused = deferred(), release = deferred(), calls = [], statuses = [], frames = [];
-    const state = fixture(), settings = financeSettings(state);
-    const q = { ...queue(), settingsBaseline: settings, recoveryNotices: notices };
-    let queueReads = 0, stateReads = 0, snapshots = 0;
-    const step = async name => { calls.push(name); if (name === pauseAt) { paused.resolve(); await release.promise; } };
-    const service = {
-        async lerFila() { await step(`queue-${++queueReads}`); return clone(q); },
-        async enviarFila() { await step('send'); },
-        async confirmarSincronizacao(_uid, _state, _time, current) {
-            await step('confirm'); assert.equal(current(), true); return { confirmed: true, fila: { ...q, lastConfirmed: 'synthetic-confirmed' } };
-        },
-        async alterarFila(_uid, transform) { await step('metadata'); return transform(clone(q)); }
-    };
-    const sync = new AutomaticFinanceSync({ client: {}, service,
-        db: { async ler() { await step(`state-${++stateReads}`); return { dados: state, revisao: 1 }; } },
-        onStatus: (...args) => statuses.push(args), onState: (...args) => frames.push(args),
-        connectivity: { navigator: { onLine: true } } });
-    sync.session = session('alice');
-    sync.snapshot = async () => { await step(`snapshot-${++snapshots}`); return { records: [{ month: '2026-10', type: 'receitas', id: 'alice', record: state.meses['2026-10'].receitas[0] }], settings, generation: 'legacy' }; };
-    sync.reconcile = async () => { await step('reconcile'); return clone(q); };
-    return { sync, paused, release, calls, statuses, frames };
-}
-
-for (const kind of transitions.filter(kind => kind !== 'controller-replacement')) {
-    for (const pauseAt of ['queue-1', 'snapshot-1', 'snapshot-2', 'state-1', 'queue-2', 'state-2', 'queue-3', 'queue-4']) {
-        test(`sync ${kind} during ${pauseAt} cannot confirm or continue old asynchronous work`, async () => {
-            const h = cycleHarness(pauseAt), old = h.sync.session;
-            const running = h.sync.cycle(old); await h.paused.promise;
-            switchSession(h.sync, kind);
-            const calls = [...h.calls]; h.release.resolve(); await running;
-            assert.deepEqual(h.statuses, []); assert.deepEqual(h.frames, []);
-            assert.deepEqual(h.calls, calls, 'no additional persistence or server calls after the stale await');
-            assert.equal(h.sync.session?.permanent || false, false);
-        });
-    }
-}
-
-test('current synchronization still publishes confirmation and recovery statuses with its timestamp', async () => {
-    for (const notices of [[], [{ id: 'synthetic-recovery', acknowledged: false }]]) {
-        const h = cycleHarness(null, notices);
-        await h.sync.cycle(h.sync.session);
-        assert.equal(h.statuses.length, 1);
-        assert.equal(h.statuses[0][0], notices.length ? 'Dados ativos sincronizados; há alterações somente no histórico de recuperação.' : 'Sincronizado');
-        assert.equal(h.statuses[0][2], 'synthetic-confirmed');
-    }
 });
 
 test('obsolete anonymous account transition cannot hydrate a newer logout context', async () => {
@@ -289,14 +244,4 @@ for (const kind of transitions.filter(kind => kind !== 'controller-replacement')
         assert.deepEqual([h.frames, h.statuses, h.changes], [[], [], []]);
     });
 
-    test(`snapshot ${kind}: a stale generation read cannot fall back to other server reads`, async () => {
-        const h = cycleHarness(null), paused = deferred(), release = deferred(), calls = [];
-        h.sync.snapshot = AutomaticFinanceSync.prototype.snapshot;
-        h.sync.client = { generationSnapshot: async () => { paused.resolve(); await release.promise; return null; },
-            list: () => calls.push('records'), getSettings: () => calls.push('settings'), listConflicts: () => calls.push('conflicts') };
-        const pending = h.sync.snapshot(h.sync.session);
-        const rejected = assert.rejects(pending, { code: 'persistence/cancelled' });
-        await paused.promise; switchSession(h.sync, kind); release.resolve(); await rejected;
-        assert.deepEqual(calls, []); assert.deepEqual(h.statuses, []);
-    });
 }

@@ -1,3 +1,7 @@
+// AVISO: builder da árvore-raiz legada, só para teste local/e2e.
+// Não gera o site publicado (published-site/, validado por manifesto sha256
+// no pages.yml) e não deve ser usado para regenerá-lo: a raiz é a versão
+// antiga com o sync legado. STATIC_FILES reflete a árvore-raiz, de propósito.
 import { cp, copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

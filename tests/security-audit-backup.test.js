@@ -1,6 +1,9 @@
 // Regression tests for successful restores and account/session isolation.
 // All data and persistence below are synthetic and in memory; no Firebase,
 // browser profile, real backup, or financial record is accessed or modified.
+// Source under test: published-site/app.js (the live app), since 2026-12-24.
+// AutomaticFinanceSync remains only as an in-memory session/controller double;
+// the live RecordsV2Sync importBackup is covered by records-v2-sync.test.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -9,7 +12,7 @@ import { normalizarEstado, validarBackup, validarTotaisMonetarios } from '../fin
 import { criarRecuperacaoFinanceira } from '../storage.js';
 import { AutomaticFinanceSync } from '../automatic-finance-sync.js';
 
-const source = await readFile(new URL('../app.js', import.meta.url), 'utf8');
+const source = await readFile(new URL('../published-site/app.js', import.meta.url), 'utf8');
 const start = source.indexOf('function importarBackup(');
 const importBackupUI = source.slice(start, source.indexOf('\n}', start) + 2);
 assert.ok(start >= 0 && importBackupUI.endsWith('}'));

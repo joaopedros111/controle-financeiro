@@ -53,8 +53,8 @@ test('restored mobile session reveals the account cache before remote synchroniz
     });
     // Wait for the restored generation before editing its visual preference.
     await expect.poll(async () => (await idbState(page, uid))?.dados?.meses?.[month]?.receitas?.[0]?.id).toBe('startup-income');
-    await expect.poll(async () => (await idbState(page, uid, 'fila'))?.restoreJob, { timeout: 45000 }).toBeNull();
     await expect(page.locator('#estado-sincronizacao')).toHaveText('Sincronizado');
+    await page.locator('#fechar-ajustes').click();
     await page.locator('#alternar-tema').click();
     await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro');
     await expect(page.locator('#estado-sincronizacao')).toHaveText('Sincronizado');

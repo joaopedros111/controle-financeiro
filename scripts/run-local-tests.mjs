@@ -1,5 +1,6 @@
 import { mkdtemp, mkdir, copyFile, writeFile, readFile } from "node:fs/promises";
 import { createWriteStream } from "node:fs";
+import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { createServer as createProbe } from "node:net";
 import { spawn } from "node:child_process";
@@ -26,7 +27,9 @@ for (const port of isolated ? [8180, ...(browser ? [9199] : []), 4600, 4700, 925
         probe.listen(port, "127.0.0.1", () => probe.close(resolve));
     });
 }
-const work = await mkdtemp(path.join(tmpdir(), "controle-financeiro-homolog-"));
+const outputBase = process.env.CF_TEST_OUTPUT_DIR;
+if (outputBase) await mkdir(outputBase, { recursive: true });
+const work = await mkdtemp(path.join(outputBase || tmpdir(), "controle-financeiro-homolog-"));
 console.log(`Artefatos e logs isolados: ${work}`);
 await copyFile(path.join(root, integrity ? 'firestore.integrity.rules' : "firestore.rules"), path.join(work, "firestore.rules"));
 await writeFile(path.join(work, "firebase.json"), JSON.stringify({
@@ -101,14 +104,13 @@ if (browser) {
                 };
             }
             const client=production(config), auth=getAuth();
-            const generationSnapshot=client.generationSnapshot.bind(client);
-            client.generationSnapshot=async(...args)=>{
-                if(window.__requiredProtocolForTest)throw Object.assign(new Error('Synthetic unsupported generation protocol'),{code:'sync/upgrade-required'});
-                return generationSnapshot(...args);
-            };
             connectAuthEmulator(auth,"http://127.0.0.1:${authPort}",{disableWarnings:true});
             connectFirestoreEmulator(getFirestore(),"127.0.0.1",${firestorePort});
             // Synthetic-only diagnostics: never capture credentials, tokens or financial payloads.
+            // O cliente vivo é recordsV2/settingsV3: os wrappers abaixo são
+            // só sobre os métodos que ele realmente expõe. Os métodos do
+            // modelo antigo (list/getSettings/listen/commit/generation*)
+            // saíram na 1.1.43 e embrulhá-los quebrava qualquer login.
             let authEvent=0;
             const log=(operation,uid,phase,code)=>{
                 const entries=window.__syncDiagnostics ||= [];
@@ -117,23 +119,28 @@ if (browser) {
             };
             const observe=client.onUser.bind(client);
             client.onUser=(callback)=>observe(user=>{authEvent++;log('auth',user?.uid,'callback');return callback(user);});
-            for(const operation of ['list','getSettings','listConflicts']){
+            for(const operation of ['listenRecordsV2','listenSettingsV3']){
+                const original=client[operation].bind(client);
+                client[operation]=(uid,callback,failure)=>{log(operation,uid,'start');return original(uid,
+                    (...args)=>{log(operation,uid,'complete');return callback(...args);},
+                    error=>{log(operation,uid,'error',error?.code);failure?.(error);});};
+            }
+            for(const operation of ['writeRecordV2','writeSettingsV3']){
                 const original=client[operation].bind(client);
                 client[operation]=async(uid,...args)=>{log(operation,uid,'start');try{
-                    if(operation==='list' && window.__autoTransientFailures>0){window.__autoTransientFailures--;throw Object.assign(new Error('Synthetic synchronization failure'),{code:window.__autoFailureCode||'unavailable'});}
+                    if(${compatibilityBrowser})window.__compatCommitCalls=(window.__compatCommitCalls||0)+1;
+                    if(window.__holdMigrationCommit)await new Promise(resolve=>window.__releaseMigrationCommit=resolve);
+                    if(window.__autoTransientFailures>0){window.__autoTransientFailures--;throw Object.assign(new Error('Synthetic synchronization failure'),{code:window.__autoFailureCode||'unavailable'});}
                     const result=await original(uid,...args);log(operation,uid,'complete');return result;
-                }catch(error){log(operation,uid,'error',error?.code);throw error;}};
+                }catch(error){log(operation,uid,'error',error?.code);if(${compatibilityBrowser} && error.code==='permission-denied')window.__compatDenied=true;throw error;}};
             }
-            for(const operation of ['listen','listenSettings','listenConflicts']){
-                const original=client[operation].bind(client);
-                client[operation]=(uid,callback,failure,...args)=>{log(operation,uid,'start');return original(uid,callback,error=>{log(operation,uid,'error',error?.code);failure?.(error);},...args);};
-            }
-            const migrationCommit=client.commit.bind(client);
-            client.commit=async(...args)=>{if(${compatibilityBrowser})window.__compatCommitCalls=(window.__compatCommitCalls||0)+1;if(window.__holdMigrationCommit)await new Promise(resolve=>window.__releaseMigrationCommit=resolve);try{return await migrationCommit(...args);}catch(error){if(${compatibilityBrowser} && error.code==='permission-denied')window.__compatDenied=true;throw error;}};
             const originalMigrationSnapshot=client.localMigrationSnapshot.bind(client);
-            client.localMigrationSnapshot=async(...args)=>{
-                const snapshot=await originalMigrationSnapshot(...args);
+            client.localMigrationSnapshot=async(uid,...args)=>{
+                log('localMigrationSnapshot',uid,'start');
+                if(window.__requiredProtocolForTest)throw Object.assign(new Error('Synthetic unsupported generation protocol'),{code:'sync/upgrade-required'});
+                const snapshot=await originalMigrationSnapshot(uid,...args);
                 if(window.__holdMigrationSnapshot)await new Promise(resolve=>window.__releaseMigrationSnapshot=resolve);
+                log('localMigrationSnapshot',uid,'complete');
                 return window.__migrationCachedForTest?{...snapshot,metadata:{fromCache:true,hasPendingWrites:false}}:snapshot;
             };
             const originalLogout=client.logout;
@@ -161,6 +168,26 @@ if (browser) {
         await writeFile(path.join(site, 'app.js'), baseline.replace(/\?_release=[0-9.]+/g, '?_release=' + release));
         env.STABILITY_BASELINE = process.env.STABILITY_BASELINE;
     }
+    // A cópia sintética altera index/config/bundle; sem recalcular o
+    // manifesto de integridade, o Service Worker publicado recusa
+    // instalar e o teste PWA offline nunca fica pronto. Recalcula só
+    // na cópia de homologação, nunca no published-site do repo.
+    try {
+        const swPath = path.join(site, "sw.js");
+        const sw = await readFile(swPath, "utf8");
+        const match = sw.match(/const INTEGRIDADE_RELEASE = (\{.*\});/);
+        if (match) {
+            const manifest = JSON.parse(match[1]);
+            for (const key of Object.keys(manifest)) {
+                const file = key === "./" ? "index.html" : key.replace(/^\.\//, "");
+                const bytes = await readFile(path.join(site, file));
+                manifest[key] = { bytes: bytes.byteLength,
+                    sha256: createHash("sha256").update(bytes).digest("hex") };
+            }
+            await writeFile(swPath, sw.replace(match[0],
+                "const INTEGRIDADE_RELEASE = " + JSON.stringify(manifest) + ";"));
+        }
+    } catch { /* artefato legado sem manifesto: segue como está */ }
     const blackholedPaths = [];
     const types = { ".js": "text/javascript", ".css": "text/css", ".html": "text/html", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png" };
     server = createServer(async (req, res) => {

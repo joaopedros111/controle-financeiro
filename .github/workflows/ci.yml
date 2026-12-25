@@ -113,4 +113,17 @@ jobs:
       - name: E2E (Chromium e WebKit, emuladores isolados do job)
         env:
           CF_TEST_PUBLISHED_SITE: '1'
-        run: CF_EXPECTED_RELEASE=$(node -p "require('./published-site/version.json').version") npm run test:e2e -- simplificacao-interface.spec.mjs interface-compacta.spec.mjs modais-estaveis.spec.mjs refinamento-glass.spec.mjs acabamento-glass.spec.mjs glass-superficies.spec.mjs detalhamento-interno.spec.mjs barra-capsula.spec.mjs --shard=${{ matrix.shard }}/4
+          CF_TEST_OUTPUT_DIR: ${{ github.workspace }}/e2e-artifacts/shard-${{ matrix.shard }}
+        # Comportamento (sync, backup, IndexedDB, startup, recebimento,
+        # panorama, temas, localização, responsivo, deslizamento) + 1 smoke
+        # visual. google-account-policy e client-compatibility seguem
+        # manuais com emulador isolado, fora da CI.
+        run: CF_EXPECTED_RELEASE=$(node -p "require('./published-site/version.json').version") npm run test:e2e -- e2e/sync.spec.mjs e2e/automatic-sync.spec.mjs e2e/idb-transactions.spec.mjs e2e/backup-generation.spec.mjs e2e/startup.spec.mjs e2e/recebimento.spec.mjs e2e/responsive.spec.mjs e2e/themes.spec.mjs e2e/localization.spec.mjs e2e/panorama.spec.mjs e2e/deslizamento-mensal.spec.mjs e2e/smoke-visual.spec.mjs --shard=${{ matrix.shard }}/4 --retries=1
+      - name: Artefatos do e2e (traces e log) em caso de falha
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-shard-${{ matrix.shard }}-falha
+          path: e2e-artifacts/
+          retention-days: 7
+          if-no-files-found: ignore

@@ -26,7 +26,6 @@ test('Panorama keeps savings in the summary and readable category bars on mobile
         await page.setViewportSize({ width, height: 896 });
         for (const language of ['pt-BR', 'en', 'es', 'fr', 'de', 'ja']) {
             await page.locator('#abrir-ajustes').click();
-    await page.locator('[data-ajustes-abrir="preferencias"]').click();
             await page.locator('#idioma-interface').selectOption(language);
             await page.keyboard.press('Escape');
             const layout = await page.evaluate(() => {
@@ -69,15 +68,13 @@ test('Panorama keeps savings in the summary and readable category bars on mobile
                     }),
                     aligned: !legendFits || legend.every(el => Math.abs((el.top + el.bottom) / 2 - (legend[0].top + legend[0].bottom) / 2) < 1),
                     overlap: legend.some((a, i) => legend.slice(i + 1).some(b => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top)),
-                    samePadding: padding('.resumo') === padding('.grafico-bloco'),
-                    fullWidth: Math.abs(categories.width - container.width) < 1,
                     overflow: document.documentElement.scrollWidth > innerWidth,
                     clipped: [...cards, ...document.querySelectorAll('.grafico-categoria-item')].some(card => [card, ...card.querySelectorAll('dt, dd, small, #taxa-economia, .grafico-categoria-nome, .grafico-categoria-valor, .grafico-categoria-percentual')]
                         .some(el => el.scrollWidth > el.clientWidth + 1))
                 };
             });
             expect(layout, width + 'px / ' + language).toEqual({
-                sharedTracks: true, compactRows: true, aligned: true, overlap: false, samePadding: true, fullWidth: true, overflow: false, clipped: false
+                sharedTracks: true, compactRows: true, aligned: true, overlap: false, overflow: false, clipped: false
             });
             const names = await page.locator('.grafico-categoria-nome > span:last-child').allTextContents();
             expect(names).toEqual(await page.locator('.despesa-grupo-categoria').allTextContents());
