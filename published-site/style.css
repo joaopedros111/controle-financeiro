@@ -3508,3 +3508,446 @@ body #dialogo-ajustes label:is([for="idioma-interface"],[for="moeda-interface"],
 body #dialogo-ajustes :is(#idioma-interface,#moeda-interface,#escopo-csv) {
     border-radius: var(--raio-menor); -webkit-border-radius: var(--raio-menor);
 }
+
+/* ============================================================
+   Redesign 1.2.0 — Grafite & âmbar (homologação)
+   Camada final sem @layer: vence as camadas anteriores sem
+   apagar o histórico. IDs e contratos do app.js intactos.
+   Temas: escuro = grafite & âmbar (padrão novo);
+   claro = grafite claro & âmbar; rosa/pangolim mantêm paleta.
+   ============================================================ */
+:root {
+    --raio: 16px;
+    --raio-menor: 12px;
+    --raio-dialogo: 22px;
+}
+/* Grafite claro & âmbar */
+:root[data-tema="claro"] {
+    color-scheme: light;
+    --fundo: #f3efe7;
+    --superficie: #fffdf8;
+    --superficie-suave: #ece5d8;
+    --texto: #26221b;
+    --texto-secundario: #5d564a;
+    --borda: #ddd2bf;
+    --borda-controle: #8a7a5c;
+    --primaria: #9a6414;
+    --primaria-hover: #85550f;
+    --primaria-texto: #8a5a10;
+    --primaria-suave: #f3e5c8;
+    --texto-na-primaria: #ffffff;
+    --verde: #4c7031;
+    --verde-suave: #e6eedb;
+    --vermelho: #b04a1e;
+    --vermelho-suave: #f7e3d7;
+    --ambar: #8a5a10;
+    --ambar-suave: #f3e5c8;
+    --acento: #b97a1e;
+    --sombra-cor: 38 34 27;
+    --categoria-1: #9a6414; --categoria-2: #4c7031; --categoria-3: #b04a1e;
+    --categoria-4: #5d6b8a; --categoria-5: #8a4a6b; --categoria-6: #6b7a2e;
+    --categoria-7: #2e6b6b; --categoria-8: #a3542e; --categoria-9: #5d564a;
+    --categoria-10: #96423a; --categoria-11: #7a6428; --categoria-12: #6b5a7a;
+}
+/* Grafite & âmbar (conceito escolhido) */
+:root[data-tema="escuro"] {
+    color-scheme: dark;
+    --fundo: #1a1d21;
+    --superficie: #22262c;
+    --superficie-suave: #262b31;
+    --texto: #ece7dd;
+    --texto-secundario: #b8b0a1;
+    --borda: #30363e;
+    --borda-controle: #8a7f6a;
+    --primaria: #d99a3d;
+    --primaria-hover: #e6ab52;
+    --primaria-texto: #e8b25e;
+    --primaria-suave: #38301f;
+    --texto-na-primaria: #1a1d21;
+    --verde: #a3c585;
+    --verde-suave: #26301f;
+    --vermelho: #e08a5a;
+    --vermelho-suave: #38261c;
+    --ambar: #d99a3d;
+    --ambar-suave: #38301f;
+    --acento: #d99a3d;
+    --sombra-cor: 0 0 0;
+    --categoria-1: #d99a3d; --categoria-2: #a3c585; --categoria-3: #e08a5a;
+    --categoria-4: #93a7c9; --categoria-5: #d19ab5; --categoria-6: #b5c46b;
+    --categoria-7: #7fc4bd; --categoria-8: #e0a458; --categoria-9: #b8b0a1;
+    --categoria-10: #e58f7d; --categoria-11: #cbb26b; --categoria-12: #bfa8d9;
+}
+
+body { background: var(--fundo); color: var(--texto); }
+body .btn, body button { background-image: none !important; }
+body .btn-primario {
+    background: var(--primaria); color: var(--texto-na-primaria);
+    border: 1px solid var(--primaria); border-radius: var(--raio-menor);
+    font-weight: 750; box-shadow: none;
+}
+body .btn-primario:hover:not(:disabled) { background: var(--primaria-hover); }
+body .btn-secundario {
+    background: var(--superficie-suave); color: var(--texto);
+    border: 1px solid var(--borda); border-radius: var(--raio-menor); box-shadow: none;
+}
+body .btn-perigo {
+    background: var(--vermelho-suave); color: var(--vermelho);
+    border: 1px solid color-mix(in srgb, var(--vermelho) 45%, var(--borda));
+    border-radius: var(--raio-menor); box-shadow: none;
+}
+body .btn-icone {
+    background: var(--superficie-suave); color: var(--texto);
+    border: 1px solid var(--borda); border-radius: 50%; box-shadow: none;
+}
+body .btn-icone svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; width: 20px; height: 20px; }
+
+/* --- Topo: seletor de mês simples + olho/engrenagem --- */
+body main.container > .periodo-protecao { background: var(--fundo); }
+body .periodo {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 62px 40px auto 40px 40px;
+    gap: 2px; align-items: center;
+    padding: 8px 4px; margin: 0;
+    border: 0; border-radius: 0; background: transparent; box-shadow: none;
+}
+body .periodo #mes-anterior { grid-column: 1; }
+body .periodo #mes { grid-column: 2; }
+body .periodo #ano { grid-column: 3; }
+body .periodo #mes-proximo { grid-column: 4; }
+body .periodo #hoje { grid-column: 5; }
+body .periodo #alternar-visibilidade-resumo { grid-column: 6; }
+body .periodo #abrir-ajustes { grid-column: 7; }
+body .periodo select {
+    min-height: 40px; padding: 4px 2px;
+    border: 0; background: transparent; box-shadow: none;
+    color: var(--texto); font-weight: 750; letter-spacing: .01em;
+}
+body .periodo #mes { font-size: 1.02rem; text-transform: uppercase; letter-spacing: .04em; }
+body .periodo #ano { font-size: .95rem; color: var(--texto-secundario); }
+body .periodo .btn-icone {
+    width: 40px; min-width: 40px; height: 40px; min-height: 40px;
+    border-color: transparent; background: transparent; font-size: 1.25rem;
+}
+body .periodo #alternar-visibilidade-resumo,
+body .periodo #abrir-ajustes { background: var(--superficie-suave); border-color: var(--borda); }
+body .periodo #hoje {
+    min-height: 36px; padding-inline: 10px; font-size: .78rem; font-weight: 700;
+    color: var(--primaria-texto); background: var(--primaria-suave);
+    border: 1px solid transparent; border-radius: 999px; box-shadow: none;
+}
+@media (max-width: 380px) {
+    body .periodo { grid-template-columns: 36px minmax(0, 1fr) 56px 36px auto 36px 36px; }
+    body .periodo .btn-icone { width: 36px; min-width: 36px; height: 36px; min-height: 36px; }
+    body .periodo #hoje { padding-inline: 7px; }
+}
+
+/* --- Home: saldo protagonista --- */
+body .visao-geral, body .resumo {
+    border: 0; background: transparent; box-shadow: none; padding: 6px 2px 0;
+}
+body .resumo-cabecalho { align-items: center; margin-bottom: 2px; }
+body .resumo-titulo {
+    font-size: .78rem; font-weight: 800; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--texto-secundario);
+}
+body .resumo-acoes { gap: 6px; }
+body .resumo-acoes > .btn-icone {
+    width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 8px;
+}
+body .indicadores {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px;
+}
+body .indicadores > div {
+    border: 1px solid var(--borda); border-radius: var(--raio);
+    background: var(--superficie); padding: 12px 14px; box-shadow: none;
+}
+body .indicadores dt {
+    font-size: .72rem; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--texto-secundario);
+}
+body .indicadores dd { font-size: 1.18rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+body .indicadores > .indicador-saldo {
+    grid-column: 1 / -1; border: 0; background: transparent; padding: 10px 2px 4px;
+}
+body .indicador-saldo dt { font-size: .8rem; }
+body .indicador-saldo .saldo-valor {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.3rem, 11vw, 3rem); font-weight: 700;
+    letter-spacing: -.01em; line-height: 1.12; color: var(--texto);
+}
+body .indicador-saldo .saldo-valor.negativo { color: var(--vermelho); }
+body .economia-saldo { display: block; margin-top: 2px; font-size: .85rem; color: var(--texto-secundario); }
+body .economia-saldo strong { color: var(--primaria-texto); font-variant-numeric: tabular-nums; }
+body .indicador-entradas dd { color: var(--verde); }
+body .indicador-despesas dd { color: var(--vermelho); }
+body .indicadores > .indicador-pendente { grid-column: 1 / -1; }
+body .indicador-pendente dd { color: var(--ambar); }
+body .pendente-progresso {
+    height: 6px; border-radius: 99px; margin-top: 10px;
+    background: var(--superficie-suave); overflow: hidden;
+}
+body .pendente-progresso i {
+    display: block; height: 100%; width: 0; border-radius: 99px;
+    background: var(--primaria); transition: width .35s ease;
+}
+body.valores-ocultos .pendente-progresso { visibility: hidden; }
+body .pendente-progresso-texto {
+    display: block; margin-top: 6px; font-size: .8rem; color: var(--texto-secundario);
+}
+
+/* --- Seções e lançamentos --- */
+body .bloco {
+    border: 0; background: transparent; box-shadow: none; padding: 14px 2px 4px;
+}
+body .bloco-topo { align-items: center; }
+body .bloco-titulo-retratil h2, body .bloco h2 {
+    font-size: 1.02rem; font-weight: 750; letter-spacing: -.01em;
+}
+body .btn-adicionar-secao {
+    width: 40px; min-width: 40px; height: 40px; min-height: 40px;
+    padding: 0; border-radius: 50%; font-size: 1.3rem; line-height: 1;
+}
+body .despesa-grupo { border: 0; background: transparent; padding: 0; margin-top: 10px; }
+body .despesa-grupo-topo {
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 10px; padding: 4px 2px; list-style: none; cursor: pointer;
+}
+body .despesa-grupo-categoria {
+    font-size: .74rem; font-weight: 800; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--texto-secundario);
+}
+body .despesa-grupo-total { font-size: .82rem; color: var(--texto-secundario); font-variant-numeric: tabular-nums; }
+body .despesa-grupo-limite { color: var(--texto-secundario); }
+body .despesa-grupo-limite.excedido { color: var(--vermelho); font-weight: 700; }
+body .despesa-orcamento-barra { accent-color: var(--primaria); }
+body .despesa, body .receita {
+    border: 1px solid var(--borda); border-radius: var(--raio);
+    background: var(--superficie); padding: 10px 12px; margin-top: 8px; box-shadow: none;
+}
+body .nome-despesa, body .nome-receita { font-weight: 650; }
+body .valor-despesa { color: var(--vermelho); font-weight: 750; font-variant-numeric: tabular-nums; }
+body .valor-receita { color: var(--verde); font-weight: 750; font-variant-numeric: tabular-nums; }
+body .despesa.paga .valor-despesa, body .receita .valor-receita { opacity: .92; }
+body .situacao {
+    font-size: .68rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 999px;
+}
+body .situacao-paga { color: var(--verde); background: var(--verde-suave); }
+body .situacao-pendente { color: var(--ambar); background: var(--ambar-suave); }
+body .marca {
+    font-size: .68rem; font-weight: 700; color: var(--primaria-texto);
+    background: var(--primaria-suave); border-radius: 999px; padding: 2px 8px;
+}
+body .editar-despesa, body .remover-despesa, body .editar-receita, body .remover-receita {
+    border: 0; background: transparent; color: var(--texto-secundario); border-radius: 50%;
+}
+body input[type="checkbox"].pago-despesa, body input[type="checkbox"].recebido-receita {
+    width: 22px; height: 22px; accent-color: var(--primaria);
+}
+body .total {
+    display: flex; justify-content: space-between; padding: 12px 4px 4px;
+    font-weight: 750; color: var(--texto-secundario);
+}
+body .vazio { color: var(--texto-secundario); padding: 14px 4px; font-size: .9rem; }
+
+/* --- Navegação inferior --- */
+body main.container > .conteudo-rolavel {
+    padding-bottom: calc(104px + var(--area-segura-base, 0px));
+}
+.nav-inferior {
+    position: fixed; z-index: 30; left: 50%; transform: translateX(-50%);
+    bottom: 0; width: min(100%, 760px);
+    display: grid; grid-template-columns: 1fr 1fr auto 1fr 1fr;
+    align-items: end; gap: 2px;
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: color-mix(in srgb, var(--superficie) 92%, transparent);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--borda);
+}
+.nav-item {
+    display: grid; justify-items: center; gap: 2px;
+    padding: 6px 2px; border: 0; background: transparent;
+    color: var(--texto-secundario); font-size: .68rem; font-weight: 650; cursor: pointer;
+}
+.nav-item svg {
+    width: 23px; height: 23px; fill: none; stroke: currentColor;
+    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.nav-item.ativo { color: var(--primaria-texto); }
+.nav-adicionar {
+    width: 56px; height: 56px; margin: -22px 6px 0;
+    border: 0; border-radius: 50%; cursor: pointer;
+    background: var(--primaria); color: var(--texto-na-primaria);
+    font-size: 1.9rem; line-height: 1;
+    box-shadow: 0 10px 22px rgb(var(--sombra-cor) / .35);
+}
+.nav-adicionar:hover { background: var(--primaria-hover); }
+body .aviso { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+
+/* --- Folha de novo lançamento --- */
+body dialog#dialogo-adicionar {
+    width: min(calc(100% - 28px), 420px);
+    border: 1px solid var(--borda); border-radius: var(--raio-dialogo);
+    background: var(--superficie); color: var(--texto); padding: 0;
+}
+body .adicionar-escolhas { display: grid; gap: 10px; margin-top: 6px; }
+body .adicionar-escolha {
+    display: flex; align-items: center; gap: 14px; text-align: left;
+    padding: 16px; border: 1px solid var(--borda); border-radius: var(--raio);
+    background: var(--superficie-suave); color: var(--texto); cursor: pointer; width: 100%;
+}
+body .adicionar-escolha strong { display: block; font-size: 1.02rem; }
+body .adicionar-escolha small { color: var(--texto-secundario); }
+body .adicionar-escolha-icone {
+    display: grid; place-items: center; flex: 0 0 44px;
+    width: 44px; height: 44px; border-radius: 50%; font-size: 1.5rem; font-weight: 700;
+}
+body .escolha-despesa .adicionar-escolha-icone { color: var(--vermelho); background: var(--vermelho-suave); }
+body .escolha-receita .adicionar-escolha-icone { color: var(--verde); background: var(--verde-suave); }
+
+/* --- Diálogos, formulários, ajustes, calculadora --- */
+body dialog {
+    border: 1px solid var(--borda); border-radius: var(--raio-dialogo);
+    background: var(--superficie); color: var(--texto);
+    box-shadow: 0 24px 72px rgb(var(--sombra-cor) / .4);
+}
+body dialog::backdrop { background: rgb(10 11 13 / .66); backdrop-filter: blur(3px); }
+body dialog h2 { font-size: 1.12rem; font-weight: 750; letter-spacing: -.01em; }
+body .campo > span, body .campo-check { color: var(--texto-secundario); font-weight: 600; }
+body .campo input, body .campo select,
+body .ajuste-controle select, body .orcamento-campo input,
+body .nova-categoria input, body .visor-calculadora {
+    border: 1px solid var(--borda); border-radius: var(--raio-menor);
+    background: var(--superficie-suave); color: var(--texto); box-shadow: none;
+}
+body .campo input:focus, body .campo select:focus { border-color: var(--primaria); }
+body .campo-check {
+    border: 1px solid var(--borda); border-radius: var(--raio-menor);
+    background: var(--superficie-suave); padding: 10px 12px;
+}
+body .campo-check input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primaria); }
+body details.opcoes-lancamento summary { color: var(--primaria-texto); font-weight: 650; cursor: pointer; }
+body .ajustes-secao h3 {
+    font-size: .72rem; font-weight: 800; letter-spacing: .11em;
+    text-transform: uppercase; color: var(--texto-secundario);
+}
+body .ajuste-linha {
+    border: 1px solid var(--borda); border-radius: var(--raio);
+    background: var(--superficie-suave);
+}
+body .ajuste-linha span { color: var(--texto); }
+body .ajuste-controle.ajuste-alternancia input[type="checkbox"] { accent-color: var(--primaria); }
+body .nota { color: var(--texto-secundario); }
+body .teclas-calculadora button {
+    border: 1px solid var(--borda); border-radius: var(--raio-menor);
+    background: var(--superficie-suave); color: var(--texto); box-shadow: none;
+}
+body .teclas-calculadora .tecla-resultado {
+    background: var(--primaria); color: var(--texto-na-primaria); border-color: var(--primaria);
+}
+body .lista-categorias > li { border-bottom: 1px solid var(--borda); }
+body .carregando-aplicativo { background: var(--fundo); color: var(--texto-secundario); }
+@media (prefers-reduced-motion: reduce) {
+    body .pendente-progresso i { transition: none; }
+}
+
+/* Redesign 1.2.0 — correções de especificidade sobre regras antigas */
+body main.container .periodo {
+    grid-template-columns: 40px minmax(0, 1fr) 62px 40px auto 40px 40px;
+    border: 0; background: transparent; background-image: none; box-shadow: none;
+}
+body main.container .periodo select {
+    background: transparent; background-image: none; border: 0; box-shadow: none;
+    min-height: 40px; padding: 4px 0;
+}
+body main.container .periodo #mes {
+    font-size: 1rem; text-transform: none; letter-spacing: 0; font-weight: 750;
+}
+body main.container .periodo .btn-icone {
+    width: 40px; min-width: 40px; height: 40px; min-height: 40px;
+    background: transparent; background-image: none; box-shadow: none;
+}
+body main.container .periodo #alternar-visibilidade-resumo,
+body main.container .periodo #abrir-ajustes {
+    width: 40px; min-width: 40px; height: 40px; min-height: 40px;
+    background: var(--superficie-suave); background-image: none;
+    border: 1px solid var(--borda); box-shadow: none;
+}
+body main.container .visao-geral .resumo,
+body main.container .bloco {
+    border: 0; background: transparent; background-image: none; box-shadow: none;
+}
+body main.container .resumo .indicadores {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+}
+body main.container .resumo .indicadores > div {
+    display: block; grid-row: auto; grid-column: auto;
+    border: 1px solid var(--borda); border-radius: var(--raio);
+    background: var(--superficie); background-image: none; box-shadow: none;
+    padding: 12px 14px;
+}
+body main.container .resumo .indicadores > .indicador-saldo {
+    grid-column: 1 / -1; border: 0; background: transparent; padding: 10px 2px 4px;
+}
+body main.container .resumo .indicadores > .indicador-pendente { grid-column: 1 / -1; }
+body main.container .resumo .indicadores > div:nth-child(3) dd { font-size: 1.18rem; }
+body main.container .btn-adicionar-secao {
+    width: 40px; min-width: 40px; max-width: 40px; height: 40px; min-height: 40px;
+    padding: 0; flex: 0 0 40px;
+}
+body main.container .despesa-grupo {
+    border: 0; background: transparent; background-image: none; box-shadow: none;
+}
+body main.container .despesa-grupo-topo {
+    background: transparent; background-image: none; border: 0; box-shadow: none;
+    border-radius: 0; padding: 8px 2px 2px; min-height: 40px;
+}
+body main.container .despesa-grupo-categoria { overflow-wrap: normal; word-break: normal; }
+body main.container .despesa, body main.container .receita {
+    background: var(--superficie); background-image: none;
+    border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: none;
+    padding: 8px 10px;
+}
+body .despesa.paga .nome-despesa { text-decoration: none; opacity: .72; }
+body .nav-inferior .nav-item {
+    border: 0 !important; background: transparent !important;
+    background-image: none !important; box-shadow: none !important; border-radius: 12px;
+}
+body .nav-inferior .nav-item.ativo { color: var(--primaria-texto); }
+@media (max-width: 420px) {
+    body main.container .periodo {
+        grid-template-columns: 36px minmax(0, 1fr) 56px 36px auto 36px 36px; gap: 2px;
+    }
+    body main.container .periodo .btn-icone,
+    body main.container .periodo #alternar-visibilidade-resumo,
+    body main.container .periodo #abrir-ajustes {
+        width: 36px; min-width: 36px; height: 36px; min-height: 36px;
+    }
+    body main.container .periodo #mes, body main.container .periodo #ano { font-size: .92rem; }
+    body main.container .periodo #hoje { grid-column: 5; grid-row: 1; min-height: 36px; padding-inline: 8px; }
+}
+@media (min-width: 601px) {
+    body main.container .resumo .indicadores { grid-template-columns: 1fr 1fr; }
+    body main.container .resumo .indicadores > .indicador-pendente { grid-column: 1 / -1; }
+}
+body main.container .periodo select {
+    appearance: none; -webkit-appearance: none;
+    background: transparent !important; background-image: none !important;
+    border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+}
+body main.container .resumo .indicadores > div { border-radius: 16px; }
+body main.container .resumo .indicadores > .indicador-saldo { border-radius: 0; }
+body main.container .bloco { border-radius: 0; }
+body main.container .despesa, body main.container .receita { border-radius: 16px; }
+body main.container .despesa-grupo-topo { border-radius: 0; }
+:root {
+    --cf-raio-card: 16px; --cf-raio-dialogo: 22px; --cf-raio-saldo: 16px;
+    --cf-raio-indicador: 16px; --cf-raio-categoria: 0px; --cf-raio-campo: 12px;
+    --cf-raio-botao: 12px;
+    --cf-glass-image: none; --cf-glass-shadow: none;
+}
+body main.container :is(#secao-despesas, #secao-entradas) {
+    border: 0; background: transparent; background-image: none; box-shadow: none; border-radius: 0;
+}
+body #lista-despesas .despesa-grupo-topo { border-radius: 0; background-image: none; box-shadow: none; }
+body .visao-geral .indicadores > div { background-image: none; box-shadow: none; }

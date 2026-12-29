@@ -56,9 +56,9 @@ test('restored mobile session reveals the account cache before remote synchroniz
     await expect(page.locator('#estado-sincronizacao')).toHaveText('Sincronizado');
     await page.locator('#fechar-ajustes').click();
     await page.locator('#alternar-tema').click();
-    await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro');
+    await expect(page.locator('html')).toHaveAttribute('data-tema', 'rosa');
     await expect(page.locator('#estado-sincronizacao')).toHaveText('Sincronizado');
-    await expect.poll(async () => (await idbState(page, uid)).dados.tema).toBe('escuro');
+    await expect.poll(async () => (await idbState(page, uid)).dados.tema).toBe('rosa');
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
 
@@ -86,7 +86,7 @@ test('restored mobile session reveals the account cache before remote synchroniz
     await expect(page.locator('html')).not.toHaveClass(/app-inicializando|app-carregando-conta/);
     await expect(page.locator('#estado-sincronizacao')).toHaveText('Offline');
     // The public shell may paint first; audit the first authorized financial paint.
-    await expect.poll(() => page.evaluate(() => window.__startupAudit.reveal)).toEqual({ theme: 'escuro', incomes: 1, busy: null });
+    await expect.poll(() => page.evaluate(() => window.__startupAudit.reveal)).toEqual({ theme: 'rosa', incomes: 1, busy: null });
     const audit = await page.evaluate(() => window.__startupAudit);
     expect(audit.loadingSeen).toBe(true);
     expect(audit.prePaintTheme).toBe('escuro');
