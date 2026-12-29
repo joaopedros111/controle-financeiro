@@ -24,7 +24,7 @@ async function account(request, name = 'A') {
     });
     expect(response.ok()).toBe(true); const data = await response.json(); return { email, uid: data.localId };
 }
-async function openOptions(page) { if (!await page.locator('#dialogo-ajustes').isVisible()) await page.locator('#abrir-ajustes').click(); }
+async function openOptions(page) { if (!await page.locator('#dialogo-ajustes').isVisible()) await page.locator('[data-nav="ajustes"]').click(); }
 async function closeOptions(page) { if (await page.locator('#dialogo-ajustes').isVisible()) await page.locator('#fechar-ajustes').click(); }
 async function signIn(page, user, { keepSeparate = false } = {}) {
     await page.bringToFront(); await page.evaluate(email => { window.__testEmail = email; }, user.email);
@@ -48,7 +48,7 @@ async function stored(page, key) {
     }, key);
 }
 async function addIncome(page, name = 'SYNTHETIC INCOME', amount = '125') {
-    await closeOptions(page); await page.locator('#adicionar-receita').click();
+    await closeOptions(page); await page.locator('#nav-adicionar').click(); await page.locator('#adicionar-escolha-receita').click();
     await page.locator('#receita-nome').fill(name); await page.locator('#receita-valor').fill(amount);
     await page.locator('#receita-repetir').uncheck(); await page.locator('#form-receita button[type="submit"]').click();
     await expect(page.locator('#dialogo-receita')).not.toBeVisible();
@@ -72,7 +72,7 @@ async function logout(page) {
 }
 async function zero(page) {
     await expect(page.locator('.receita')).toHaveCount(0); await expect(page.locator('.despesa')).toHaveCount(0);
-    await expect(page.locator('#adicionar-receita')).toBeDisabled();
+    await expect(page.locator('#nav-adicionar')).toBeDisabled();
     await expect(page.locator('#abrir-limites-orcamento')).toBeDisabled();
     expect(await page.locator('#lista-orcamentos').textContent()).toBe('');
 }
@@ -89,7 +89,7 @@ test.afterEach(async () => { try { for (const page of monitoredPages) expect(err
 test('Google account: login, real edits/settings, confirmed logout, zero reload and remote recovery', async ({ context, page, request }) => {
     const user = await account(request); await start(context, page); await zero(page); await signIn(page, user);
     await addIncome(page); await synced(page);
-    await page.locator('#adicionar-despesa').click(); await page.locator('#despesa-nome').fill('SYNTHETIC EXPENSE');
+    await page.locator('#nav-adicionar').click(); await page.locator('#adicionar-escolha-despesa').click(); await page.locator('#despesa-nome').fill('SYNTHETIC EXPENSE');
     await page.locator('#despesa-valor').fill('20'); await page.locator('#form-despesa button[type="submit"]').click();
     await expect(page.locator('#dialogo-despesa')).not.toBeVisible(); await synced(page);
     await openOptions(page); await page.locator('#abrir-limites-orcamento').click();
@@ -119,14 +119,14 @@ test('same-owner local cache promotion to restored Google Auth preserves an open
         const before = pendingPayload(await stored(page, `fila:${a.uid}`));
         await page.evaluate(() => sessionStorage.setItem('synthetic-hold-restored-auth', '1'));
         await page.reload({ waitUntil: 'domcontentloaded' });
-        await expect(page.locator('#adicionar-receita')).toBeEnabled();
+        await expect(page.locator('#nav-adicionar')).toBeEnabled();
         await expect.poll(() => page.evaluate(() => typeof window.__releaseAuthBootstrap)).toBe('function');
-        await page.locator('#adicionar-receita').click();
+        await page.locator('#nav-adicionar').click(); await page.locator('#adicionar-escolha-receita').click();
         await page.locator('#receita-nome').fill('SYNTHETIC DRAFT DURING HANDOFF');
         await page.locator('#receita-valor').fill('38');
         await page.evaluate(() => window.__releaseAuthBootstrap());
         await expect(page.locator('#conta-sincronizacao')).toContainText(a.email);
-        await expect(page.locator('#adicionar-receita')).toBeEnabled();
+        await expect(page.locator('#nav-adicionar')).toBeEnabled();
         await expect(page.locator('#dialogo-receita')).toBeVisible();
         await expect(page.locator('#receita-nome')).toHaveValue('SYNTHETIC DRAFT DURING HANDOFF');
         await expect(page.locator('#receita-valor')).toHaveValue('38');
@@ -204,7 +204,7 @@ test('legacy anonymous localStorage and v1 IndexedDB survive unchanged and never
 test('IndexedDB open failure fails closed and never exposes legacy finance', async ({ context, page }) => {
     await setup(context, page);
     await page.addInitScript(() => { localStorage.setItem('controleFinanceiro:v3', JSON.stringify({ meses: { '2026-11': { receitas: [{ id: 'synthetic-quota', nome: 'SYNTHETIC HIDDEN', valor: 99 }], despesas: [] } } })); indexedDB.open = () => { throw new DOMException('Synthetic quota', 'QuotaExceededError'); }; });
-    await page.goto('/'); await expect(page.locator('#adicionar-receita')).toBeDisabled();
+    await page.goto('/'); await expect(page.locator('#nav-adicionar')).toBeDisabled();
     expect(await page.locator('body').textContent()).not.toContain('SYNTHETIC HIDDEN');
     expect(await page.evaluate(() => localStorage.getItem('controleFinanceiro:v3'))).toContain('SYNTHETIC HIDDEN');
 });
@@ -240,7 +240,7 @@ async function seedAnonymous(context, page) {
 async function loginToReview(page, user) {
     await page.evaluate(email => { window.__testEmail = email; }, user.email); await openOptions(page);
     await page.locator('#entrar-google').click(); await expect(page.locator('#conta-sincronizacao')).toContainText(user.email); await closeOptions(page);
-    await openRecovery(page); await expect(page.locator('#adicionar-receita')).toBeDisabled();
+    await openRecovery(page); await expect(page.locator('#nav-adicionar')).toBeDisabled();
 }
 async function remoteRecordCount(request, uid) {
     const response = await request.get(`http://127.0.0.1:8180/v1/projects/${project}/databases/(default)/documents/users/${uid}/records`, { headers: { Authorization: 'Bearer owner' } });
@@ -378,7 +378,7 @@ test('public shell and offline diagnostics remain available when network stays a
         await page.goto('/',{waitUntil:'domcontentloaded'});await requested;expect(await page.evaluate(()=>navigator.onLine)).toBe(true);
         if(process.env.STABILITY_BASELINE){await expect(page.locator('html')).toHaveClass(/app-inicializando/);await expect(page.locator('main.container')).toBeHidden();console.log('CONFIRMED bootstrap blocked by pending Firebase module:',process.env.STABILITY_BASELINE);return;}
         await expect(page.locator('main.container')).toBeVisible();await zero(page);
-        await page.locator('#abrir-ajustes').click();await expect(page.locator('#dialogo-ajustes')).toBeVisible();
+        await page.locator('[data-nav="ajustes"]').click();await expect(page.locator('#dialogo-ajustes')).toBeVisible();
         await expect(page.locator('#diagnostico-app')).toContainText('Build da interface:');
         expect(await page.locator('body').textContent()).not.toContain('SYNTHETIC SAFE IMPORT');
         expect(await stored(page,'estado:@local')).toBeNull();
@@ -418,7 +418,7 @@ test('cached PWA after logout reopens with online blackhole and explicit offline
 test('public shell stays locked and usable while the single SDK Auth observer and ready promise are delayed',async({context,page})=>{
     await context.addInitScript(()=>{window.__holdAuthBootstrap=true;});await setup(context,page);await page.goto('/');
     await expect.poll(()=>page.evaluate(()=>window.__authSubscriptions)).toBe(1);await expect(page.locator('main.container')).toBeVisible();await zero(page);
-    expect(await page.evaluate(()=>navigator.onLine)).toBe(true);await page.locator('#abrir-ajustes').click();await expect(page.locator('#diagnostico-app')).toContainText('Build da interface:');
+    expect(await page.evaluate(()=>navigator.onLine)).toBe(true);await page.locator('[data-nav="ajustes"]').click();await expect(page.locator('#diagnostico-app')).toContainText('Build da interface:');
     await page.evaluate(()=>window.__releaseAuthBootstrap());await expect(page.locator('#estado-sincronizacao')).toContainText('Entre com Google');await zero(page);expect(await page.evaluate(()=>window.__authSubscriptions)).toBe(1);
 });
 
@@ -475,12 +475,12 @@ test('native cleanup preserves a different confirmed UID in the same synthetic d
 async function keepLocal(page) {
     await openOptions(page); await page.locator('#sair-google').click(); await page.locator('#sair-keep').click();
     await expect(page.locator('#conta-sincronizacao')).toContainText('Modo local');
-    await expect(page.locator('#adicionar-receita')).toBeEnabled();
+    await expect(page.locator('#nav-adicionar')).toBeEnabled();
     await expect(page.locator('#pin-local, #dialogo-pin-local, #desbloquear-dados-locais, #bloquear-dados-locais')).toHaveCount(0);
 }
 async function unlockLocal(page) {
     // Readiness assertion only: access is automatic, with no unlock action.
-    await expect(page.locator('#conta-sincronizacao')).toContainText('Modo local'); await expect(page.locator('#adicionar-receita')).toBeEnabled(); await closeOptions(page);
+    await expect(page.locator('#conta-sincronizacao')).toContainText('Modo local'); await expect(page.locator('#nav-adicionar')).toBeEnabled(); await closeOptions(page);
 }
 
 test('automatic local access: cancelled logout leaves data and authorization unchanged', async ({ context, page, request }) => {
@@ -489,7 +489,7 @@ test('automatic local access: cancelled logout leaves data and authorization unc
     await openOptions(page); await page.locator('#sair-google').click(); await page.locator('#sair-cancel').click();
     expect(await stored(page, 'account-access:v1')).toEqual(control);
     const after = await stored(page, 'estado:' + a.uid); expect(after.dados).toEqual(before.dados); expect(after.revisao).toBeGreaterThanOrEqual(before.revisao);
-    await expect(page.locator('#conta-sincronizacao')).toContainText(a.email); await closeOptions(page); await expect(page.locator('#adicionar-receita')).toBeEnabled();
+    await expect(page.locator('#conta-sincronizacao')).toContainText(a.email); await closeOptions(page); await expect(page.locator('#nav-adicionar')).toBeEnabled();
 });
 
 test('automatic local access: A-B-A retains independent local edits without remote authority', async ({ context, page, request }) => {
@@ -499,7 +499,7 @@ test('automatic local access: A-B-A retains independent local edits without remo
     expect(await remoteRecordCount(request, a.uid)).toBe(1);
     const pending = await stored(page, 'fila:' + a.uid); await signIn(page, b); expect(JSON.stringify(await stored(page, 'estado:' + b.uid))).not.toContain('SYNTHETIC A');
     expect((await stored(page, 'fila:' + a.uid)).outbox).toEqual(pending.outbox);
-    const peer = await context.newPage(); await start(context, peer); await page.bringToFront(); await expect(page.locator('#adicionar-receita')).toBeEnabled();
+    const peer = await context.newPage(); await start(context, peer); await page.bringToFront(); await expect(page.locator('#nav-adicionar')).toBeEnabled();
     expect(JSON.stringify(await stored(page, 'estado:' + b.uid))).not.toContain('SYNTHETIC LOCAL ONLY'); await peer.close();
     await logout(page); await signIn(page, a);
     await expect.poll(async () => (await stored(page, 'fila:' + a.uid)).outbox.length).toBe(0); expect(await remoteRecordCount(request, a.uid)).toBe(2);
@@ -716,7 +716,7 @@ visibilityTest('unstable network: apparently online Firestore blackhole times ou
         await expect(page.locator('#estado-sincronizacao')).toContainText('Conexão lenta ou indisponível', { timeout: 52_000 });
         expect((await stored(page, `estado:${a.uid}`)).dados).toEqual(state);
         expect(pendingPayload(await stored(page, `fila:${a.uid}`))).toEqual(pending);
-        expect(await remoteRecordCount(request, a.uid)).toBe(0); await expect(page.locator('#adicionar-receita')).toBeEnabled();
+        expect(await remoteRecordCount(request, a.uid)).toBe(0); await expect(page.locator('#nav-adicionar')).toBeEnabled();
         background = await context.newPage(); await background.bringToFront();
         await expectNativeVisibility(page, 'hidden');
         await gate.release(); await page.bringToFront();
@@ -737,7 +737,7 @@ visibilityTest('unstable network: reload preserves exact pending edits while Fir
             events.push({ at: performance.now(), kind, ready: document.readyState, visible: document.visibilityState,
                 initializing: document.documentElement?.classList.contains('app-inicializando'),
                 dialogOpen: document.getElementById('dialogo-receita')?.open,
-                buttonDisabled: document.getElementById('adicionar-receita')?.disabled, ...extra });
+                buttonDisabled: document.getElementById('nav-adicionar')?.disabled, ...extra });
             if (events.length > 100) events.shift();
             void window.__reportReloadDialog(events.at(-1));
         };
@@ -749,7 +749,7 @@ visibilityTest('unstable network: reload preserves exact pending edits while Fir
             };
         }
         for (const type of ['pointerdown', 'pointerup', 'click']) document.addEventListener(type, event => {
-            if (event.target?.closest?.('#adicionar-receita,#dialogo-receita')) record(type, { target: event.target.id, x: event.clientX, y: event.clientY });
+            if (event.target?.closest?.('#nav-adicionar,#adicionar-escolha-receita,#dialogo-receita')) record(type, { target: event.target.id, x: event.clientX, y: event.clientY });
         }, true);
         document.addEventListener('visibilitychange', () => record('visibilitychange'));
     });
@@ -760,15 +760,15 @@ visibilityTest('unstable network: reload preserves exact pending edits while Fir
         await expect.poll(async () => (await stored(page, `fila:${a.uid}`)).outbox.length).toBe(1);
         const pendingBefore = pendingPayload(await stored(page, `fila:${a.uid}`));
         await page.reload({ waitUntil: 'domcontentloaded' }); await expect(page.locator('main.container')).toBeVisible();
-        await expect(page.locator('#adicionar-receita')).toBeEnabled(); expect(await page.evaluate(() => navigator.onLine)).toBe(true);
+        await expect(page.locator('#nav-adicionar')).toBeEnabled(); expect(await page.evaluate(() => navigator.onLine)).toBe(true);
         expect(pendingPayload(await stored(page, `fila:${a.uid}`))).toEqual(pendingBefore);
-        await closeOptions(page); await page.locator('#adicionar-receita').click();
+        await closeOptions(page); await page.locator('#nav-adicionar').click(); await page.locator('#adicionar-escolha-receita').click();
         try { await expect(page.locator('#dialogo-receita')).toBeVisible({ timeout: 3000 }); }
         catch (error) {
             diagnosticEvents.push({ kind: 'failed-dialog-state', state: await page.evaluate(() => ({
                 ready: document.readyState, visible: document.visibilityState, initializing: document.documentElement.className,
                 dialogOpen: document.getElementById('dialogo-receita').open,
-                buttonDisabled: document.getElementById('adicionar-receita').disabled,
+                buttonDisabled: document.getElementById('nav-adicionar').disabled,
                 observerCount: window.__authSubscriptions,
                 status: document.getElementById('estado-sincronizacao').textContent
             })) });

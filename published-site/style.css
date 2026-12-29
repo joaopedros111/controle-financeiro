@@ -1891,9 +1891,7 @@ dialog[open] .acoes-dialogo {
 dialog#dialogo-ajustes[open] { width: min(560px, calc(100vw - 32px)); }
 dialog#dialogo-orcamentos[open] { width: min(680px, calc(100vw - 32px)); }
 dialog#dialogo-despesa[open],
-dialog#dialogo-receita[open] { width: min(420px, calc(100vw - 28px)); }
-dialog#dialogo-calculadora[open] { width: min(380px, calc(100vw - 28px)); }
-dialog#dialogo-conflitos-sincronizacao[open] { width: min(560px, calc(100vw - 32px)); }
+dialog#dialogo-receita[open] { width: min(420px, calc(100vw - 28px)); }dialog#dialogo-conflitos-sincronizacao[open] { width: min(560px, calc(100vw - 32px)); }
 
 @media (max-width: 600px) {
     dialog[open] {
@@ -2184,18 +2182,7 @@ body .panorama-graficos .grafico-categoria-item {
     min-height: 44px;
     padding: 8px;
     margin: 0;
-}
-.resumo-cabecalho .resumo-seletor-data {
-    position: absolute;
-    top: 0;
-    left: 50px;
-    right: auto;
-    width: 44px;
-    height: 44px;
-    opacity: 0;
-    pointer-events: none;
-}
-@media (max-width: 420px) {
+}@media (max-width: 420px) {
     .periodo {
         grid-template-columns: 44px minmax(0, 1fr) 64px minmax(38px, auto) 44px;
         gap: 4px;
@@ -2203,9 +2190,7 @@ body .panorama-graficos .grafico-categoria-item {
     }
     .periodo #hoje { grid-column: 4; grid-row: 1; min-width: 38px; padding-inline: 6px; }
     .periodo #mes-proximo { grid-column: 5; grid-row: 1; }
-    .resumo-cabecalho .resumo-acoes { gap: 4px; }
-    .resumo-cabecalho .resumo-seletor-data { left: 48px; }
-}
+    .resumo-cabecalho .resumo-acoes { gap: 4px; }}
 @media (max-width: 360px) {
     .periodo {
         grid-template-columns: 44px minmax(0, 1fr) 60px 40px 44px;
@@ -2216,34 +2201,8 @@ body .panorama-graficos .grafico-categoria-item {
 }
 
 /* Seletor nativo de data: toque direto em dispositivos touchscreen. */
-.resumo-cabecalho .resumo-acoes { --resumo-ferramentas-gap: 6px; }
-.resumo-cabecalho .resumo-acoes > .resumo-seletor-data {
-    position: absolute;
-    top: 0;
-    left: calc(44px + var(--resumo-ferramentas-gap));
-    right: auto;
-    width: 44px;
-    height: 44px;
-    z-index: 2;
-    pointer-events: none;
-}
-@media (max-width: 420px) {
+.resumo-cabecalho .resumo-acoes { --resumo-ferramentas-gap: 6px; }@media (max-width: 420px) {
     .resumo-cabecalho .resumo-acoes { --resumo-ferramentas-gap: 4px; }
-}
-@media (hover: none) and (pointer: coarse) {
-    .resumo-cabecalho .resumo-acoes > .resumo-seletor-data {
-        opacity: .01;
-        pointer-events: auto;
-    }
-    .resumo-seletor-data::-webkit-calendar-picker-indicator {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        margin: 0;
-        padding: 0;
-        cursor: pointer;
-    }
 }
 
 /* Panorama compacto: categoria | barra | valor | percentual. */
@@ -2469,10 +2428,8 @@ main.container { width: min(calc(100% - 24px), 760px); }
 .periodo #mes-proximo { grid-column: 4; }
 .periodo .resumo-acoes { grid-column: 5; grid-row: 1; }
 .periodo #hoje { grid-column: 6; font-size: .8rem; box-shadow: none; }
-.periodo select { min-height: 44px; background: var(--superficie-suave); box-shadow: none; }
-.periodo .resumo-seletor-data { inset: 0; width: 44px; height: 44px; pointer-events: none; }
-.resumo-cabecalho { margin-bottom: 8px; }
-.resumo-visibilidade, .resumo-calculadora { margin: 0; }
+.periodo select { min-height: 44px; background: var(--superficie-suave); box-shadow: none; }.resumo-cabecalho { margin-bottom: 8px; }
+.resumo-visibilidade { margin: 0; }
 .resumo-visibilidade .olho-risco { display: none; }
 body.valores-ocultos .resumo-visibilidade .olho-risco { display: block; }
 .indicadores > div:nth-child(3) {
@@ -2676,54 +2633,14 @@ body .despesa, body .receita { padding-block: 4px; }
 .economia-saldo { display: block; margin-top: 6px; color: var(--texto-secundario); font-size: .75rem; }
 @media (prefers-reduced-motion: reduce) { .categorias-retratil[open] .panorama-graficos { animation: none; } .categorias-retratil > summary::after { transition: none; } }
 
-/* 1.1.20: ferramentas da Visao geral e abertura nativa do calendario no iOS PWA. */
+/* 1.1.20: ferramentas da Visao geral. */
 .resumo-cabecalho .resumo-acoes-1120 {
     display: flex;
     align-items: center;
     gap: 4px;
     margin-left: auto;
     flex: 0 0 auto;
-}
-.resumo-acoes-1120 .resumo-calendario-container {
-    position: relative;
-    display: inline-flex;
-    width: 44px;
-    height: 44px;
-    flex: 0 0 44px;
-}
-.resumo-acoes-1120 .resumo-calendario-container > .resumo-calendario {
-    width: 44px;
-    min-width: 44px;
-    height: 44px;
-    min-height: 44px;
-    margin: 0;
-}
-.resumo-acoes-1120 .resumo-calendario-container > .resumo-seletor-data {
-    position: absolute;
-    inset: 0;
-    top: 0;
-    left: 0;
-    right: auto;
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0;
-    border: 0;
-    opacity: 0;
-    z-index: 3;
-    pointer-events: none;
-}
-@media (hover: none) and (pointer: coarse) {
-    .resumo-acoes-1120 .resumo-calendario-container > .resumo-seletor-data {
-        opacity: .01;
-        pointer-events: auto;
-        -webkit-appearance: auto;
-        appearance: auto;
-    }
-}
-.resumo-acoes-1120 .resumo-calculadora,
-.resumo-acoes-1120 .resumo-visibilidade {
+}.resumo-acoes-1120 .resumo-visibilidade {
     margin: 0;
     width: 44px;
     min-width: 44px;
@@ -2816,8 +2733,7 @@ dialog .acoes-dialogo .btn {
 .btn-icone,
 .periodo .btn-icone,
 .periodo .resumo-acoes .btn-icone,
-.tema-botao,
-.resumo-calendario {
+.tema-botao {
     border-radius: var(--cf-raio-icone);
 }
 
@@ -2938,11 +2854,6 @@ dialog#dialogo-ajustes {
 .despesa-grupo,
 #lista-receitas:not(:empty) {
     border-radius: var(--cf-raio-categoria);
-}
-
-/* Botao flutuante de opcoes */
-#abrir-ajustes {
-    border-radius: 50%;
 }
 
 /* Transicao das configuracoes */
@@ -3100,7 +3011,6 @@ dialog#dialogo-ajustes {
 .resumo-acoes-1120 { flex-wrap: wrap; justify-content: flex-end; }
 #dialogo-ajustes .ajustes-secao-grupo { display: grid; gap: 8px; min-width: 0; }
 #dialogo-ajustes .ajustes-corpo { gap: 8px; }
-#abrir-ajustes { width: 60px; height: 60px; }
 #dialogo-orcamentos[open] { opacity: 1; visibility: visible; }
 @media (max-width: 360px) {
     .resumo-cabecalho .resumo-acoes-1120 { gap: 2px; }
@@ -3232,10 +3142,6 @@ body :is(.categorias-retratil > summary,.opcoes-lancamento > summary,.diagnostic
     border-radius:var(--cf-raio-indicador);
     background-image:var(--cf-glass-image);
 }
-body #abrir-ajustes {
-    background-image:var(--cf-glass-image);
-    box-shadow:var(--cf-glass-shadow),0 8px 24px color-mix(in srgb,var(--primaria) 40%,transparent);
-}
 @media (forced-colors:active) {
     body button,body .ajuste-alternancia,body .despesa[data-id],body .receita[data-id] {background-image:none;box-shadow:none;}
 }
@@ -3294,7 +3200,6 @@ body #lista-despesas :is(.despesa[data-id],.despesa-nome,.despesa-nome > *, .edi
 body #lista-despesas .despesa-nome {background-color:transparent;}
 body #lista-despesas .despesa-grupo-topo {border-radius:var(--cf-raio-categoria);}
 body .visao-geral .visao-geral-retrair {background:none;box-shadow:none;}
-body #abrir-ajustes {box-shadow:var(--cf-glass-shadow),0 8px 24px color-mix(in srgb,var(--primaria) 40%,transparent);}
 @media (forced-colors:active) {
  body :is(button,.visao-geral,.visao-geral .indicadores > div,.visao-geral .resumo-compromisso,#secao-despesas,#secao-entradas,#dialogo-ajustes .ajuste-linha) {background-image:none;box-shadow:none;}
 }
@@ -3601,11 +3506,11 @@ body .btn-icone {
 }
 body .btn-icone svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; width: 20px; height: 20px; }
 
-/* --- Topo: seletor de mês simples + olho/engrenagem --- */
+/* --- Topo: seletor de mês simples + olho (ajustes só na nav inferior) --- */
 body main.container > .periodo-protecao { background: var(--fundo); }
 body .periodo {
     display: grid;
-    grid-template-columns: 40px minmax(0, 1fr) 62px 40px auto 40px 40px;
+    grid-template-columns: 40px minmax(0, 1fr) 62px 40px auto 40px;
     gap: 2px; align-items: center;
     padding: 8px 4px; margin: 0;
     border: 0; border-radius: 0; background: transparent; box-shadow: none;
@@ -3616,7 +3521,6 @@ body .periodo #ano { grid-column: 3; }
 body .periodo #mes-proximo { grid-column: 4; }
 body .periodo #hoje { grid-column: 5; }
 body .periodo #alternar-visibilidade-resumo { grid-column: 6; }
-body .periodo #abrir-ajustes { grid-column: 7; }
 body .periodo select {
     min-height: 40px; padding: 4px 2px;
     border: 0; background: transparent; box-shadow: none;
@@ -3628,15 +3532,14 @@ body .periodo .btn-icone {
     width: 40px; min-width: 40px; height: 40px; min-height: 40px;
     border-color: transparent; background: transparent; font-size: 1.25rem;
 }
-body .periodo #alternar-visibilidade-resumo,
-body .periodo #abrir-ajustes { background: var(--superficie-suave); border-color: var(--borda); }
+body .periodo #alternar-visibilidade-resumo { background: var(--superficie-suave); border-color: var(--borda); }
 body .periodo #hoje {
     min-height: 36px; padding-inline: 10px; font-size: .78rem; font-weight: 700;
     color: var(--primaria-texto); background: var(--primaria-suave);
     border: 1px solid transparent; border-radius: 999px; box-shadow: none;
 }
 @media (max-width: 380px) {
-    body .periodo { grid-template-columns: 36px minmax(0, 1fr) 56px 36px auto 36px 36px; }
+    body .periodo { grid-template-columns: 36px minmax(0, 1fr) 56px 36px auto 36px; }
     body .periodo .btn-icone { width: 36px; min-width: 36px; height: 36px; min-height: 36px; }
     body .periodo #hoje { padding-inline: 7px; }
 }
@@ -3703,10 +3606,6 @@ body .bloco-topo { align-items: center; }
 body .bloco-titulo-retratil h2, body .bloco h2 {
     font-size: 1.02rem; font-weight: 750; letter-spacing: -.01em;
 }
-body .btn-adicionar-secao {
-    width: 40px; min-width: 40px; height: 40px; min-height: 40px;
-    padding: 0; border-radius: 50%; font-size: 1.3rem; line-height: 1;
-}
 body .despesa-grupo { border: 0; background: transparent; padding: 0; margin-top: 10px; }
 body .despesa-grupo-topo {
     display: flex; justify-content: space-between; align-items: baseline;
@@ -3757,7 +3656,7 @@ body main.container > .conteudo-rolavel {
 .nav-inferior {
     position: fixed; z-index: 30; left: 50%; transform: translateX(-50%);
     bottom: 0; width: min(100%, 760px);
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 1fr);
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: end; gap: 2px;
     padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
     background: color-mix(in srgb, var(--superficie) 92%, transparent);
@@ -3809,7 +3708,7 @@ body .adicionar-escolha-icone {
 body .escolha-despesa .adicionar-escolha-icone { color: var(--vermelho); background: var(--vermelho-suave); }
 body .escolha-receita .adicionar-escolha-icone { color: var(--verde); background: var(--verde-suave); }
 
-/* --- Diálogos, formulários, ajustes, calculadora --- */
+/* --- Diálogos, formulários, ajustes --- */
 body dialog {
     border: 1px solid var(--borda); border-radius: var(--raio-dialogo);
     background: var(--superficie); color: var(--texto);
@@ -3820,7 +3719,7 @@ body dialog h2 { font-size: 1.12rem; font-weight: 750; letter-spacing: -.01em; }
 body .campo > span, body .campo-check { color: var(--texto-secundario); font-weight: 600; }
 body .campo input, body .campo select,
 body .ajuste-controle select, body .orcamento-campo input,
-body .nova-categoria input, body .visor-calculadora {
+body .nova-categoria input {
     border: 1px solid var(--borda); border-radius: var(--raio-menor);
     background: var(--superficie-suave); color: var(--texto); box-shadow: none;
 }
@@ -3842,15 +3741,7 @@ body .ajuste-linha {
 }
 body .ajuste-linha span { color: var(--texto); }
 body .ajuste-controle.ajuste-alternancia input[type="checkbox"] { accent-color: var(--primaria); }
-body .nota { color: var(--texto-secundario); }
-body .teclas-calculadora button {
-    border: 1px solid var(--borda); border-radius: var(--raio-menor);
-    background: var(--superficie-suave); color: var(--texto); box-shadow: none;
-}
-body .teclas-calculadora .tecla-resultado {
-    background: var(--primaria); color: var(--texto-na-primaria); border-color: var(--primaria);
-}
-body .lista-categorias > li { border-bottom: 1px solid var(--borda); }
+body .nota { color: var(--texto-secundario); }body .lista-categorias > li { border-bottom: 1px solid var(--borda); }
 body .carregando-aplicativo { background: var(--fundo); color: var(--texto-secundario); }
 @media (prefers-reduced-motion: reduce) {
     body .pendente-progresso i { transition: none; }
@@ -3858,7 +3749,7 @@ body .carregando-aplicativo { background: var(--fundo); color: var(--texto-secun
 
 /* Redesign 1.2.0 — correções de especificidade sobre regras antigas */
 body main.container .periodo {
-    grid-template-columns: 40px minmax(0, 1fr) 62px 40px auto 40px 40px;
+    grid-template-columns: 40px minmax(0, 1fr) 62px 40px auto 40px;
     border: 0; background: transparent; background-image: none; box-shadow: none;
 }
 body main.container .periodo select {
@@ -3872,8 +3763,7 @@ body main.container .periodo .btn-icone {
     width: 40px; min-width: 40px; height: 40px; min-height: 40px;
     background: transparent; background-image: none; box-shadow: none;
 }
-body main.container .periodo #alternar-visibilidade-resumo,
-body main.container .periodo #abrir-ajustes {
+body main.container .periodo #alternar-visibilidade-resumo {
     width: 40px; min-width: 40px; height: 40px; min-height: 40px;
     background: var(--superficie-suave); background-image: none;
     border: 1px solid var(--borda); box-shadow: none;
@@ -3896,10 +3786,6 @@ body main.container .resumo .indicadores > .indicador-saldo {
 }
 body main.container .resumo .indicadores > .indicador-pendente { grid-column: 1 / -1; }
 body main.container .resumo .indicadores > div:nth-child(3) dd { font-size: 1.18rem; }
-body main.container .btn-adicionar-secao {
-    width: 40px; min-width: 40px; max-width: 40px; height: 40px; min-height: 40px;
-    padding: 0; flex: 0 0 40px;
-}
 body main.container .despesa-grupo {
     border: 0; background: transparent; background-image: none; box-shadow: none;
 }
@@ -3921,11 +3807,10 @@ body .nav-inferior .nav-item {
 body .nav-inferior .nav-item.ativo { color: var(--primaria-texto); }
 @media (max-width: 420px) {
     body main.container .periodo {
-        grid-template-columns: 36px minmax(0, 1fr) 56px 36px auto 36px 36px; gap: 2px;
+        grid-template-columns: 36px minmax(0, 1fr) 56px 36px auto 36px; gap: 2px;
     }
     body main.container .periodo .btn-icone,
-    body main.container .periodo #alternar-visibilidade-resumo,
-    body main.container .periodo #abrir-ajustes {
+    body main.container .periodo #alternar-visibilidade-resumo {
         width: 36px; min-width: 36px; height: 36px; min-height: 36px;
     }
     body main.container .periodo #mes, body main.container .periodo #ano { font-size: .92rem; }
@@ -3956,3 +3841,50 @@ body main.container :is(#secao-despesas, #secao-entradas) {
 }
 body #lista-despesas .despesa-grupo-topo { border-radius: 0; background-image: none; box-shadow: none; }
 body .visao-geral .indicadores > div { background-image: none; box-shadow: none; }
+
+/* --- 1.2.1: entradas sem moldura dupla; itens alinhados às seções --- */
+body main.container #lista-receitas:not(:empty) {
+    border: 0; background: transparent; background-image: none; box-shadow: none;
+    border-radius: 0; padding: 0; gap: 8px; overflow: visible;
+}
+body main.container .despesa-grupo-itens {
+    padding: 0; display: grid; gap: 8px;
+}
+body .nav-adicionar:disabled {
+    opacity: .45; cursor: not-allowed; box-shadow: none;
+}
+
+/* --- 1.2.1: auditoria visual --- */
+body main.container .despesa-grupo-topo {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center; gap: 4px 10px;
+}
+body main.container .despesa-grupo-categoria {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+body main.container .despesa-grupo-total { white-space: nowrap; font-size: .8rem; }
+body .nav-item { font-size: .68rem; letter-spacing: -.01em; }
+body main.container #taxa-economia {
+    max-width: 100%; overflow-wrap: anywhere; white-space: normal;
+}
+@media (max-width: 380px) {
+    body main.container .periodo #mes, body main.container .periodo #ano { font-size: .8rem; }
+    body main.container .despesa-grupo-categoria { letter-spacing: .04em; }
+    body main.container .despesa-grupo-total { font-size: .72rem; }
+}
+
+/* --- 1.2.1: simplificação (sem Visão geral/Lançamentos/Categorias, pendente enxuto) --- */
+body .indicadores > .indicador-pendente[hidden] { display: none; }
+body .indicador-pendente.tudo-pago dd { color: var(--verde); font-size: 1rem; }
+body .indicador-pendente.tudo-pago .pendente-progresso,
+body .indicador-pendente.tudo-pago .pendente-progresso-texto { display: none; }
+body .despesa-grupo-total.excedido { color: var(--vermelho); font-weight: 750; }
+body .despesa-orcamento { padding: 2px 2px 4px; }
+body #dialogo-ajustes .tema-botao {
+    min-width: 132px; min-height: 40px; padding-inline: 14px;
+    font-size: .9rem; font-weight: 700; border-radius: 999px;
+}
+body #dialogo-ajustes .tema-linha {
+    display: flex; flex-direction: row; align-items: center;
+    justify-content: space-between; gap: 12px;
+}

@@ -61,7 +61,7 @@ test('all supported widths and languages keep the page and settings controls ins
         await page.setViewportSize(viewport);
         await expectResponsive(page, `${viewport.name}: main page`);
         for (const language of languages) {
-            await page.locator('#abrir-ajustes').click();
+            await page.locator('[data-nav="ajustes"]').click();
             await page.locator('#idioma-interface').selectOption(language);
             await expect(page.locator('#exportar-historico-recuperacao')).toHaveText({
                 'pt-BR': 'Baixar histórico', en: 'Download history', es: 'Descargar historial',
@@ -81,11 +81,11 @@ test('all supported widths and languages keep the page and settings controls ins
 test('dialogs, long financial content, long categories and messages remain usable on narrow and landscape screens', async ({ context, page }) => { test.setTimeout(240000);
     await prepare(context, page);
     await page.setViewportSize({ width: 320, height: 568 });
-    await page.locator('#adicionar-receita').click();
+    await page.locator('#nav-adicionar').click(); await page.locator('#adicionar-escolha-receita').click();
     await page.locator('#receita-nome').fill('Receita internacional com um nome propositalmente muito longo para a linha');
     await page.locator('#receita-valor').fill('999999999.99');
     await page.locator('#form-receita button[type="submit"]').click();
-    await page.locator('#adicionar-despesa').click();
+    await page.locator('#nav-adicionar').click(); await page.locator('#adicionar-escolha-despesa').click();
     await page.locator('#despesa-nome').fill('Despesa doméstica com um nome propositalmente muito longo para a linha');
     await page.locator('#despesa-valor').fill('888888888.88');
     await page.locator('#opcoes-despesa summary').click();
@@ -105,7 +105,7 @@ test('dialogs, long financial content, long categories and messages remain usabl
 
     for (const viewport of viewports) {
         await page.setViewportSize(viewport);
-        await page.locator('#abrir-ajustes').click();
+        await page.locator('[data-nav="ajustes"]').click();
         await page.locator('#idioma-interface').selectOption('de');
         await expectResponsive(page, `${viewport.name}: long German settings`);
         await page.locator('#abrir-categorias-orcamento').click();
@@ -122,15 +122,12 @@ test('dialogs, long financial content, long categories and messages remain usabl
         await page.locator('[data-orcamento-voltar]').click();
         await page.locator('#fechar-ajustes').click();
 
-        await page.locator('#adicionar-receita').click();
+        await page.locator('#nav-adicionar').click(); await page.locator('#adicionar-escolha-receita').click();
         await expectResponsive(page, `${viewport.name}: income dialog`);
         await page.locator('#cancelar-receita').click();
-        await page.locator('#adicionar-despesa').click();
+        await page.locator('#nav-adicionar').click(); await page.locator('#adicionar-escolha-despesa').click();
         await expectResponsive(page, `${viewport.name}: expense dialog`);
         await page.locator('#cancelar-despesa').click();
-        await page.locator('#abrir-calculadora').click();
-        await expectResponsive(page, `${viewport.name}: calculator dialog`);
-        await page.locator('#fechar-calculadora').click();
         const expensesToggle = page.locator('[aria-controls="conteudo-despesas"]');
         if (await expensesToggle.getAttribute('aria-expanded') === 'false') await expensesToggle.click();
         await page.locator('.editar-despesa').first().click();

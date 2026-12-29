@@ -49,7 +49,7 @@ async function audit(page) {
 }
 
 for (const theme of official) {
-    test(`${theme}: cards, settings, forms, budgets and calculator share the theme across viewports`, async ({ context, page }, testInfo) => {
+    test(`${theme}: cards, settings, forms and budgets share the theme across viewports`, async ({ context, page }, testInfo) => {
         test.setTimeout(90_000);
         await prepare(context, page, theme);
         await expect(page.locator('html')).toHaveAttribute('data-tema', theme);
@@ -58,7 +58,7 @@ for (const theme of official) {
             await page.setViewportSize({ width, height: 896 });
             await audit(page);
             if ([375, 390, 1280].includes(width)) await page.screenshot({ path: testInfo.outputPath(`${theme}-${width}.png`), fullPage: true, animations: 'disabled' });
-            await page.locator('#abrir-ajustes').click();
+            await page.locator('[data-nav="ajustes"]').click();
             await audit(page);
             if (width === 375) await page.locator('#dialogo-ajustes').screenshot({ path: testInfo.outputPath(`${theme}-settings.png`), animations: 'disabled' });
             await page.locator('#abrir-categorias-orcamento').click();
@@ -68,10 +68,11 @@ for (const theme of official) {
             await audit(page);
             await page.locator('[data-orcamento-voltar]').click();
             await page.locator('#fechar-ajustes').click();
-            for (const opener of ['#adicionar-receita', '#adicionar-despesa', '#abrir-calculadora']) {
+            for (const opener of ['#adicionar-escolha-receita', '#adicionar-escolha-despesa']) {
+                await page.locator('#nav-adicionar').click();
                 await page.locator(opener).click();
                 await audit(page);
-                if (opener === '#adicionar-receita') {
+                if (opener === '#adicionar-escolha-receita') {
                     await page.locator('#receita-nome').focus();
                     await page.keyboard.press('Tab');
                     await page.keyboard.press('Shift+Tab');
@@ -94,6 +95,7 @@ test('four-theme selection persists across reloads without changing financial ou
     await prepare(context, page);
     const totals = () => page.locator('#total-receitas, #total-despesas, #saldo-valor, #valor-pendente, #taxa-economia').allTextContents();
     const before = await totals();
+    await page.locator('[data-nav="ajustes"]').click();
     const seen = new Set();
     for (const theme of [...official, 'claro']) {
         if (theme !== 'claro' || seen.size) await page.locator('#alternar-tema').click();
@@ -116,6 +118,7 @@ test('four-theme selection persists across reloads without changing financial ou
             transaction.oncomplete = () => db.close();
         };
     }))).toBe('rosa');
+    await page.locator('#fechar-ajustes').click();
     await page.reload();
     await expect(page.locator('html')).not.toHaveClass(/app-inicializando/);
     await expect(page.locator('html')).toHaveAttribute('data-tema', 'rosa');

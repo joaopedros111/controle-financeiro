@@ -24,7 +24,7 @@ async function prepare(context, page, email) {
         void page.evaluate(text => window.syncDialogs.push(text), dialog.message()).catch(() => {}); void dialog.dismiss();
     });
     await page.goto('/');
-    await page.locator('#abrir-ajustes').click();
+    await page.locator('[data-nav="ajustes"]').click();
     await expect(page.locator('#entrar-google')).toBeEnabled(); await page.locator('#entrar-google').click();
     await expect(page.locator('#conta-sincronizacao')).toContainText(email);
     await expect(page.locator('#estado-sincronizacao')).toHaveText('Sincronizado');
@@ -40,7 +40,7 @@ async function pair({ context, page, request }, info) {
     await prepare(otherContext, other, email); return { user, uid: user.localId, other, otherContext };
 }
 async function importFile(page, backup) {
-    await page.locator('#abrir-ajustes').click();
+    await page.locator('[data-nav="ajustes"]').click();
     await page.locator('#arquivo-backup').setInputFiles({ name: 'synthetic-backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
     await page.locator('#fechar-ajustes').click();
 }
