@@ -1,17 +1,17 @@
-import { migrarFonteDaConta } from './account-local-migration.js?_release=1.1.43';
-import { BarreiraPersistencia } from './update-persistence-barrier.js?_release=1.1.43';
-import { AccountDataPolicy, ACCOUNT_NOTICE_KEY } from './account-data-policy.js?_release=1.1.43';
-import { criarRecuperacaoFinanceira, storage as storagePadrao, capturarDependenciasAplicacao } from "./storage.js?_release=1.1.43";
-import { abrirPersistenciaFinanceira } from "./indexeddb-persistence.js?_release=1.1.43";
-import { ServicoFinanceiroAtomico } from "./financial-atomic-service.js?_release=1.1.43";
-import { CATEGORIAS_PADRAO, CATEGORIA_FIXA, normalizarEstado as normalizarEstadoCore, normalizarValorMonetario, mesFinanceiroValido, validarBackup, validarTotaisMonetarios, migrarDadosLegados, calcularExpressao, somarCentavos, gerarCsv, agruparDespesasPorCategoria, agruparLancamentosComOrcamento, renomearCategoriaOrcamentos, removerCategoriaOrcamentos, criarSerieReceitas, listarReceitasDaSerie, editarReceita, excluirReceita } from "./finance-core.js?_release=1.1.43";
-import { apresentarValorFinanceiro, calcularEspacamentosDensidade, normalizarPreferenciasMenu, resolverTelaInicial } from "./preferences.js?_release=1.1.43";
-import { criarConfirmacaoAtualizacao, criarVerificadorAutomatico, instalarAtualizacao, lerVersaoControlador, lerVersaoInstalada, lerVersaoPublicada, validarVersaoAplicacao, verificarComConfirmacao, lerVersaoAguardando, atualizarComPersistencia, TIMEOUT_INSTALACAO_SERVICE_WORKER_MS, TIMEOUT_FLUXO_ATUALIZACAO_MS } from "./update-manager.js?_release=1.1.43";
-import { aplicarIdioma, formatarMoeda as formatarMoedaLocalizada, LOCALES, textoTraduzido } from "./localization.js?_release=1.1.43";
-import { firebaseConfig, firebaseConfigurado } from "./firebase-config.js?_release=1.1.43";
-import { RecordsV2Sync } from "./records-v2-sync.js?_release=1.1.43";
-import { captureRejectedLocalEdit } from "./automatic-sync-policy.js?_release=1.1.43";
-import { chaveLocalConta, operationId, recordsEquivalent, readSyncMetadata, financialStatesEquivalent } from "./sync-core.js?_release=1.1.43";
+import { migrarFonteDaConta } from './account-local-migration.js?_release=1.1.44';
+import { BarreiraPersistencia } from './update-persistence-barrier.js?_release=1.1.44';
+import { AccountDataPolicy, ACCOUNT_NOTICE_KEY } from './account-data-policy.js?_release=1.1.44';
+import { criarRecuperacaoFinanceira, storage as storagePadrao, capturarDependenciasAplicacao } from "./storage.js?_release=1.1.44";
+import { abrirPersistenciaFinanceira } from "./indexeddb-persistence.js?_release=1.1.44";
+import { ServicoFinanceiroAtomico } from "./financial-atomic-service.js?_release=1.1.44";
+import { CATEGORIAS_PADRAO, CATEGORIA_FIXA, normalizarEstado as normalizarEstadoCore, normalizarValorMonetario, mesFinanceiroValido, validarBackup, validarTotaisMonetarios, migrarDadosLegados, calcularExpressao, somarCentavos, gerarCsv, agruparLancamentosComOrcamento, renomearCategoriaOrcamentos, removerCategoriaOrcamentos, criarSerieReceitas, listarReceitasDaSerie, editarReceita, excluirReceita } from "./finance-core.js?_release=1.1.44";
+import { apresentarValorFinanceiro, calcularEspacamentosDensidade, normalizarPreferenciasMenu, resolverTelaInicial } from "./preferences.js?_release=1.1.44";
+import { criarConfirmacaoAtualizacao, criarVerificadorAutomatico, instalarAtualizacao, lerVersaoControlador, lerVersaoInstalada, lerVersaoPublicada, validarVersaoAplicacao, verificarComConfirmacao, lerVersaoAguardando, atualizarComPersistencia, TIMEOUT_INSTALACAO_SERVICE_WORKER_MS, TIMEOUT_FLUXO_ATUALIZACAO_MS } from "./update-manager.js?_release=1.1.44";
+import { aplicarIdioma, formatarMoeda as formatarMoedaLocalizada, LOCALES, textoTraduzido } from "./localization.js?_release=1.1.44";
+import { firebaseConfig, firebaseConfigurado } from "./firebase-config.js?_release=1.1.44";
+import { RecordsV2Sync } from "./records-v2-sync.js?_release=1.1.44";
+import { captureRejectedLocalEdit } from "./automatic-sync-policy.js?_release=1.1.44";
+import { chaveLocalConta, operationId, recordsEquivalent, readSyncMetadata, financialStatesEquivalent } from "./sync-core.js?_release=1.1.44";
 
 // Sincronização recordsV2: único caminho desde a 1.1.43, sem flag.
 const barreiraPersistencia = new BarreiraPersistencia();
@@ -97,7 +97,6 @@ const ui = {
     moedaInterface: $("moeda-interface"),
     densidadeInterface: $("densidade-interface"),
     valorDensidadeInterface: $("valor-densidade-interface"),
-    mostrarGraficos: $("mostrar-graficos"),
     mostrarResumo: $("mostrar-resumo-mes"),
     mostrarDespesas: $("mostrar-despesas-mes"),
     mostrarEntradas: $("mostrar-entradas"),
@@ -130,13 +129,6 @@ const ui = {
     saldoValor: $("saldo-valor"),
     alternarVisibilidadeResumo: $("alternar-visibilidade-resumo"),
 
-    barra: $("barra"),
-
-    barraPago: $("barra-pago"),
-
-    barraPendente: $("barra-pendente"),
-
-    textoComprometido: $("texto-comprometido"),
 
     totalReceitas: $("total-receitas"),
 
@@ -1058,7 +1050,7 @@ function animarContadoresResumo(totais) {
 
 function animarTrocaMes(direcao) {
     if (!efeitoPermitido("mes") || document.querySelector("main.month-sliding")) return;
-    for (const elemento of document.querySelectorAll(".resumo .indicadores, .grafico-bloco .grafico-categorias-conteudo")) {
+    for (const elemento of document.querySelectorAll(".resumo .indicadores")) {
         if (typeof elemento.animate !== "function") continue;
         elemento.animate([
             { opacity: .72, transform: "translate3d(" + (direcao * 12) + "px, 0, 0)" },
@@ -1080,7 +1072,7 @@ function destacarLancamentosNovos(container, seletor, idsAnteriores) {
 
 function iniciarCartoes3D() {
     if (!ponteiroComMouse) return;
-    for (const cartao of document.querySelectorAll(".resumo, .grafico-bloco")) {
+    for (const cartao of document.querySelectorAll(".resumo")) {
         let quadro = 0;
         let rotacaoX = 0;
         let rotacaoY = 0;
@@ -1497,13 +1489,6 @@ function renderDespesas() {
 
 
 
-function corDaCategoria(nome) {
-
-    const indice = Math.max(0, estado.categorias.indexOf(nome));
-
-    return "var(--categoria-" + (indice % 12 + 1) + ")";
-
-}
 
 
 
@@ -1602,7 +1587,6 @@ function atualizarResumo(persistir = true) {
     }
     const receita = receitaCentavos / 100;
     const despesa = despesaCentavos / 100;
-    const pago = pagoCentavos / 100;
     const pendente = (despesaCentavos - pagoCentavos) / 100;
     const saldo = (receitaCentavos - despesaCentavos) / 100;
 
@@ -1628,64 +1612,6 @@ function atualizarResumo(persistir = true) {
 
     renderIndicadoresPanorama(receitaCentavos, despesaCentavos);
 
-    // Barra de comprometimento
-
-    const pctDespesa = receita > 0 ? (despesa / receita) * 100 : 0;
-
-    const baseBarra = Math.max(receita, despesa);
-    const pctPago = baseBarra > 0 ? (pago / baseBarra) * 100 : 0;
-
-    const pctPendente = baseBarra > 0
-
-        ? (pendente / baseBarra) * 100
-
-        : 0;
-
-
-
-    ui.barraPago.style.width = pctPago + "%";
-
-    ui.barraPendente.style.width = pctPendente + "%";
-
-    ui.barra.setAttribute("role", "img");
-    ui.barra.setAttribute("data-i18n-preserve-aria", "");
-    ui.barra.setAttribute("aria-label", textoTraduzido("Pago") + ": " + formatarMoeda(pago)
-        + "; " + textoTraduzido("Pendente no mês") + ": " + formatarMoeda(pendente));
-
-
-
-    ui.barra.classList.toggle("atencao", pctDespesa >= 80 && pctDespesa < 100);
-
-    ui.barra.classList.toggle("estourou", despesa > receita && despesa > 0);
-
-    ui.textoComprometido.classList.toggle("alerta", despesa > receita && receita > 0);
-
-
-
-    if (receita <= 0) {
-
-        ui.textoComprometido.textContent = despesa > 0
-
-            ? "Adicione suas entradas para ver quanto da renda está comprometido."
-
-            : "Adicione entradas e despesas para acompanhar o mês.";
-
-    } else if (despesa > receita) {
-
-        ui.textoComprometido.textContent =
-
-            "Você gastou " + formatarPercentual(pctDespesa) + " da renda: as despesas passaram das entradas.";
-
-    } else {
-
-        ui.textoComprometido.textContent =
-
-            formatarPercentual(pctDespesa) + " da renda comprometida";
-
-    }
-
-
-
     // Linhas de total
 
     ui.totalReceitasLista.textContent = formatarMoeda(receita);
@@ -1694,7 +1620,6 @@ function atualizarResumo(persistir = true) {
 
     ui.totalValor.textContent = formatarMoeda(pendente);
 
-    renderGraficoCategorias();
 
     atualizarDiagnostico();
 
@@ -1719,42 +1644,6 @@ function renderIndicadoresPanorama(receita, despesa) {
         month: "long", year: "numeric"
     }).format(anterior);
     return { variacao: apresentar(variacao, "Não calculável: mês anterior sem despesas"), periodo: comparacaoPeriodo };
-}
-
-function renderGraficoCategorias() {
-    const legenda = $("legenda-grafico-categorias");
-    if (!legenda) return;
-
-    const itens = agruparDespesasPorCategoria(obterMes().despesas)
-        .sort((a, b) => a[0].localeCompare(b[0], LOCALES[idiomaAtual] || "pt-BR"));
-    const total = somarCentavos(itens.map(([, valor]) => valor)) / 100;
-    const rotuloMes = new Intl.DateTimeFormat(LOCALES[idiomaAtual] || "pt-BR", {
-        month: "long",
-        year: "numeric"
-    }).format(new Date(periodo.ano, periodo.mes - 1, 1));
-    $("periodo-grafico-categorias").textContent = rotuloMes;
-    $("vazio-grafico-categorias").hidden = itens.length > 0;
-
-    legenda.replaceChildren(...itens.map(([nome, valor]) => {
-        const percentual = total > 0 ? (valor / total) * 100 : 0;
-        const cor = criarEl("span", { class: "grafico-categoria-cor", "aria-hidden": "true" });
-        cor.style.background = corDaCategoria(nome);
-        const trilho = criarEl("span", { class: "categoria-trilho", "aria-hidden": "true" });
-        const barra = criarEl("span", { class: "categoria-barra" });
-        barra.style.width = percentual + "%";
-        barra.style.background = corDaCategoria(nome);
-        if (animacaoMesAtiva && efeitoPermitido("barras") && itens.length <= 24) barra.classList.add("efeito-barra-crescer");
-        trilho.append(barra);
-        return criarEl("li", { class: "grafico-categoria-item" }, [
-            criarEl("span", { class: "grafico-categoria-nome" }, [cor, criarEl("span", { text: nome, title: nome })]),
-            criarEl("span", { class: "grafico-categoria-medida" }, [
-                trilho, criarEl("strong", { class: "grafico-categoria-valor", text: formatarMoeda(valor) })
-            ]),
-            criarEl("small", { class: "grafico-categoria-percentual", text: valoresOcultos ? "••••" : formatarPercentual(percentual) })
-        ]);
-    }));
-
-
 }
 
 function renderTudo(persistir = true) {
@@ -3858,7 +3747,6 @@ function aplicarPreferenciasVisuais() {
     Object.entries(espacamentos).forEach(([variavel, valor]) => {
         document.body.style.setProperty(variavel, valor);
     });
-    document.body.classList.toggle("graficos-ocultos", !preferenciasMenu.mostrarGraficos);
 }
 function aplicarVisibilidadeSecoes() {
     document.querySelector(".resumo").hidden = !preferenciasMenu.mostrarResumo;
@@ -3882,8 +3770,7 @@ function abrirSecaoInicial() {
     const tela = telaSolicitada === "lancamentos" && !lancamentosVisiveis ? "resumo" : telaSolicitada;
     const alvos = {
         resumo: document.querySelector(".resumo"),
-        lancamentos: document.querySelector(preferenciasMenu.mostrarDespesas ? "#titulo-despesas" : "#titulo-receitas")?.closest(".bloco"),
-        graficos: document.querySelector(".grafico-bloco")
+        lancamentos: document.querySelector(preferenciasMenu.mostrarDespesas ? "#titulo-despesas" : "#titulo-receitas")?.closest(".bloco")
     };
     if (tela === "lancamentos") {
         const tiposVisiveis = [
@@ -3899,7 +3786,7 @@ function abrirSecaoInicial() {
     return tela;
 }
 function registrarUltimaTela(tela) {
-    if (!rastreamentoTelaAtivo || !["resumo", "lancamentos", "graficos"].includes(tela)
+    if (!rastreamentoTelaAtivo || !["resumo", "lancamentos"].includes(tela)
         || preferenciasMenu.ultimaTelaUtilizada === tela) return;
     preferenciasMenu.ultimaTelaUtilizada = tela;
     salvarPreferenciasMenu();
@@ -3907,7 +3794,6 @@ function registrarUltimaTela(tela) {
 function detectarTelaVisivel() {
     const secoes = [
         [document.querySelector(".resumo"), "resumo"],
-        [document.querySelector(".grafico-bloco"), "graficos"],
         [document.querySelector("#titulo-despesas")?.closest(".bloco"), "lancamentos"],
         [document.querySelector("#titulo-receitas")?.closest(".bloco"), "lancamentos"]
     ];
@@ -3926,7 +3812,6 @@ function aplicarPreferenciasMenu() {
     document.body.dataset.posicaoMenu = preferenciasMenu.posicao;
     document.documentElement.style.setProperty("--menu-transparencia", (100 - preferenciasMenu.transparencia) + "%");
     document.documentElement.style.setProperty("--menu-tamanho", preferenciasMenu.tamanhoBotao + "px");
-    ui.mostrarGraficos.checked = preferenciasMenu.mostrarGraficos;
     ui.mostrarResumo.checked = preferenciasMenu.mostrarResumo;
     ui.mostrarDespesas.checked = preferenciasMenu.mostrarDespesas;
     ui.mostrarEntradas.checked = preferenciasMenu.mostrarEntradas;
@@ -3946,7 +3831,6 @@ function aplicarPreferenciasMenu() {
     }
 }
 aplicarPreferenciasMenu();
-ui.mostrarGraficos.addEventListener("change", () => { preferenciasMenu.mostrarGraficos = ui.mostrarGraficos.checked; aplicarPreferenciasVisuais(); salvarPreferenciasMenu(); });
 ui.mostrarResumo.addEventListener("change", () => {
     preferenciasMenu.mostrarResumo = ui.mostrarResumo.checked;
     aplicarVisibilidadeSecoes();

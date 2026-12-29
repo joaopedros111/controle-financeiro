@@ -25,7 +25,7 @@ async function layoutProblems(page) {
             const style = getComputedStyle(element), rect = element.getBoundingClientRect();
             return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
         };
-        const selectors = 'button, input, select, output, .nota, .nome-receita, .nome-despesa, .despesa-grupo-categoria, .texto-dialogo, .grafico-rosca-centro strong, .grafico-categoria-nome > span:last-child';
+        const selectors = 'button, input, select, output, .nota, .nome-receita, .nome-despesa, .despesa-grupo-categoria, .texto-dialogo';
         const outside = [...document.querySelectorAll(selectors)].filter(visible).flatMap(element => {
             const rect = element.getBoundingClientRect();
             return rect.left < -1 || rect.right > innerWidth + 1
@@ -34,13 +34,7 @@ async function layoutProblems(page) {
         const clippedButtons = [...document.querySelectorAll('button')].filter(visible).flatMap(button =>
             button.scrollWidth > button.clientWidth + 1 || button.scrollHeight > button.clientHeight + 1
                 ? [`${button.id || button.className}: ${button.clientWidth}x${button.clientHeight}/${button.scrollWidth}x${button.scrollHeight}`] : []);
-        // O nome da categoria na legenda panorama corta com reticências por
-        // desenho do app publicado (ellipsis/nowrap, com title); a largura
-        // varia com a fonte, então não é defeito de layout. O valor no
-        // centro da rosca continua conferido.
-        const clippedText = [...document.querySelectorAll('.grafico-rosca-centro strong')]
-            .filter(visible).flatMap(element => element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1
-                ? [`${element.className || element.tagName}: ${element.clientWidth}x${element.clientHeight}/${element.scrollWidth}x${element.scrollHeight}`] : []);
+        const clippedText = [];
         const dialog = document.querySelector('dialog[open]');
         const dialogRect = dialog?.getBoundingClientRect();
         return {
@@ -114,7 +108,6 @@ test('dialogs, long financial content, long categories and messages remain usabl
         await page.locator('#abrir-ajustes').click();
         await page.locator('#idioma-interface').selectOption('de');
         await expectResponsive(page, `${viewport.name}: long German settings`);
-        await page.locator('#fechar-ajustes').click();
         await page.locator('#abrir-categorias-orcamento').click();
         if (viewport.width === 320) {
             await page.locator('#nova-categoria').fill('Sehr lange Kategorie für Haushaltsausgaben');
@@ -127,6 +120,7 @@ test('dialogs, long financial content, long categories and messages remain usabl
         await page.locator('#abrir-limites-orcamento').click();
         await expectResponsive(page, `${viewport.name}: budgets dialog`);
         await page.locator('[data-orcamento-voltar]').click();
+        await page.locator('#fechar-ajustes').click();
 
         await page.locator('#adicionar-receita').click();
         await expectResponsive(page, `${viewport.name}: income dialog`);

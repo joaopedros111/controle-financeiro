@@ -22,9 +22,9 @@
 // que já existem no servidor vencem a cópia local divergente e só os
 // ausentes são criados (com updatedAtMs mínimo, para nunca vencer uma
 // edição real de outro aparelho). Divergência não bloqueia a sincronização.
-import { registrosFinanceiros, recordEntityKey, recordsEquivalent, validConflictRecord, validSyncIdentity, chaveLocalConta } from './sync-core.js?_release=1.1.43';
-import { normalizarEstado, validarBackup, validarTotaisMonetarios } from './finance-core.js?_release=1.1.43';
-import { financeSettings, prepareGenerationRestore, transientSyncError } from './automatic-sync-policy.js?_release=1.1.43';
+import { registrosFinanceiros, recordEntityKey, recordsEquivalent, validConflictRecord, validSyncIdentity, chaveLocalConta } from './sync-core.js?_release=1.1.44';
+import { normalizarEstado, validarBackup, validarTotaisMonetarios } from './finance-core.js?_release=1.1.44';
+import { financeSettings, prepareGenerationRestore, transientSyncError } from './automatic-sync-policy.js?_release=1.1.44';
 
 const error = (code, message) => Object.assign(new Error(message), { code });
 const copy = value => structuredClone(value);

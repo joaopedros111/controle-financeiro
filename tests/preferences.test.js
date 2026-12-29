@@ -18,7 +18,7 @@ test('preferências inválidas mantêm defaults e densidade fixa ignora valores 
     assert.equal(preferencia.telaInicial, "resumo");
     assert.equal(preferencia.ultimoPeriodo, null);
     assert.equal(preferencia.escopoCsv, "mes");
-    assert.equal(preferencia.mostrarGraficos, false);
+    assert.equal(preferencia.mostrarGraficos, undefined);
     assert.equal(preferencia.ocultarAoIniciar, true);
     }
     { // Cenário: densidade fixa ignora valores antigos
@@ -73,8 +73,8 @@ test('seções visíveis por padrão e visibilidade independente persiste', () =
     assert.equal(restauradas.mostrarDespesas, true);
     assert.equal(restauradas.mostrarEntradas, false);
     assert.equal(restauradas.densidade, 0);
-    assert.equal(restauradas.mostrarGraficos, false);
-    assert.equal(restauradas.telaInicial, "graficos");
+    assert.equal(restauradas.mostrarGraficos, undefined);
+    assert.equal(restauradas.telaInicial, "resumo");
     assert.deepEqual(
         normalizarPreferenciasMenu({ mostrarPlanejamento: false, mostrarResumo: false }),
         { ...normalizarPreferenciasMenu({}), mostrarPlanejamento: false, mostrarResumo: false }
@@ -106,7 +106,7 @@ test('tela inicial inválida, última tela e nomes antigos resolvem com fallback
     { // Cenário: tela inicial ausente ou inválida usa o resumo do mês
     assert.equal(normalizarPreferenciasMenu(null).telaInicial, "resumo");
     assert.equal(normalizarPreferenciasMenu({ telaInicial: "invalida" }).telaInicial, "resumo");
-    assert.equal(normalizarPreferenciasMenu({ telaInicial: "graficos" }).telaInicial, "graficos");
+    assert.equal(normalizarPreferenciasMenu({ telaInicial: "graficos" }).telaInicial, "resumo");
     }
     { // Cenário: tela inicial e última seção válida persistem e são restauradas
     const dados = new Map();
@@ -124,7 +124,7 @@ test('tela inicial inválida, última tela e nomes antigos resolvem com fallback
 
     const restauradas = normalizarPreferenciasMenu(criarArmazenamento(local).lerJson(chave));
     assert.equal(restauradas.telaInicial, "ultimo");
-    assert.equal(resolverTelaInicial(restauradas), "graficos");
+    assert.equal(resolverTelaInicial(restauradas), "resumo");
     }
     { // Cenário: modo última tela só restaura seções permitidas e usa resumo como fallback
     assert.equal(resolverTelaInicial(normalizarPreferenciasMenu({
@@ -177,16 +177,16 @@ test("preferências existentes permanecem intactas ao normalizar a tela inicial"
 
         const depois = normalizarPreferenciasMenu(criarArmazenamento(local).lerJson(chave));
         assert.equal(depois.densidade, 0);
-        assert.equal(depois.mostrarGraficos, false);
+        assert.equal(depois.mostrarGraficos, undefined);
         assert.equal(depois.ocultarAoIniciar, true);
-        assert.equal(depois.telaInicial, "graficos");
+        assert.equal(depois.telaInicial, "resumo");
         assert.equal(depois.ultimaVerificacao, "16/10/2026 16:00:00");
         assert.equal(depois.resultadoVerificacao, "Atualização disponível: 1.0.0 → 1.1.0.");
         assert.equal(depois.versaoPublicada, "1.1.0");
     }
     assert.equal(preferencias.ocultarAoIniciar, true);
     assert.equal(preferencias.densidade, 0);
-    assert.equal(preferencias.mostrarGraficos, false);
+    assert.equal(preferencias.mostrarGraficos, undefined);
     assert.equal(preferencias.referenciaMes, "ultimo");
     assert.equal(preferencias.ultimoPeriodo, "2026-09");
     assert.equal(preferencias.escopoCsv, "todos");
@@ -220,7 +220,7 @@ test('ocultar e revelar não expõe valor e preferência de início oculto persi
     const recarregado = normalizarPreferenciasMenu(criarArmazenamento(local).lerJson(chave));
     assert.equal(recarregado.ocultarAoIniciar, true);
     assert.equal(recarregado.densidade, 0);
-    assert.equal(recarregado.mostrarGraficos, false);
+    assert.equal(recarregado.mostrarGraficos, undefined);
     assert.equal(recarregado.referenciaMes, "ultimo");
     assert.equal(recarregado.ultimoPeriodo, "2026-09");
     }
