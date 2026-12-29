@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { relative, sep } from "node:path";
@@ -232,4 +233,24 @@ test("estado financeiro não é salvo automaticamente após leitura inválida", 
     assert.match(app, /if \(recuperacaoFinanceira\.protegido\) return/);
     assert.match(app, /recuperacaoFinanceira\.restaurar\(\{/);
     assert.match(storage, /dadosProtegidos\.has\(chave\) && !substituirProtegido/);
+});
+
+test("mapa de integridade do Service Worker publicado confere com os arquivos do release", async () => {
+    // Regressão 1.1.44: o mapa foi calculado antes de um ajuste final em três
+    // arquivos; o install do worker novo falhava na validação de hash e o
+    // PWA/navegador ficava preso na versão antiga.
+    const sw = await read("published-site/sw.js");
+    const mapa = sw.match(/const INTEGRIDADE_RELEASE = (\{[^\n]+\});/);
+    assert.ok(mapa, "mapa INTEGRIDADE_RELEASE ausente no sw.js publicado");
+    const integridade = JSON.parse(mapa[1]);
+    for (const [arquivo, esperado] of Object.entries(integridade)) {
+        const caminho = "published-site/" + (arquivo === "./" ? "index.html" : arquivo.slice(2));
+        const conteudo = await readFile(new URL(caminho, root));
+        assert.equal(conteudo.length, esperado.bytes, `${arquivo}: tamanho diverge do mapa de integridade`);
+        assert.equal(
+            createHash("sha256").update(conteudo).digest("hex"),
+            esperado.sha256,
+            `${arquivo}: hash diverge do mapa de integridade`
+        );
+    }
 });

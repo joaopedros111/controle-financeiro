@@ -1,17 +1,17 @@
-import { migrarFonteDaConta } from './account-local-migration.js?_release=1.1.44';
-import { BarreiraPersistencia } from './update-persistence-barrier.js?_release=1.1.44';
-import { AccountDataPolicy, ACCOUNT_NOTICE_KEY } from './account-data-policy.js?_release=1.1.44';
-import { criarRecuperacaoFinanceira, storage as storagePadrao, capturarDependenciasAplicacao } from "./storage.js?_release=1.1.44";
-import { abrirPersistenciaFinanceira } from "./indexeddb-persistence.js?_release=1.1.44";
-import { ServicoFinanceiroAtomico } from "./financial-atomic-service.js?_release=1.1.44";
-import { CATEGORIAS_PADRAO, CATEGORIA_FIXA, normalizarEstado as normalizarEstadoCore, normalizarValorMonetario, mesFinanceiroValido, validarBackup, validarTotaisMonetarios, migrarDadosLegados, calcularExpressao, somarCentavos, gerarCsv, agruparLancamentosComOrcamento, renomearCategoriaOrcamentos, removerCategoriaOrcamentos, criarSerieReceitas, listarReceitasDaSerie, editarReceita, excluirReceita } from "./finance-core.js?_release=1.1.44";
-import { apresentarValorFinanceiro, calcularEspacamentosDensidade, normalizarPreferenciasMenu, resolverTelaInicial } from "./preferences.js?_release=1.1.44";
-import { criarConfirmacaoAtualizacao, criarVerificadorAutomatico, instalarAtualizacao, lerVersaoControlador, lerVersaoInstalada, lerVersaoPublicada, validarVersaoAplicacao, verificarComConfirmacao, lerVersaoAguardando, atualizarComPersistencia, TIMEOUT_INSTALACAO_SERVICE_WORKER_MS, TIMEOUT_FLUXO_ATUALIZACAO_MS } from "./update-manager.js?_release=1.1.44";
-import { aplicarIdioma, formatarMoeda as formatarMoedaLocalizada, LOCALES, textoTraduzido } from "./localization.js?_release=1.1.44";
-import { firebaseConfig, firebaseConfigurado } from "./firebase-config.js?_release=1.1.44";
-import { RecordsV2Sync } from "./records-v2-sync.js?_release=1.1.44";
-import { captureRejectedLocalEdit } from "./automatic-sync-policy.js?_release=1.1.44";
-import { chaveLocalConta, operationId, recordsEquivalent, readSyncMetadata, financialStatesEquivalent } from "./sync-core.js?_release=1.1.44";
+import { migrarFonteDaConta } from './account-local-migration.js?_release=1.1.45';
+import { BarreiraPersistencia } from './update-persistence-barrier.js?_release=1.1.45';
+import { AccountDataPolicy, ACCOUNT_NOTICE_KEY } from './account-data-policy.js?_release=1.1.45';
+import { criarRecuperacaoFinanceira, storage as storagePadrao, capturarDependenciasAplicacao } from "./storage.js?_release=1.1.45";
+import { abrirPersistenciaFinanceira } from "./indexeddb-persistence.js?_release=1.1.45";
+import { ServicoFinanceiroAtomico } from "./financial-atomic-service.js?_release=1.1.45";
+import { CATEGORIAS_PADRAO, CATEGORIA_FIXA, normalizarEstado as normalizarEstadoCore, normalizarValorMonetario, mesFinanceiroValido, validarBackup, validarTotaisMonetarios, migrarDadosLegados, calcularExpressao, somarCentavos, gerarCsv, agruparLancamentosComOrcamento, renomearCategoriaOrcamentos, removerCategoriaOrcamentos, criarSerieReceitas, listarReceitasDaSerie, editarReceita, excluirReceita } from "./finance-core.js?_release=1.1.45";
+import { apresentarValorFinanceiro, calcularEspacamentosDensidade, normalizarPreferenciasMenu, resolverTelaInicial } from "./preferences.js?_release=1.1.45";
+import { criarConfirmacaoAtualizacao, criarVerificadorAutomatico, instalarAtualizacao, lerVersaoControlador, lerVersaoInstalada, lerVersaoPublicada, validarVersaoAplicacao, verificarComConfirmacao, lerVersaoAguardando, atualizarComPersistencia, TIMEOUT_INSTALACAO_SERVICE_WORKER_MS, TIMEOUT_FLUXO_ATUALIZACAO_MS } from "./update-manager.js?_release=1.1.45";
+import { aplicarIdioma, formatarMoeda as formatarMoedaLocalizada, LOCALES, textoTraduzido } from "./localization.js?_release=1.1.45";
+import { firebaseConfig, firebaseConfigurado } from "./firebase-config.js?_release=1.1.45";
+import { RecordsV2Sync } from "./records-v2-sync.js?_release=1.1.45";
+import { captureRejectedLocalEdit } from "./automatic-sync-policy.js?_release=1.1.45";
+import { chaveLocalConta, operationId, recordsEquivalent, readSyncMetadata, financialStatesEquivalent } from "./sync-core.js?_release=1.1.45";
 
 // Sincronização recordsV2: único caminho desde a 1.1.43, sem flag.
 const barreiraPersistencia = new BarreiraPersistencia();
