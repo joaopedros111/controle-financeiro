@@ -19,10 +19,8 @@ test('Summary keeps savings, home has no spending details and budgets open from 
     await expect(page.locator('.resumo .indicadores dt')).toHaveCount(4);
     await expect(page.locator('.resumo .economia-saldo #taxa-economia')).toHaveCount(1);
     await expect(page.locator('.grafico-bloco, #titulo-grafico, .panorama-graficos, #barra, #mostrar-graficos')).toHaveCount(0);
-    await expect(page.locator('#abrir-categorias-orcamento')).not.toBeVisible();
-    await expect(page.locator('#abrir-limites-orcamento')).not.toBeVisible();
-    for (const [botao, painel] of [['#abrir-categorias-orcamento', '#painel-categorias-orcamento'],
-                                   ['#abrir-limites-orcamento', '#painel-limites-orcamento']]) {
+    await expect(page.locator('#abrir-categorias-limites')).not.toBeVisible();
+    for (const [botao, painel] of [['#abrir-categorias-limites', '#categorias-lista-view']]) {
         await page.locator('[data-nav="ajustes"]').click();
         await page.locator(botao).click();
         await expect(page.locator('#dialogo-orcamentos')).toBeVisible();

@@ -1,17 +1,17 @@
-import { migrarFonteDaConta } from './account-local-migration.js?_release=1.2.1';
-import { BarreiraPersistencia } from './update-persistence-barrier.js?_release=1.2.1';
-import { AccountDataPolicy, ACCOUNT_NOTICE_KEY } from './account-data-policy.js?_release=1.2.1';
-import { criarRecuperacaoFinanceira, storage as storagePadrao, capturarDependenciasAplicacao } from "./storage.js?_release=1.2.1";
-import { abrirPersistenciaFinanceira } from "./indexeddb-persistence.js?_release=1.2.1";
-import { ServicoFinanceiroAtomico } from "./financial-atomic-service.js?_release=1.2.1";
-import { CATEGORIAS_PADRAO, CATEGORIA_FIXA, normalizarEstado as normalizarEstadoCore, normalizarValorMonetario, mesFinanceiroValido, validarBackup, validarTotaisMonetarios, migrarDadosLegados, somarCentavos, gerarCsv, agruparLancamentosComOrcamento, renomearCategoriaOrcamentos, removerCategoriaOrcamentos, criarSerieReceitas, listarReceitasDaSerie, editarReceita, excluirReceita } from "./finance-core.js?_release=1.2.1";
-import { apresentarValorFinanceiro, calcularEspacamentosDensidade, normalizarPreferenciasMenu, resolverTelaInicial } from "./preferences.js?_release=1.2.1";
-import { criarConfirmacaoAtualizacao, criarVerificadorAutomatico, instalarAtualizacao, lerVersaoControlador, lerVersaoInstalada, lerVersaoPublicada, validarVersaoAplicacao, verificarComConfirmacao, lerVersaoAguardando, atualizarComPersistencia, TIMEOUT_INSTALACAO_SERVICE_WORKER_MS, TIMEOUT_FLUXO_ATUALIZACAO_MS } from "./update-manager.js?_release=1.2.1";
-import { aplicarIdioma, formatarMoeda as formatarMoedaLocalizada, LOCALES, textoTraduzido } from "./localization.js?_release=1.2.1";
-import { firebaseConfig, firebaseConfigurado } from "./firebase-config.js?_release=1.2.1";
-import { RecordsV2Sync } from "./records-v2-sync.js?_release=1.2.1";
-import { captureRejectedLocalEdit } from "./automatic-sync-policy.js?_release=1.2.1";
-import { chaveLocalConta, operationId, recordsEquivalent, readSyncMetadata, financialStatesEquivalent } from "./sync-core.js?_release=1.2.1";
+import { migrarFonteDaConta } from './account-local-migration.js?_release=1.2.2';
+import { BarreiraPersistencia } from './update-persistence-barrier.js?_release=1.2.2';
+import { AccountDataPolicy, ACCOUNT_NOTICE_KEY } from './account-data-policy.js?_release=1.2.2';
+import { criarRecuperacaoFinanceira, storage as storagePadrao, capturarDependenciasAplicacao } from "./storage.js?_release=1.2.2";
+import { abrirPersistenciaFinanceira } from "./indexeddb-persistence.js?_release=1.2.2";
+import { ServicoFinanceiroAtomico } from "./financial-atomic-service.js?_release=1.2.2";
+import { CATEGORIAS_PADRAO, CATEGORIA_FIXA, normalizarEstado as normalizarEstadoCore, normalizarValorMonetario, mesFinanceiroValido, validarBackup, validarTotaisMonetarios, migrarDadosLegados, somarCentavos, gerarCsv, agruparLancamentosComOrcamento, renomearCategoriaOrcamentos, removerCategoriaOrcamentos, criarSerieReceitas, listarReceitasDaSerie, editarReceita, excluirReceita } from "./finance-core.js?_release=1.2.2";
+import { apresentarValorFinanceiro, calcularEspacamentosDensidade, normalizarPreferenciasMenu, resolverTelaInicial } from "./preferences.js?_release=1.2.2";
+import { criarConfirmacaoAtualizacao, criarVerificadorAutomatico, instalarAtualizacao, lerVersaoControlador, lerVersaoInstalada, lerVersaoPublicada, validarVersaoAplicacao, verificarComConfirmacao, lerVersaoAguardando, atualizarComPersistencia, TIMEOUT_INSTALACAO_SERVICE_WORKER_MS, TIMEOUT_FLUXO_ATUALIZACAO_MS } from "./update-manager.js?_release=1.2.2";
+import { aplicarIdioma, formatarMoeda as formatarMoedaLocalizada, LOCALES, textoTraduzido } from "./localization.js?_release=1.2.2";
+import { firebaseConfig, firebaseConfigurado } from "./firebase-config.js?_release=1.2.2";
+import { RecordsV2Sync } from "./records-v2-sync.js?_release=1.2.2";
+import { captureRejectedLocalEdit } from "./automatic-sync-policy.js?_release=1.2.2";
+import { chaveLocalConta, operationId, recordsEquivalent, readSyncMetadata, financialStatesEquivalent } from "./sync-core.js?_release=1.2.2";
 
 // Sincronização recordsV2: único caminho desde a 1.1.43, sem flag.
 const barreiraPersistencia = new BarreiraPersistencia();
@@ -105,11 +105,11 @@ const ui = {
     resultadoVerificacaoAtualizacao: $("resultado-verificacao-atualizacao"),
     statusAtualizacao: $("status-atualizacao"),
     dialogoOrcamentos: $("dialogo-orcamentos"),
-    abrirCategoriasOrcamento: $("abrir-categorias-orcamento"),
-    abrirLimitesOrcamento: $("abrir-limites-orcamento"),
-    painelCategoriasOrcamento: $("painel-categorias-orcamento"),
-    painelLimitesOrcamento: $("painel-limites-orcamento"),
-    listaOrcamentos: $("lista-orcamentos"),
+    abrirCategoriasLimites: $("abrir-categorias-limites"),
+    categoriasListaView: $("categorias-lista-view"),
+    editarCategoriaView: $("editar-categoria"),
+    editarCategoriaNome: $("editar-categoria-nome"),
+    editarCategoriaLimite: $("editar-categoria-limite"),
     atualizarApp: $("atualizar-app"),
 
 
@@ -814,15 +814,15 @@ function ocultarDadosFinanceiros() {
     const migrationPanel = $('aviso-migracao-local'); if (migrationPanel) { migrationPanel.hidden = true; migrationPanel.querySelector('p').textContent = ''; }
     $('fontes-migracao-local')?.replaceChildren();
     ultimaRemocao = null; receitaEmEdicao = null; despesaEmEdicao = null; receitaSerieEmCriacao = null; despesaParaRemover = null; receitaParaRemover = null;
-    ui.listaOrcamentos?.replaceChildren(); $('lista-categorias')?.replaceChildren();
+    $('lista-categorias')?.replaceChildren();
     for (const id of ['dialogo-receita','dialogo-despesa','dialogo-serie','dialogo-orcamentos','dialogo-conflitos','dialogo-sair-local']) $(id)?.close();
     for (const id of ['receita-nome','receita-valor','despesa-nome','despesa-valor','nova-categoria']) if ($(id)) $(id).value = '';
     ui.aviso?.replaceChildren(); ui.aviso?.classList.remove('visivel','com-acao');
     renderTudo(false); atualizarPermissaoFinanceira();
 }
-const seletorEdicaoFinanceira = '#nav-adicionar,#dialogo-adicionar,#form-receita,#form-despesa,#dialogo-serie,#dialogo-orcamentos,#abrir-categorias-orcamento,#abrir-limites-orcamento,#conteudo-receitas,#conteudo-despesas,#copiar-mes-anterior,#importar-backup,#arquivo-backup,#limpar-mes,#excluir-tudo';
+const seletorEdicaoFinanceira = '#nav-adicionar,#dialogo-adicionar,#form-receita,#form-despesa,#dialogo-serie,#dialogo-orcamentos,#abrir-categorias-limites,#conteudo-receitas,#conteudo-despesas,#copiar-mes-anterior,#importar-backup,#arquivo-backup,#limpar-mes,#excluir-tudo';
 function atualizarPermissaoFinanceira() {
-    for (const id of ['nav-adicionar','adicionar-escolha-despesa','adicionar-escolha-receita','abrir-categorias-orcamento','abrir-limites-orcamento','copiar-mes-anterior','importar-backup','limpar-mes','excluir-tudo']) if ($(id)) $(id).disabled = !edicaoFinanceiraPermitida() || barreiraPersistencia.fechada;
+    for (const id of ['nav-adicionar','adicionar-escolha-despesa','adicionar-escolha-receita','abrir-categorias-limites','copiar-mes-anterior','importar-backup','limpar-mes','excluir-tudo']) if ($(id)) $(id).disabled = !edicaoFinanceiraPermitida() || barreiraPersistencia.fechada;
 }
 for (const type of ['click','submit','change','beforeinput','input','paste','drop']) document.addEventListener(type, event => {
     if ((barreiraPersistencia.fechada || atualizacaoPendenteAConfirmar) && !event.target?.closest?.('#cancelar-atualizacao,#atualizar-app,#exportar-backup,#exportar-historico-recuperacao,#baixar-recuperacao-financeira')) {
@@ -1470,47 +1470,12 @@ function renderDespesas() {
 
 
 
-function renderListaOrcamentos() {
-    const categorias = [...new Set([
-        ...estado.categorias,
-        ...Object.keys(estado.orcamentos.padrao)
-    ])].sort((a, b) => a.localeCompare(b, "pt-BR"));
-    ui.listaOrcamentos.replaceChildren(...categorias.map((categoria) => {
-        const padraoConfigurado = Object.prototype.hasOwnProperty.call(estado.orcamentos.padrao, categoria);
-        const limitePadrao = padraoConfigurado ? String(estado.orcamentos.padrao[categoria]) : "";
-        const linha = criarEl("fieldset", { class: "orcamento-edicao", dataset: { categoria } }, [
-            criarEl("legend", { text: categoria }),
-            criarEl("label", { class: "orcamento-campo" }, [
-                criarEl("input", {
-                    type: "number", min: "0", step: "0.01", inputMode: "decimal",
-                    value: limitePadrao, placeholder: "Sem limite",
-                    dataset: { orcamentoCampo: "padrao" },
-                    "aria-label": `Limite mensal padrão para ${categoria}`
-                })
-            ]),
-            criarEl("div", { class: "orcamento-acoes" }, [
-                criarEl("button", {
-                    type: "button", class: "btn btn-primario",
-                    dataset: { orcamentoAcao: "salvar-padrao" }, text: "Salvar"
-                }),
-                criarEl("button", {
-                    type: "button", class: "btn btn-perigo",
-                    dataset: { orcamentoAcao: "remover-padrao" }, text: "Remover",
-                    disabled: !padraoConfigurado
-                })
-            ])
-        ]);
-        return linha;
-    }));
-    aplicarPrivacidade();
-}
-
 function atualizarOrcamentos() {
     const contextoAtualizacao = typeof barreiraPersistencia === 'undefined' ? null : barreiraPersistencia.contexto();
     const bancoAtualizacao = contextoAtualizacao ? contextoAtualizacao.banco(idbBanco) : (typeof idbBanco === 'undefined' ? null : idbBanco);
     const servicoAtualizacao = contextoAtualizacao ? contextoAtualizacao.servico(idbServico) : (typeof idbServico === 'undefined' ? null : idbServico);
 
-    renderListaOrcamentos();
+    renderListaCategorias();
     renderDespesas();
     (contextoAtualizacao ? contextoAtualizacao.vincular(salvar) : salvar)();
 }
@@ -1671,7 +1636,7 @@ function renderAvisosFinanceiros(meta) {
     }
     const compatibility = document.getElementById('aviso-compatibilidade-financeira');
     if (compatibility) compatibility.hidden = !atualizacaoObrigatoria;
-    const selectors = '.receita input,.receita button,.despesa input,.despesa button,#nav-adicionar,#adicionar-escolha-despesa,#adicionar-escolha-receita,#form-receita input,#form-receita button[type="submit"],#form-despesa input,#form-despesa select,#form-despesa button[type="submit"],#lista-orcamentos input,#lista-orcamentos button,#lista-categorias button,#adicionar-categoria,#nova-categoria,#limpar-mes,#importar-backup';
+    const selectors = '.receita input,.receita button,.despesa input,.despesa button,#nav-adicionar,#adicionar-escolha-despesa,#adicionar-escolha-receita,#form-receita input,#form-receita button[type="submit"],#form-despesa input,#form-despesa select,#form-despesa button[type="submit"],#lista-categorias button,#adicionar-categoria,#nova-categoria,#editar-categoria input,#salvar-edicao-categoria,#excluir-edicao-categoria,#limpar-mes,#importar-backup';
     document.querySelectorAll(selectors).forEach(element => {
         if (atualizacaoObrigatoria && element.dataset.compatDisabled === undefined) {
             element.dataset.compatDisabled = String(element.disabled); element.disabled = true;
@@ -2752,56 +2717,69 @@ ui.serieProximos.addEventListener("click", () => {
 
 
 
+let categoriaEmEdicao = null;
+
+function mostrarListaCategorias() {
+    categoriaEmEdicao = null;
+    ui.editarCategoriaView.hidden = true;
+    ui.categoriasListaView.hidden = false;
+    renderListaCategorias();
+}
+
+function abrirEdicaoCategoria(nome) {
+    categoriaEmEdicao = nome;
+    ui.editarCategoriaNome.value = nome;
+    const limite = Object.prototype.hasOwnProperty.call(estado.orcamentos.padrao, nome)
+        ? estado.orcamentos.padrao[nome] : "";
+    ui.editarCategoriaLimite.value = limite === "" || Number(limite) === 0 ? "" : String(limite);
+    ui.editarCategoriaLimite.type = valoresOcultos ? "password" : "number";
+    ui.categoriasListaView.hidden = true;
+    ui.editarCategoriaView.hidden = false;
+    ui.editarCategoriaNome.focus();
+    ui.editarCategoriaNome.select();
+}
+
 function renderListaCategorias() {
-
-
-
-    ui.listaCategorias.replaceChildren(...estado.categorias.map((nome) => {
-
-
-
-        const item = criarEl("li", {}, [
-
-            criarEl("span", { class: "nome", text: nome })
-
+    const grupos = new Map(agruparLancamentosComOrcamento(obterMes().despesas, estado.categorias, estado.orcamentos)
+        .map((grupo) => [grupo.categoria, grupo]));
+    const nomes = [...estado.categorias];
+    for (const nome of Object.keys(estado.orcamentos.padrao)) {
+        if (!nomes.includes(nome)) nomes.push(nome);
+    }
+    ui.listaCategorias.replaceChildren(...nomes.map((nome) => {
+        const grupo = grupos.get(nome);
+        const gastoCentavos = grupo?.totalCentavos || 0;
+        const limiteConfigurado = Object.prototype.hasOwnProperty.call(estado.orcamentos.padrao, nome)
+            && Number(estado.orcamentos.padrao[nome]) > 0;
+        const limiteCentavos = limiteConfigurado ? Math.round(Number(estado.orcamentos.padrao[nome]) * 100) : 0;
+        const excedido = limiteCentavos > 0 && gastoCentavos > limiteCentavos;
+        const detalhe = valoresOcultos ? "••••"
+            : limiteCentavos > 0
+                ? formatarMoeda(gastoCentavos / 100) + " de " + formatarMoeda(limiteCentavos / 100)
+                : textoTraduzido("Sem limite");
+        const filhos = [
+            criarEl("span", { class: "categoria-linha-topo" }, [
+                criarEl("span", { class: "nome", text: nome }),
+                criarEl("span", { class: "categoria-linha-limite" + (excedido ? " excedido" : ""), text: detalhe }),
+                criarEl("span", { class: "categoria-linha-seta", "aria-hidden": "true", text: "›" })
+            ])
+        ];
+        if (limiteCentavos > 0 && !valoresOcultos) {
+            filhos.push(criarEl("progress", {
+                class: "despesa-orcamento-barra categoria-linha-barra", max: 100,
+                value: Math.min(100, Math.max(0, gastoCentavos / limiteCentavos * 100)),
+                title: formatarPercentual(gastoCentavos / limiteCentavos * 100) + " do limite de " + formatarMoeda(limiteCentavos / 100),
+                "aria-label": nome + ": " + formatarPercentual(gastoCentavos / limiteCentavos * 100) + " do limite de " + formatarMoeda(limiteCentavos / 100)
+            }));
+        }
+        return criarEl("li", {}, [
+            criarEl("button", {
+                type: "button", class: "categoria-linha",
+                dataset: { acao: "editar", nome },
+                "aria-label": textoTraduzido("Editar categoria") + " " + nome
+            }, filhos)
         ]);
-
-
-
-        item.append(
-
-            criarEl("button", {
-
-                type: "button",
-
-                class: "btn btn-secundario",
-
-                dataset: { acao: "renomear", nome },
-
-                text: "Renomear"
-
-            }),
-
-            criarEl("button", {
-
-                type: "button",
-
-                class: "btn btn-perigo",
-
-                dataset: { acao: "remover", nome },
-
-                text: "Remover"
-
-            })
-
-        );
-
-
-
-        return item;
-
     }));
-
 }
 
 
@@ -2813,8 +2791,7 @@ function aposMudarCategorias() {
 
     renderDespesas();
     atualizarResumo();
-    if (!ui.painelCategoriasOrcamento.hidden) renderListaCategorias();
-    if (!ui.painelLimitesOrcamento.hidden) renderListaOrcamentos();
+    if (ui.dialogoOrcamentos.open) renderListaCategorias();
 }
 
 
@@ -2871,7 +2848,7 @@ function adicionarCategoria() {
 
 
 
-function renomearCategoria(antigo) {
+function renomearCategoria(antigo, nomeInformado) {
     const contextoAtualizacao = typeof barreiraPersistencia === 'undefined' ? null : barreiraPersistencia.contexto();
     const bancoAtualizacao = contextoAtualizacao ? contextoAtualizacao.banco(idbBanco) : (typeof idbBanco === 'undefined' ? null : idbBanco);
     const servicoAtualizacao = contextoAtualizacao ? contextoAtualizacao.servico(idbServico) : (typeof idbServico === 'undefined' ? null : idbServico);
@@ -2879,11 +2856,13 @@ function renomearCategoria(antigo) {
 
 
 
-    const entrada = prompt(textoTraduzido("Novo nome para a categoria “" + antigo + "”:"), antigo);
+    const entrada = nomeInformado === undefined
+        ? prompt(textoTraduzido("Novo nome para a categoria “" + antigo + "”:"), antigo)
+        : nomeInformado;
 
 
 
-    if (entrada === null) return;
+    if (entrada === null) return false;
 
 
 
@@ -2891,7 +2870,8 @@ function renomearCategoria(antigo) {
 
 
 
-    if (!novo || novo === antigo) return;
+    if (!novo) return false;
+    if (novo === antigo) return true;
 
 
 
@@ -2905,7 +2885,7 @@ function renomearCategoria(antigo) {
 
         avisar("Já existe uma categoria com esse nome.");
 
-        return;
+        return false;
 
     }
 
@@ -2932,6 +2912,8 @@ function renomearCategoria(antigo) {
 
     avisar("Categoria renomeada.");
 
+    return true;
+
 }
 
 
@@ -2944,7 +2926,7 @@ function removerCategoria(nome) {
 
     if (estado.categorias.length <= 1) {
         avisar("Mantenha pelo menos uma categoria.");
-        return;
+        return false;
     }
 
 
@@ -2962,7 +2944,7 @@ function removerCategoria(nome) {
 
 
 
-    if (!confirm(textoTraduzido(aviso))) return;
+    if (!confirm(textoTraduzido(aviso))) return false;
 
 
 
@@ -2987,25 +2969,14 @@ function removerCategoria(nome) {
 
     avisar("Categoria removida.");
 
+    return true;
+
 }
 
 
 
-function mostrarPainelOrcamentos(painel) {
-    ui.painelCategoriasOrcamento.hidden = painel !== "categorias";
-    ui.painelLimitesOrcamento.hidden = painel !== "limites";
-}
-
-ui.abrirCategoriasOrcamento.addEventListener("click", () => {
-    renderListaCategorias();
-    mostrarPainelOrcamentos("categorias");
-
-    abrirDialogoModal(ui.dialogoOrcamentos);
-});
-ui.abrirLimitesOrcamento.addEventListener("click", () => {
-    renderListaOrcamentos();
-    mostrarPainelOrcamentos("limites");
-
+ui.abrirCategoriasLimites.addEventListener("click", () => {
+    mostrarListaCategorias();
     abrirDialogoModal(ui.dialogoOrcamentos);
 });
 ui.dialogoOrcamentos.addEventListener("click", (evento) => {
@@ -3015,35 +2986,52 @@ ui.dialogoOrcamentos.addEventListener("click", (evento) => {
     }
 
     if (evento.target.closest("[data-orcamento-voltar]")) {
-        const controle = ui.painelCategoriasOrcamento.hidden
-            ? ui.abrirLimitesOrcamento
-            : ui.abrirCategoriasOrcamento;
-
+        if (!ui.editarCategoriaView.hidden) {
+            mostrarListaCategorias();
+            return;
+        }
         ui.dialogoOrcamentos.close();
-        controle?.focus();
+        ui.abrirCategoriasLimites?.focus();
     }
 });
-ui.listaOrcamentos.addEventListener("click", (evento) => {
-    const botao = evento.target.closest("[data-orcamento-acao]");
-    if (!botao) return;
-    const linha = botao.closest(".orcamento-edicao");
-    const categoria = linha.dataset.categoria;
-    const acao = botao.dataset.orcamentoAcao;
-
-    if (acao === "salvar-padrao") {
-        const limite = lerLimiteOrcamento(linha.querySelector('[data-orcamento-campo="padrao"]'));
+$("cancelar-edicao-categoria").addEventListener("click", mostrarListaCategorias);
+$("salvar-edicao-categoria").addEventListener("click", () => {
+    const antigo = categoriaEmEdicao;
+    if (!antigo) return;
+    const textoLimite = ui.editarCategoriaLimite.value.trim();
+    let limite = null;
+    if (textoLimite) {
+        limite = lerLimiteOrcamento(ui.editarCategoriaLimite);
         if (limite === null) return;
-        definirLimiteOrcamento(estado.orcamentos.padrao, categoria, limite);
-        atualizarOrcamentos();
-        avisar("Limite mensal salvo.");
+        if (limite === 0) limite = null;
+    }
+    const novo = ui.editarCategoriaNome.value.trim();
+    if (!novo) {
+        avisar("Digite o nome da categoria.");
+        ui.editarCategoriaNome.focus();
         return;
     }
-
-    if (acao === "remover-padrao") {
-        delete estado.orcamentos.padrao[categoria];
-        atualizarOrcamentos();
-        avisar("Limite mensal removido.");
+    if (!estado.categorias.includes(antigo)) estado.categorias.push(antigo);
+    if (!renomearCategoria(antigo, novo)) return;
+    if (limite === null) {
+        delete estado.orcamentos.padrao[novo];
+    } else {
+        definirLimiteOrcamento(estado.orcamentos.padrao, novo, limite);
     }
+    atualizarOrcamentos();
+    mostrarListaCategorias();
+    avisar("Categoria salva.");
+});
+$("excluir-edicao-categoria").addEventListener("click", () => {
+    const nome = categoriaEmEdicao;
+    if (!nome) return;
+    if (!estado.categorias.includes(nome)) {
+        delete estado.orcamentos.padrao[nome];
+        atualizarOrcamentos();
+        mostrarListaCategorias();
+        return;
+    }
+    if (removerCategoria(nome)) mostrarListaCategorias();
 });
 
 
@@ -3067,23 +3055,9 @@ ui.novaCategoria.addEventListener("keydown", (evento) => {
 
 
 ui.listaCategorias.addEventListener("click", (evento) => {
-
-
-
     const botao = evento.target.closest("button[data-acao]");
-
     if (!botao) return;
-
-
-
-    const { acao, nome } = botao.dataset;
-
-
-
-    if (acao === "renomear") renomearCategoria(nome);
-
-    if (acao === "remover") removerCategoria(nome);
-
+    if (botao.dataset.acao === "editar") abrirEdicaoCategoria(botao.dataset.nome);
 });
 
 
@@ -3716,7 +3690,8 @@ function aplicarPrivacidade() {
     document.querySelector(".resumo").classList.toggle("valores-ocultos", valoresOcultos);
     [
         ui.receitaValor,
-        ui.despesaValor
+        ui.despesaValor,
+        ui.editarCategoriaLimite
     ].forEach((campo) => {
         const valorAtual = campo.value;
         campo.type = valoresOcultos ? "password" : "number";

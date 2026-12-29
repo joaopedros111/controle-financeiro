@@ -2,7 +2,7 @@
 <html lang="pt-BR" class="app-inicializando">
 <head>
     <meta charset="UTF-8">
-    <meta name="app-version" content="1.2.1">
+    <meta name="app-version" content="1.2.2">
 
     <!-- Mobile: escala correta + respeito às áreas seguras do iPhone/Android -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -12,10 +12,10 @@
     <meta name="description" content="Controle suas entradas e despesas por mês, categorias, pagamentos e parcelas.">
     <title>Controle Financeiro</title>
 
-    <link rel="manifest" href="manifest.json?_release=1.2.1">
+    <link rel="manifest" href="manifest.json?_release=1.2.2">
 
-    <link rel="icon" href="icons/icon-192.png?_release=1.2.1">
-    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?_release=1.2.1">
+    <link rel="icon" href="icons/icon-192.png?_release=1.2.2">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?_release=1.2.2">
 
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -38,9 +38,9 @@
         try { localStorage.removeItem("controleFinanceiro:animacoes-interface-v1"); } catch {}
     </script>
 
-    <link rel="stylesheet" href="style.css?_release=1.2.1">
-    <link rel="stylesheet" href="controls.css?_release=1.2.1">
-    <link rel="stylesheet" href="cube3d-preview.css?_release=1.2.1">
+    <link rel="stylesheet" href="style.css?_release=1.2.2">
+    <link rel="stylesheet" href="controls.css?_release=1.2.2">
+    <link rel="stylesheet" href="cube3d-preview.css?_release=1.2.2">
 </head>
 
 
@@ -202,10 +202,9 @@
         </div>
         <div class="ajustes-secao-grupo">
         <section class="ajustes-secao" aria-labelledby="titulo-categorias-limites">
-            <h3 id="titulo-categorias-limites">Categorias e orçamentos</h3>
-            <div class="acoes-linhas" role="group" aria-label="Categorias e orçamentos">
-                <button id="abrir-categorias-orcamento" class="btn btn-secundario" type="button" aria-label="Gerenciar categorias"><span>Categorias</span><span class="acoes-linhas-seta" aria-hidden="true">›</span></button>
-                <button id="abrir-limites-orcamento" class="btn btn-secundario" type="button" aria-label="Configurar limites de orçamento"><span>Limites</span><span class="acoes-linhas-seta" aria-hidden="true">›</span></button>
+            <h3 id="titulo-categorias-limites">Categorias e limites</h3>
+            <div class="acoes-linhas" role="group" aria-label="Categorias e limites">
+                <button id="abrir-categorias-limites" class="btn btn-secundario" type="button"><span>Categorias e limites</span><span class="acoes-linhas-seta" aria-hidden="true">›</span></button>
             </div>
         </section>
         </div>
@@ -507,13 +506,12 @@
     <dialog id="dialogo-orcamentos" aria-labelledby="titulo-dialogo-orcamentos">
         <div class="dialogo-corpo orcamentos-dialogo-corpo">
             <div class="bloco-topo">
-                <h2 id="titulo-dialogo-orcamentos">Categorias e orçamentos</h2>
+                <h2 id="titulo-dialogo-orcamentos">Categorias e limites</h2>
 <button class="btn btn-secundario orcamento-voltar"
         type="button"
         data-orcamento-voltar>Voltar</button>            </div>
-            <section id="painel-categorias-orcamento" class="painel-orcamento" aria-labelledby="titulo-gerenciar-categorias" hidden>
-                <h3 id="titulo-gerenciar-categorias">Categorias</h3>
-                <p class="nota">Adicione, renomeie ou remova categorias usadas nos lançamentos e orçamentos.</p>
+            <section id="categorias-lista-view" aria-labelledby="titulo-dialogo-orcamentos">
+                <p class="nota">Os limites valem para todos os meses. Categorias sem limite ficam sem orçamento.</p>
                 <ul id="lista-categorias" class="lista-categorias"></ul>
                 <div class="nova-categoria">
                     <label class="sr-only" for="nova-categoria">Nome da nova categoria</label>
@@ -521,10 +519,21 @@
                     <button id="adicionar-categoria" class="btn btn-primario" type="button">Adicionar categoria</button>
                 </div>
             </section>
-            <section id="painel-limites-orcamento" class="painel-orcamento" aria-labelledby="titulo-limites-orcamento" hidden>
-                <h3 id="titulo-limites-orcamento">Limites mensais por categoria</h3>
-                <p class="nota">Os limites valem para todos os meses. Categorias sem limite ficam sem orçamento.</p>
-                <div id="lista-orcamentos" class="lista-orcamentos"></div>
+            <section id="editar-categoria" aria-labelledby="titulo-editar-categoria" hidden>
+                <h3 id="titulo-editar-categoria">Editar categoria</h3>
+                <div class="campo">
+                    <label for="editar-categoria-nome">Nome da categoria</label>
+                    <input id="editar-categoria-nome" type="text" maxlength="40">
+                </div>
+                <div class="campo">
+                    <label for="editar-categoria-limite">Limite mensal</label>
+                    <input id="editar-categoria-limite" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Sem limite">
+                </div>
+                <div class="editar-categoria-acoes">
+                    <button id="salvar-edicao-categoria" class="btn btn-primario" type="button">Salvar</button>
+                    <button id="cancelar-edicao-categoria" class="btn btn-secundario" type="button">Cancelar</button>
+                    <button id="excluir-edicao-categoria" class="btn btn-perigo" type="button">Excluir categoria</button>
+                </div>
             </section>
         </div>
     </dialog>
@@ -552,7 +561,7 @@
 
     <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
 
-<script type="module" src="app.js?_release=1.2.1"></script>
+<script type="module" src="app.js?_release=1.2.2"></script>
 <script>
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
@@ -562,6 +571,6 @@
         });
     }
 </script>
-    <script src="cube3d-preview.js?_release=1.2.1" defer></script>
+    <script src="cube3d-preview.js?_release=1.2.2" defer></script>
 </body>
 </html>
