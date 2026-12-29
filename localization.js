@@ -174,6 +174,7 @@ const FRASES = [
     ["Todos os lançamentos foram excluídos.", "All transactions deleted.", "Se eliminaron todos los movimientos.", "Toutes les opérations ont été supprimées.", "Alle Buchungen wurden gelöscht.", "すべての取引を削除しました。"],
     ["Controle Financeiro", "Financial Manager", "Control financiero", "Gestion financière", "Finanzverwaltung", "家計管理"],
     ["Pendente no mês", "Pending this month", "Pendiente del mes", "En attente ce mois-ci", "Diesen Monat ausstehend", "今月の未払い"],
+    ["Tudo pago", "All paid", "Todo pagado", "Tout est payé", "Alles bezahlt", "すべて支払い済み"],
     ["Taxa de economia", "Savings rate", "Tasa de ahorro", "Taux d’épargne", "Sparquote", "貯蓄率"],
     ["Variação das despesas", "Expense change", "Variación de gastos", "Variation des dépenses", "Ausgabenänderung", "支出の増減"],
     ["Comparação com", "Compared with", "Comparación con", "Comparaison avec", "Vergleich mit", "比較対象"],

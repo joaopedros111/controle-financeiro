@@ -17,7 +17,7 @@ const abrirLocal=async({context,page})=>{
 test('compact transactions preserve creation, payment, editing and deletion',async({context,page})=>{
  await abrirLocal({context,page});
  for(const t of ['receita','despesa']){
-  await page.locator('#adicionar-'+t).click();
+  await page.locator('#nav-adicionar').click(); await page.locator('#adicionar-escolha-'+t).click();
   const dialog=page.locator('#dialogo-'+t),options=page.locator('#opcoes-'+t);
   await expect(dialog).toBeVisible();
   await expect(options).not.toHaveAttribute('open','');
@@ -58,7 +58,7 @@ test('single settings page and direct budget dialogs',async({context,page})=>{
  // Categorias/Limites só pelo menu de opções; Voltar retorna a Ajustes.
  for(const selector of ['#abrir-categorias-orcamento','#abrir-limites-orcamento']){
   await expect(page.locator(selector)).not.toBeVisible();
-  await page.locator('#abrir-ajustes').click();
+  await page.locator('[data-nav="ajustes"]').click();
   await page.locator(selector).click();
   await expect(page.locator('#dialogo-orcamentos')).toBeVisible();
   expect(await page.locator('#dialogo-orcamentos').evaluate(e=>e.matches(':modal'))).toBe(true);
@@ -67,11 +67,11 @@ test('single settings page and direct budget dialogs',async({context,page})=>{
   await expect(page.locator('#dialogo-ajustes')).toBeVisible();
   await page.locator('#fechar-ajustes').click();
  }
- await page.locator('#abrir-ajustes').click();
+ await page.locator('[data-nav="ajustes"]').click();
  const dialog=page.locator('#dialogo-ajustes');
  await expect(dialog).toBeVisible();
  for(const selector of ['#abrir-categorias-orcamento','#abrir-limites-orcamento','#idioma-interface','#moeda-interface','#exportar-backup','#importar-backup','#atualizar-app']) await expect(dialog.locator(selector)).toBeVisible();
- for(const selector of ['[data-ajustes-abrir]','#densidade-interface','#posicao-botao-menu','#transparencia-botao-menu','#tamanho-botao-menu','#abrir-configuracoes-animacoes','#alternar-tema','#mostrar-graficos']) await expect(dialog.locator(selector)).toHaveCount(0);
+ for(const selector of ['[data-ajustes-abrir]','#densidade-interface','#posicao-botao-menu','#transparencia-botao-menu','#tamanho-botao-menu','#abrir-configuracoes-animacoes','#mostrar-graficos']) await expect(dialog.locator(selector)).toHaveCount(0);
  // The local-only fixture intentionally strips the entire sync section.
  await expect(dialog.locator('#entrar-google')).toHaveCount(0);
  await expect(dialog.locator('.diagnostico-avancado')).toHaveCount(2);
@@ -114,7 +114,7 @@ test('visual smoke: period bar, section toggles, centered modal, no overflow',as
  await expect(page.locator('#abrir-categorias-orcamento')).not.toBeVisible();
  await expect(page.locator('#abrir-limites-orcamento')).not.toBeVisible();
  // Modal centrado na viewport.
- await page.locator('#abrir-ajustes').click();
+ await page.locator('[data-nav="ajustes"]').click();
  const ajustes=page.locator('#dialogo-ajustes');
  await expect(ajustes).toBeVisible();
  const box=await ajustes.boundingBox();

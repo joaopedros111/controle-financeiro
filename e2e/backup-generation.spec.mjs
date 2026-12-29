@@ -9,7 +9,7 @@ async function prepare(context, page, email) {
     await context.route('**/*', route => ['127.0.0.1', 'localhost'].includes(new URL(route.request().url()).hostname) ? route.continue() : route.abort('blockedbyclient'));
     await page.addInitScript(email => { window.__testEmail = email; }, email);
     await page.goto(new URL('/', process.env.LOCAL_TEST_BASE_URL).href);
-    await page.locator('#abrir-ajustes').click();
+    await page.locator('[data-nav="ajustes"]').click();
     await page.locator('#entrar-google').click();
     await expect(page.locator('#estado-sincronizacao')).toHaveText('Sincronizado');
     await page.locator('#fechar-ajustes').click();
@@ -19,7 +19,7 @@ async function expand(page) {
     if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
 }
 async function add(page, name, amount) {
-    await page.locator('#adicionar-receita').click();
+    await page.locator('#nav-adicionar').click(); await page.locator('#adicionar-escolha-receita').click();
     await page.locator('#receita-nome').fill(name); await page.locator('#receita-valor').fill(String(amount));
     await page.locator('#form-receita button[type="submit"]').click(); await expand(page);
     return page.locator('.receita').filter({ hasText: name });
@@ -71,7 +71,7 @@ test('offline restore replaces state, survives reload, propagates and tombstones
         } };
         await context.setOffline(true);
         page.once('dialog', dialog => dialog.accept());
-        await page.locator('#abrir-ajustes').click();
+        await page.locator('[data-nav="ajustes"]').click();
         await page.locator('#arquivo-backup').setInputFiles({ name: 'synthetic-full-restore.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
         await page.locator('#fechar-ajustes').click(); await page.locator('#ano').selectOption('2026'); await page.locator('#mes').selectOption('10'); await expand(page);
         await expect(page.locator('.receita').filter({ hasText: 'Restored income' }).locator('.recebido-receita')).toBeChecked();

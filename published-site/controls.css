@@ -74,32 +74,7 @@
         .orcamento-acoes .btn { min-width: 120px; }
         #dialogo-orcamentos { width: 100%; }
     }
-    .resumo-calculadora { width: 34px; min-width: 34px; height: 34px; min-height: 34px; padding: 6px; margin: -5px 0 4px auto; }
-    .resumo-calculadora svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-    .resumo-acoes .resumo-calculadora,
-    .resumo-acoes .resumo-visibilidade,
-    .resumo-acoes .resumo-calendario { margin: 0; }
-
-    .resumo-seletor-data {
-        position: absolute;
-        top: 0;
-        right: 42px;
-        width: 34px;
-        height: 34px;
-        padding: 0;
-        border: 0;
-        opacity: 0;
-        cursor: pointer;
-    }
-    .resumo-calendario { width: 34px; min-width: 34px; height: 34px; min-height: 34px; padding: 6px; }
-    .resumo-calendario svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .dialogo-calculadora .calculadora-corpo { height: auto; min-height: 0; }
-    .visor-calculadora { width: 100%; min-height: 52px; margin-bottom: 12px; padding: 8px 12px; border: 1px solid var(--borda); border-radius: var(--raio-menor); color: var(--texto); background: var(--superficie-suave); text-align: right; font-size: 1.35rem; }
-    .teclas-calculadora { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .teclas-calculadora button { min-height: 46px; border: 1px solid var(--borda); border-radius: var(--raio-menor); color: var(--texto); background: var(--superficie-suave); font-size: 1rem; font-weight: 700; cursor: pointer; }
-    .teclas-calculadora .tecla-resultado { grid-column: 1 / -1; color: var(--texto-na-primaria); border-color: var(--primaria); background: var(--primaria); }
-    .teclas-calculadora button:focus-visible { outline: 3px solid var(--primaria); outline-offset: 2px; }
-
+    .resumo-acoes .resumo-visibilidade { margin: 0; }
     @media (max-width: 600px) {
         dialog#dialogo-despesa.teclado-virtual-ativo,
         dialog#dialogo-receita.teclado-virtual-ativo { scroll-padding-block: 8px; }
@@ -198,21 +173,12 @@
     min-height: 44px;
 }
 
-.resumo-calculadora,
-.resumo-visibilidade,
-.resumo-calendario {
+.resumo-visibilidade {
     width: 44px;
     min-width: 44px;
     height: 44px;
     min-height: 44px;
 }
-
-.resumo-seletor-data {
-    right: 52px;
-    width: 44px;
-    height: 44px;
-}
-
 @media (max-width: 420px) {
     #dialogo-orcamentos .lista-categorias > li {
         grid-template-columns: repeat(2, minmax(0, 1fr));

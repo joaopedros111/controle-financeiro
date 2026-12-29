@@ -62,7 +62,7 @@
         if (!busy) void settle(0, true, target === proximo ? 1 : -1);
     }, true);
     function begin(kind,id,x,y,target) {
-        if (busy || blocked() || gesture || target.closest?.("input,select,textarea,dialog,[contenteditable=true],#abrir-ajustes")) return;
+        if (busy || blocked() || gesture || target.closest?.("input,select,textarea,dialog,[contenteditable=true]")) return;
         gesture = {kind,id,x,y,dx:0,started:false,lastX:x,time:performance.now(),velocity:0};
     }
     function move(x,y,e) {

@@ -11,7 +11,7 @@ async function expand(page) {
     if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
 }
 async function create(page, name, value, received = false, recurring = false) {
-    await page.locator('#adicionar-receita').click();
+    await page.locator('#nav-adicionar').click(); await page.locator('#adicionar-escolha-receita').click();
     await page.locator('#receita-nome').fill(name);
     await page.locator('#receita-valor').fill(String(value));
     await page.locator('#receita-recebido').setChecked(received);
@@ -88,9 +88,9 @@ test('received and pending entries retain status across editing, reload, deletio
     await expect(page.locator('.receita')).toHaveCount(0);
     await expect(page.locator('#lista-receitas')).toHaveCSS('border-top-width', '0px');
     await expect(page.locator('#vazio-receitas')).toBeVisible();
-    await expect(page.locator('#total-receitas-lista')).toContainText('0,00');
+    await expect(page.locator('#total-receitas')).toContainText('0,00');
     await expect(page.locator('#titulo-receitas')).toBeVisible();
-    await expect(page.locator('#adicionar-receita')).toBeVisible();
+    await expect(page.locator('#nav-adicionar')).toBeVisible();
 });
 
 // Testes de fotografia visual removidos: caixa única/alinhamento e
@@ -111,7 +111,7 @@ test('receipt status synchronizes between isolated devices and another tab using
         for (const [ctx, target] of [[context, page], [otherContext, other]]) {
             await target.addInitScript(value => { window.__testEmail = value; }, email);
             await prepare(ctx, target, new URL('/', process.env.LOCAL_TEST_BASE_URL).href);
-            await target.locator('#abrir-ajustes').click();
+            await target.locator('[data-nav="ajustes"]').click();
     if (await target.locator('[data-ajustes-abrir="conta"]').isVisible()) await target.locator('[data-ajustes-abrir="conta"]').click();
             await target.locator('#entrar-google').click();
             await expect(target.locator('#estado-sincronizacao')).toHaveText('Sincronizado');

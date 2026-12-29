@@ -34,7 +34,7 @@ async function prepare(context, page, email) {
 }
 async function login(page, account, { keepSeparate = false } = {}) {
     await page.evaluate((email) => { window.__testEmail = email; }, account.email);
-    await page.locator("#abrir-ajustes").click();
+    await page.locator('[data-nav="ajustes"]').click();
     if (await page.locator('[data-ajustes-abrir="conta"]').isVisible()) await page.locator('[data-ajustes-abrir="conta"]').click();
     await page.locator("#entrar-google").click();
     await expect(page.locator("#conta-sincronizacao")).toContainText(account.email);
@@ -51,7 +51,7 @@ async function login(page, account, { keepSeparate = false } = {}) {
     if (await page.locator('#dialogo-ajustes').isVisible()) { await page.keyboard.press("Escape"); await expect(page.locator('#dialogo-ajustes')).not.toBeVisible(); }
 }
 async function addIncome(page, name, amount, uid = null) {
-    await page.locator("#adicionar-receita").click();
+    await page.locator("#nav-adicionar").click(); await page.locator("#adicionar-escolha-receita").click();
     await page.locator("#receita-nome").fill(name);
     await page.locator("#receita-valor").fill(String(amount));
     await page.locator('#form-receita button[type="submit"]').click();
@@ -113,7 +113,7 @@ test("A: criação offline, recarga do PWA e reconexão sem duplicação", async
     await expect(page.locator("#estado-sincronizacao")).toHaveText("Offline");
     expect(await remoteRecords(request, account)).toHaveLength(0);
     await page.reload({ waitUntil: "domcontentloaded" });
-    await expect(page.locator("#adicionar-receita")).toBeVisible();
+    await expect(page.locator("#nav-adicionar")).toBeVisible();
     await expect(page.locator("#conta-sincronizacao")).toContainText(account.email);
     await expect.poll(async () => (await incomes(page, account.localId)).length).toBe(1);
     await context.setOffline(false);
@@ -157,7 +157,7 @@ test("C: logout e troca de conta não apresentam dados ou fila de outro UID", as
     await expect(page.locator("#estado-sincronizacao")).toHaveText("Sincronizado");
     await deleteIncome(page, "Remover somente Alice");
     await expect(page.locator(".aviso-acao")).toHaveText("Desfazer");
-    await page.locator("#abrir-ajustes").click();
+    await page.locator('[data-nav="ajustes"]').click();
     if (await page.locator('[data-ajustes-abrir="conta"]').isVisible()) await page.locator('[data-ajustes-abrir="conta"]').click(); await page.locator("#sair-google").click();
     await page.locator('#sair-keep').click();
     await expect(page.locator("#conta-sincronizacao")).toContainText("Modo local");
@@ -305,7 +305,7 @@ test('L: blocked Auth persistence preserves anonymous sources, denies unauthoriz
  });
  await prepare(context,page,account.email);
  await expect(page.locator('#estado-sincronizacao')).toContainText('armazenamento');
- await expect(page.locator('#adicionar-receita')).toBeDisabled();
+ await expect(page.locator('#nav-adicionar')).toBeDisabled();
  expect(await page.locator('body').textContent()).not.toContain('Preservada durante bloqueio Auth');
  expect(await stored(page,'controleFinanceiro:v3')).toEqual(original.state);
  expect(await stored(page,metaKey('@local'))).toEqual(original.queue);
@@ -319,11 +319,11 @@ test('L: blocked Auth persistence preserves anonymous sources, denies unauthoriz
  await expect(page.locator('#estado-sincronizacao')).toHaveText('Sincronizado');
  expect(await incomes(page,account.localId)).toHaveLength(1);
  await expect.poll(async()=>(await remoteRecords(request,account)).length).toBe(1);
- await page.locator('#abrir-ajustes').click();
+ await page.locator('[data-nav="ajustes"]').click();
     if (await page.locator('[data-ajustes-abrir="conta"]').isVisible()) await page.locator('[data-ajustes-abrir="conta"]').click();await page.locator('#sair-google').click();
  await page.locator('#sair-delete-confirmed').click();
  await expect(page.locator('#conta-sincronizacao')).toBeEmpty();
- await expect(page.locator('#adicionar-receita')).toBeDisabled();
+ await expect(page.locator('#nav-adicionar')).toBeDisabled();
  expect(await stored(page,'controleFinanceiro:v3')).toEqual(original.state);
  expect(await stored(page,metaKey('@local'))).toEqual(original.queue);
  expect(await page.evaluate(()=>localStorage.getItem('controleFinanceiro:v3'))).toBe(original.raw);
@@ -343,7 +343,7 @@ test('L: authorized UID cache remains editable with Auth storage blocked and pub
  });
  await page.reload({waitUntil:'domcontentloaded'});
  await expect.poll(()=>page.evaluate(()=>window.__blockedAuthProbes)).toBeGreaterThan(0);
- await expect(page.locator('#adicionar-receita')).toBeEnabled();
+ await expect(page.locator('#nav-adicionar')).toBeEnabled();
  expect(await stored(page,stateKey(account.localId))).toEqual(beforeState);
  await addIncome(page,'Persistida com Auth bloqueado',20,account.localId);
  expect((await incomes(page,account.localId)).map(item=>item.nome)).toContain('Persistida com Auth bloqueado');

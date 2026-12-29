@@ -23,7 +23,7 @@ test('Summary keeps savings, home has no spending details and budgets open from 
     await expect(page.locator('#abrir-limites-orcamento')).not.toBeVisible();
     for (const [botao, painel] of [['#abrir-categorias-orcamento', '#painel-categorias-orcamento'],
                                    ['#abrir-limites-orcamento', '#painel-limites-orcamento']]) {
-        await page.locator('#abrir-ajustes').click();
+        await page.locator('[data-nav="ajustes"]').click();
         await page.locator(botao).click();
         await expect(page.locator('#dialogo-orcamentos')).toBeVisible();
         await expect(page.locator(painel)).toBeVisible();

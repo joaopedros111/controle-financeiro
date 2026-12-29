@@ -296,13 +296,13 @@ function conferirRegistros(dados) {
 }
 
 async function cadastrar() {
-    await pagina.locator('#adicionar-receita').click();
+    await pagina.locator('#nav-adicionar').click(); await pagina.locator('#adicionar-escolha-receita').click();
     await pagina.locator('#receita-nome')
         .fill('TESTE UPGRADE RECEITA 1122');
     await pagina.locator('#receita-valor').fill('1234.56');
     await pagina.locator('#form-receita button[type="submit"]').click();
 
-    await pagina.locator('#adicionar-despesa').click();
+    await pagina.locator('#nav-adicionar').click(); await pagina.locator('#adicionar-escolha-despesa').click();
     await pagina.locator('#despesa-nome')
         .fill('TESTE UPGRADE DESPESA 1122');
     await pagina.locator('#despesa-valor').fill('78.90');
@@ -453,7 +453,7 @@ async function executar() {
     fase = 'atualizacao';
     versaoServida = '1.1.22';
 
-    await pagina.locator('#abrir-ajustes').click();
+    await pagina.locator('[data-nav="ajustes"]').click();
     await pagina.locator('#atualizar-app').click();
 
     await pagina.waitForFunction(() => {

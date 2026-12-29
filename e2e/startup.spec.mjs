@@ -40,7 +40,7 @@ test('restored mobile session reveals the account cache before remote synchroniz
     });
     const uid = (await response.json()).localId;
     await page.goto('/');
-    await page.locator('#abrir-ajustes').click();
+    await page.locator('[data-nav="ajustes"]').click();
     if (await page.locator('[data-ajustes-abrir="conta"]').isVisible()) await page.locator('[data-ajustes-abrir="conta"]').click();
     await page.locator('#entrar-google').click();
     await expect(page.locator('#estado-sincronizacao')).toHaveText('Sincronizado');
@@ -54,8 +54,8 @@ test('restored mobile session reveals the account cache before remote synchroniz
     // Wait for the restored generation before editing its visual preference.
     await expect.poll(async () => (await idbState(page, uid))?.dados?.meses?.[month]?.receitas?.[0]?.id).toBe('startup-income');
     await expect(page.locator('#estado-sincronizacao')).toHaveText('Sincronizado');
-    await page.locator('#fechar-ajustes').click();
     await page.locator('#alternar-tema').click();
+    await page.locator('#fechar-ajustes').click();
     await expect(page.locator('html')).toHaveAttribute('data-tema', 'rosa');
     await expect(page.locator('#estado-sincronizacao')).toHaveText('Sincronizado');
     await expect.poll(async () => (await idbState(page, uid)).dados.tema).toBe('rosa');
@@ -69,7 +69,7 @@ test('restored mobile session reveals the account cache before remote synchroniz
             const loading = root.classList.contains('app-inicializando') || root.classList.contains('app-carregando-conta');
             if (loading) window.__startupAudit.loadingSeen = true;
             if (!window.__startupAudit.prePaintTheme && root.dataset.tema) window.__startupAudit.prePaintTheme = root.dataset.tema;
-            const authorized = document.querySelector('#adicionar-receita')?.disabled === false;
+            const authorized = document.querySelector('#nav-adicionar')?.disabled === false;
             if (!loading && authorized && !window.__startupAudit.reveal && document.querySelector('#lista-receitas')) {
                 window.__startupAudit.reveal = {
                     theme: root.dataset.tema,

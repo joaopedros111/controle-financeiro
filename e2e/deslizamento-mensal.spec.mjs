@@ -10,7 +10,7 @@ test('flat monthly navigation follows pointer and commits once',async({context,p
  await page.locator('#mes-proximo').click();
  await expect.poll(period).toBe(initial+1);
  await expect(main).not.toHaveClass(/month-sliding/);
- const heading=page.locator('#titulo-resumo');
+ const heading=page.locator('.indicador-saldo');
  await heading.scrollIntoViewIfNeeded();
  const box=await heading.boundingBox();
  expect(box).not.toBeNull();
