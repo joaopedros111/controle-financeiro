@@ -2,9 +2,9 @@
 // Sem outbox/journal/recibo: a sincronização recordsV2 publica a partir
 // da divergência de estado; a fila local antiga permanece só como arquivo
 // de recuperação e não recebe operações novas.
-import { ConflitoPersistencia } from './transactional-state.js?_release=1.1.43';
-import { combinarEdicaoFinanceira } from './financial-intents.js?_release=1.1.43';
-import { operationId } from './sync-core.js?_release=1.1.43';
+import { ConflitoPersistencia } from './transactional-state.js?_release=1.1.44';
+import { combinarEdicaoFinanceira } from './financial-intents.js?_release=1.1.44';
+import { operationId } from './sync-core.js?_release=1.1.44';
 
 const copy = (value) => structuredClone(value);
 const validRevision = (value) => Number.isSafeInteger(value) && value >= 0;

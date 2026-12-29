@@ -1,6 +1,6 @@
 const PADRAO = {
     posicao: "centro", transparencia: 20, tamanhoBotao: 60, x: null, y: null,
-    densidade: 0, mostrarGraficos: true, mostrarResumo: true, telaInicial: "resumo",
+    densidade: 0, mostrarResumo: true, telaInicial: "resumo",
     mostrarPlanejamento: true, mostrarDespesas: true, mostrarEntradas: true,
     ultimaTelaUtilizada: null,
     referenciaMes: "atual", ultimoPeriodo: null, ocultarAoIniciar: false,
@@ -29,16 +29,6 @@ const ESCALA_ESPACAMENTOS_DENSIDADE = {
     "--densidade-lancamento-gap": [4, 10],
     "--densidade-lancamento-gap-mobile": [4, 7],
     "--densidade-itens-despesa-horizontal": [4, 12],
-    "--densidade-panorama-gap": [6, 14],
-    "--densidade-panorama-gap-mobile": [4, 10],
-    "--densidade-panorama-conteudo-gap": [6, 18],
-    "--densidade-panorama-conteudo-gap-mobile": [4, 8],
-    "--densidade-legenda-categoria-padding": [3, 7],
-    "--densidade-legenda-categoria-padding-mobile": [3, 5],
-    "--densidade-legenda-categoria-gap": [4, 8],
-    "--densidade-legenda-categoria-gap-mobile": [2, 4],
-    "--densidade-nome-categoria-gap": [3, 7],
-    "--densidade-nome-categoria-gap-mobile": [3, 5],
     "--densidade-opcoes-topo-margem": [8, 20],
     "--densidade-opcoes-secao-gap": [4, 16],
     "--densidade-opcoes-grupo-margem": [12, 28],
@@ -64,15 +54,18 @@ export function normalizarPreferenciasMenu(salvas) {
     if (preferencias.telaInicial === "receitas" || preferencias.telaInicial === "despesas") {
         preferencias.telaInicial = "lancamentos";
     }
-    if (!["resumo", "lancamentos", "graficos", "ultimo"].includes(preferencias.telaInicial)) preferencias.telaInicial = PADRAO.telaInicial;
-    if (!["resumo", "lancamentos", "graficos"].includes(preferencias.ultimaTelaUtilizada)) {
+    // A seção de gráficos saiu da tela inicial: preferências antigas caem no resumo.
+    if (preferencias.telaInicial === "graficos") preferencias.telaInicial = "resumo";
+    if (preferencias.ultimaTelaUtilizada === "graficos") preferencias.ultimaTelaUtilizada = "resumo";
+    delete preferencias.mostrarGraficos;
+    if (!["resumo", "lancamentos", "ultimo"].includes(preferencias.telaInicial)) preferencias.telaInicial = PADRAO.telaInicial;
+    if (!["resumo", "lancamentos"].includes(preferencias.ultimaTelaUtilizada)) {
         preferencias.ultimaTelaUtilizada = null;
     }
     if (!["atual", "ultimo"].includes(preferencias.referenciaMes)) preferencias.referenciaMes = PADRAO.referenciaMes;
     if (!["mes", "todos"].includes(preferencias.escopoCsv)) preferencias.escopoCsv = PADRAO.escopoCsv;
     if (!["pt-BR", "en", "es", "fr", "de", "ja"].includes(preferencias.idioma)) preferencias.idioma = PADRAO.idioma;
     if (!["BRL", "USD", "EUR", "JPY"].includes(preferencias.moeda)) preferencias.moeda = PADRAO.moeda;
-    preferencias.mostrarGraficos = preferencias.mostrarGraficos !== false;
     preferencias.mostrarResumo = preferencias.mostrarResumo !== false;
     preferencias.mostrarPlanejamento = preferencias.mostrarPlanejamento !== false;
     preferencias.mostrarDespesas = preferencias.mostrarDespesas !== false;

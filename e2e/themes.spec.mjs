@@ -61,13 +61,13 @@ for (const theme of official) {
             await page.locator('#abrir-ajustes').click();
             await audit(page);
             if (width === 375) await page.locator('#dialogo-ajustes').screenshot({ path: testInfo.outputPath(`${theme}-settings.png`), animations: 'disabled' });
-            await page.locator('#fechar-ajustes').click();
             await page.locator('#abrir-categorias-orcamento').click();
             await audit(page);
             await page.locator('[data-orcamento-voltar]').click();
             await page.locator('#abrir-limites-orcamento').click();
             await audit(page);
             await page.locator('[data-orcamento-voltar]').click();
+            await page.locator('#fechar-ajustes').click();
             for (const opener of ['#adicionar-receita', '#adicionar-despesa', '#abrir-calculadora']) {
                 await page.locator(opener).click();
                 await audit(page);
@@ -90,24 +90,18 @@ for (const theme of official) {
 // Geometria exata de raios era fotografia do design antigo
 // (botão publicado é pill, 999px); layout é coberto pelo smoke.
 
-test('four-theme selection persists across reloads and changes chart colors without changing financial output', async ({ context, page }) => {
+test('four-theme selection persists across reloads without changing financial output', async ({ context, page }) => {
     await prepare(context, page);
-    const totals = () => page.locator('#total-receitas, #total-despesas, #saldo-valor, #valor-pendente, #taxa-economia, .grafico-categoria-valor, .grafico-categoria-percentual').allTextContents();
+    const totals = () => page.locator('#total-receitas, #total-despesas, #saldo-valor, #valor-pendente, #taxa-economia').allTextContents();
     const before = await totals();
-    const colors = new Set();
-    const expectedColors = {
-        claro: 'rgb(37, 99, 235)', escuro: 'rgb(172, 155, 255)',
-        rosa: 'rgb(181, 77, 114)', pangolim: 'rgb(138, 93, 21)'
-    };
+    const seen = new Set();
     for (const theme of [...official, 'claro']) {
-        if (theme !== 'claro' || colors.size) await page.locator('#alternar-tema').click();
+        if (theme !== 'claro' || seen.size) await page.locator('#alternar-tema').click();
         await expect(page.locator('html')).toHaveAttribute('data-tema', theme);
-        const firstBar = page.locator('.categoria-barra').first();
-        await expect.poll(() => firstBar.evaluate(el => getComputedStyle(el).backgroundColor)).toBe(expectedColors[theme]);
-        colors.add(expectedColors[theme]);
+        seen.add(theme);
         expect(await totals()).toEqual(before);
     }
-    expect([...colors]).toHaveLength(4);
+    expect([...seen]).toHaveLength(4);
     await page.locator('#alternar-tema').click();
     await page.locator('#alternar-tema').click();
     await expect.poll(() => page.evaluate(() => new Promise(resolve => {

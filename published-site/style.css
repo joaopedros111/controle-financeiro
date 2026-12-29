@@ -3444,16 +3444,12 @@ body .conteudo-rolavel > * {flex-shrink:0;}
 body .conteudo-rolavel > :is(.bloco,.resumo,.visao-geral) {margin-bottom:0;}
 html:has(main.container > .conteudo-rolavel) {overflow:hidden;}
 
-/* 1.1.43 — Categorias e Limites como linhas discretas no rodapé do
-   detalhamento: sem preenchimento, separados por linha fina, para o
-   destaque voltar aos gastos do cartão. */
-body .visao-geral .categorias-retratil > .acoes-financeiras-inicio {
-    grid-template-columns:minmax(0,1fr);
-}
-body .visao-geral .acoes-linhas {
+/* Categorias e Limites como linhas discretas dentro de Ajustes:
+   sem preenchimento, separados por linha fina. */
+body .ajustes-secao .acoes-linhas {
     border-top:1px solid var(--borda);
 }
-body .visao-geral .acoes-linhas > button {
+body .ajustes-secao .acoes-linhas > button {
     display:flex;
     align-items:center;
     justify-content:space-between;
@@ -3472,30 +3468,43 @@ body .visao-geral .acoes-linhas > button {
     box-shadow:none !important;
     transition:background-color .18s ease,color .18s ease;
 }
-body .visao-geral .acoes-linhas > button + button {
+body .ajustes-secao .acoes-linhas > button + button {
     border-top:1px solid var(--borda);
 }
-body .visao-geral .acoes-linhas-seta {
+body .ajustes-secao .acoes-linhas-seta {
     color:var(--texto-secundario);
     font-size:1.25rem;
     line-height:1;
 }
-body .visao-geral .acoes-linhas > button:not(:disabled):hover {
+body .ajustes-secao .acoes-linhas > button:not(:disabled):hover {
     background-color:color-mix(in srgb,var(--superficie-suave) 55%,transparent);
     color:var(--primaria-texto);
 }
-body .visao-geral .acoes-linhas > button:focus-visible {
+body .ajustes-secao .acoes-linhas > button:focus-visible {
     outline:2px solid var(--primaria-texto);
     outline-offset:-2px;
 }
-body .visao-geral .acoes-linhas > button:disabled {
+body .ajustes-secao .acoes-linhas > button:disabled {
     opacity:.55;
     cursor:not-allowed;
 }
 @media (prefers-reduced-motion:reduce) {
-    body .visao-geral .acoes-linhas > button {transition:none;}
+    body .ajustes-secao .acoes-linhas > button {transition:none;}
 }
 @media (forced-colors:active) {
-    body .visao-geral .acoes-linhas,
-    body .visao-geral .acoes-linhas > button + button {border-top-color:ButtonText;}
+    body .ajustes-secao .acoes-linhas,
+    body .ajustes-secao .acoes-linhas > button + button {border-top-color:ButtonText;}
+}
+
+/* Respiro entre seções de Ajustes: mesmo afastamento já usado acima
+   de Sincronização, e mais espaço entre Idioma e Moeda. */
+body #dialogo-ajustes .ajustes-secao-grupo:has([aria-labelledby="titulo-categorias-limites"]),
+body #dialogo-ajustes .ajustes-secao-grupo:has([aria-labelledby="titulo-idioma-moeda"]) { margin-top: 16px; }
+body #dialogo-ajustes [aria-labelledby="titulo-idioma-moeda"] .ajuste-linha + .ajuste-linha { margin-top: 8px; }
+body #dialogo-ajustes .ajustes-secao-grupo:has([aria-labelledby="titulo-ferramentas"]) { margin-top: 16px; }
+body #dialogo-ajustes label[for="escopo-csv"] { margin-bottom: 8px; }
+/* Idioma, Moeda e Período do CSV no raio padrão do app, sem cápsula. */
+body #dialogo-ajustes label:is([for="idioma-interface"],[for="moeda-interface"],[for="escopo-csv"]),
+body #dialogo-ajustes :is(#idioma-interface,#moeda-interface,#escopo-csv) {
+    border-radius: var(--raio-menor); -webkit-border-radius: var(--raio-menor);
 }
