@@ -3888,3 +3888,34 @@ body #dialogo-ajustes .tema-linha {
     display: flex; flex-direction: row; align-items: center;
     justify-content: space-between; gap: 12px;
 }
+
+/* --- 1.2.2: tela única de categorias e limites --- */
+body #dialogo-orcamentos .lista-categorias { display: grid; gap: 8px; }
+body #dialogo-orcamentos .lista-categorias > li { border: 0; padding: 0; }
+body #dialogo-orcamentos .categoria-linha {
+    display: grid; gap: 8px; width: 100%; min-height: 52px;
+    padding: 12px 14px; text-align: left; cursor: pointer;
+    background: var(--superficie-suave); border: 1px solid var(--borda);
+    border-radius: var(--raio-menor); color: var(--texto);
+    font: inherit;
+}
+body #dialogo-orcamentos .categoria-linha-topo {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: baseline; gap: 10px;
+}
+body #dialogo-orcamentos .categoria-linha .nome {
+    font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+body #dialogo-orcamentos .categoria-linha-limite {
+    color: var(--texto-secundario); font-size: .85rem; white-space: nowrap;
+}
+body #dialogo-orcamentos .categoria-linha-limite.excedido { color: var(--vermelho); font-weight: 750; }
+body #dialogo-orcamentos .categoria-linha-seta { color: var(--texto-secundario); }
+body #dialogo-orcamentos .categoria-linha-barra { width: 100%; }
+body #dialogo-orcamentos #editar-categoria .campo { display: grid; gap: 6px; margin-bottom: 14px; }
+body #dialogo-orcamentos .editar-categoria-acoes {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px;
+}
+body #dialogo-orcamentos .editar-categoria-acoes .btn { min-height: 44px; }
+body #dialogo-orcamentos #excluir-edicao-categoria { margin-left: auto; }
+body #dialogo-orcamentos .lista-categorias > li { display: block; }

@@ -108,7 +108,7 @@ test('dialogs, long financial content, long categories and messages remain usabl
         await page.locator('[data-nav="ajustes"]').click();
         await page.locator('#idioma-interface').selectOption('de');
         await expectResponsive(page, `${viewport.name}: long German settings`);
-        await page.locator('#abrir-categorias-orcamento').click();
+        await page.locator('#abrir-categorias-limites').click();
         if (viewport.width === 320) {
             await page.locator('#nova-categoria').fill('Sehr lange Kategorie für Haushaltsausgaben');
             await page.locator('#adicionar-categoria').click();
@@ -116,9 +116,9 @@ test('dialogs, long financial content, long categories and messages remain usabl
         await expectResponsive(page, `${viewport.name}: category dialog`);
         const categoryTargets = await page.locator('#lista-categorias button').evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().height));
         expect(categoryTargets.every(height => height >= 44), `${viewport.name}: category touch targets`).toBe(true);
-        await page.locator('[data-orcamento-voltar]').click();
-        await page.locator('#abrir-limites-orcamento').click();
-        await expectResponsive(page, `${viewport.name}: budgets dialog`);
+        await page.locator('#lista-categorias button').first().click();
+        await expectResponsive(page, `${viewport.name}: edit category dialog`);
+        await page.locator('#cancelar-edicao-categoria').click();
         await page.locator('[data-orcamento-voltar]').click();
         await page.locator('#fechar-ajustes').click();
 

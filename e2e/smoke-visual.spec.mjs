@@ -56,7 +56,7 @@ test('compact transactions preserve creation, payment, editing and deletion',asy
 test('single settings page and direct budget dialogs',async({context,page})=>{
  await abrirLocal({context,page});
  // Categorias/Limites só pelo menu de opções; Voltar retorna a Ajustes.
- for(const selector of ['#abrir-categorias-orcamento','#abrir-limites-orcamento']){
+ for(const selector of ['#abrir-categorias-limites']){
   await expect(page.locator(selector)).not.toBeVisible();
   await page.locator('[data-nav="ajustes"]').click();
   await page.locator(selector).click();
@@ -70,7 +70,7 @@ test('single settings page and direct budget dialogs',async({context,page})=>{
  await page.locator('[data-nav="ajustes"]').click();
  const dialog=page.locator('#dialogo-ajustes');
  await expect(dialog).toBeVisible();
- for(const selector of ['#abrir-categorias-orcamento','#abrir-limites-orcamento','#idioma-interface','#moeda-interface','#exportar-backup','#importar-backup','#atualizar-app']) await expect(dialog.locator(selector)).toBeVisible();
+ for(const selector of ['#abrir-categorias-limites','#idioma-interface','#moeda-interface','#exportar-backup','#importar-backup','#atualizar-app']) await expect(dialog.locator(selector)).toBeVisible();
  for(const selector of ['[data-ajustes-abrir]','#densidade-interface','#posicao-botao-menu','#transparencia-botao-menu','#tamanho-botao-menu','#abrir-configuracoes-animacoes','#mostrar-graficos']) await expect(dialog.locator(selector)).toHaveCount(0);
  // The local-only fixture intentionally strips the entire sync section.
  await expect(dialog.locator('#entrar-google')).toHaveCount(0);
@@ -111,8 +111,7 @@ test('visual smoke: period bar, section toggles, centered modal, no overflow',as
  }
  // Sem detalhamento/gráficos na tela inicial.
  await expect(page.locator('.grafico-bloco')).toHaveCount(0);
- await expect(page.locator('#abrir-categorias-orcamento')).not.toBeVisible();
- await expect(page.locator('#abrir-limites-orcamento')).not.toBeVisible();
+ await expect(page.locator('#abrir-categorias-limites')).not.toBeVisible();
  // Modal centrado na viewport.
  await page.locator('[data-nav="ajustes"]').click();
  const ajustes=page.locator('#dialogo-ajustes');

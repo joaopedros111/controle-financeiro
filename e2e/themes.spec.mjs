@@ -61,10 +61,7 @@ for (const theme of official) {
             await page.locator('[data-nav="ajustes"]').click();
             await audit(page);
             if (width === 375) await page.locator('#dialogo-ajustes').screenshot({ path: testInfo.outputPath(`${theme}-settings.png`), animations: 'disabled' });
-            await page.locator('#abrir-categorias-orcamento').click();
-            await audit(page);
-            await page.locator('[data-orcamento-voltar]').click();
-            await page.locator('#abrir-limites-orcamento').click();
+            await page.locator('#abrir-categorias-limites').click();
             await audit(page);
             await page.locator('[data-orcamento-voltar]').click();
             await page.locator('#fechar-ajustes').click();

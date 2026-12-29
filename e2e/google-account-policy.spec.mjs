@@ -73,8 +73,8 @@ async function logout(page) {
 async function zero(page) {
     await expect(page.locator('.receita')).toHaveCount(0); await expect(page.locator('.despesa')).toHaveCount(0);
     await expect(page.locator('#nav-adicionar')).toBeDisabled();
-    await expect(page.locator('#abrir-limites-orcamento')).toBeDisabled();
-    expect(await page.locator('#lista-orcamentos').textContent()).toBe('');
+    await expect(page.locator('#abrir-categorias-limites')).toBeDisabled();
+    expect(await page.locator('#lista-categorias').textContent()).toBe('');
 }
 async function start(context, page) {
     await setup(context, page); await page.goto(new URL('/', process.env.LOCAL_TEST_BASE_URL).href);
@@ -92,9 +92,10 @@ test('Google account: login, real edits/settings, confirmed logout, zero reload 
     await page.locator('#nav-adicionar').click(); await page.locator('#adicionar-escolha-despesa').click(); await page.locator('#despesa-nome').fill('SYNTHETIC EXPENSE');
     await page.locator('#despesa-valor').fill('20'); await page.locator('#form-despesa button[type="submit"]').click();
     await expect(page.locator('#dialogo-despesa')).not.toBeVisible(); await synced(page);
-    await openOptions(page); await page.locator('#abrir-limites-orcamento').click();
-    const budget = page.locator('[data-orcamento-campo="padrao"]').first(); await budget.fill('99');
-    await page.locator('[data-orcamento-acao="salvar-padrao"]').first().click();
+    await openOptions(page); await page.locator('#abrir-categorias-limites').click();
+    await page.locator('#lista-categorias button').first().click();
+    const budget = page.locator('#editar-categoria-limite'); await budget.fill('99');
+    await page.locator('#salvar-edicao-categoria').click();
     await page.keyboard.press('Escape'); await closeOptions(page); await synced(page);
     if (!await page.locator('#conteudo-receitas').isVisible()) await page.locator('[aria-controls="conteudo-receitas"]').click();
     await page.locator('.editar-receita').first().click(); await page.locator('#receita-valor').fill('150');
