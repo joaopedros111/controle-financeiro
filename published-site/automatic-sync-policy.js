@@ -2,13 +2,13 @@ import { normalizarEstado, validarBackup } from './finance-core.js?_release=1.2.
 import { registrosFinanceiros, recordEntityKey, operationId, recordsEquivalent, settingsEquivalent, functionalSettings, makeOperation, validSyncIdentity, validConflictRecord, validateRemoteSettings } from './sync-core.js?_release=1.2.0';
 
 export const financeSettings = state => ({ version: state.versao || 3, categories: [...(state.categorias || [])].sort(),
-    theme: state.tema || 'claro', budgets: state.orcamentos || { padrao: {}, meses: {} } });
+    theme: state.tema || 'escuro', budgets: state.orcamentos || { padrao: {}, meses: {} } });
 const copy = value => structuredClone(value);
 const envelope = value => ({ month: value.month, type: value.type, id: value.id, deleted: false, record: copy(value.record) });
-export function prepareGenerationRestore(raw, currentTheme = 'claro') {
+export function prepareGenerationRestore(raw, currentTheme = 'escuro') {
     if (!validarBackup(raw)) throw Object.assign(new Error('Arquivo inválido.'), { code: 'sync/invalid-backup' });
     const restored = normalizarEstado(raw);
-    restored.tema ||= currentTheme || 'claro';
+    restored.tema ||= currentTheme || 'escuro';
     const settings = { ...financeSettings(restored), revision: 'validation', updatedAt: { seconds: 0, nanoseconds: 0 } };
     if (!validateRemoteSettings(settings) || registrosFinanceiros(restored).some(item => !validSyncIdentity(item.id) || !validConflictRecord(envelope(item)))) {
         throw Object.assign(new Error('O backup contém dados incompatíveis com a sincronização. Nenhum dado foi alterado.'), { code: 'sync/invalid-backup' });

@@ -242,7 +242,7 @@ export function analisarFontesDescobertas(discovery, snapshot) {
         const combined = combinarRegistros(local, snapshot.records.filter(row => !row.deleted));
         analyses.push({ source: source.key, quantity: local.length, conflicts: combined.conflitos.length,
             duplicates: combined.possiveisDuplicatas.length, identical: local.filter(item => snapshot.records.some(remote => recordEntityKey(remote) === recordEntityKey(item) && jsonCanonico(remote.record) === jsonCanonico(item.record))).length,
-            settingsDiffer: snapshot.settings !== null && !settingsEquivalent({ version: 3, categories: source.state.categorias, theme: source.state.tema || 'claro', budgets: source.state.orcamentos }, snapshot.settings) });
+            settingsDiffer: snapshot.settings !== null && !settingsEquivalent({ version: 3, categories: source.state.categorias, theme: source.state.tema || 'escuro', budgets: source.state.orcamentos }, snapshot.settings) });
     }
     for (const item of analyses) {
         if (item.conflicts) blockers.push({ code: 'record-conflicts-require-review', source: item.source });

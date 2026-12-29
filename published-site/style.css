@@ -3821,6 +3821,7 @@ body .nova-categoria input, body .visor-calculadora {
     background: var(--superficie-suave); color: var(--texto); box-shadow: none;
 }
 body .campo input:focus, body .campo select:focus { border-color: var(--primaria); }
+body .campo input:focus-visible, body .campo select:focus-visible { outline: 2px solid var(--primaria-texto); outline-offset: 2px; }
 body .campo-check {
     border: 1px solid var(--borda); border-radius: var(--raio-menor);
     background: var(--superficie-suave); padding: 10px 12px;

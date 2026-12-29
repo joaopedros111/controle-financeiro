@@ -32,7 +32,8 @@ test('received and pending entries retain status across editing, reload, deletio
     await prepare(context, page);
     await expect(page.locator('#lista-receitas')).toHaveCSS('border-top-width', '0px');
     const received = await create(page, 'Synthetic received', 100, true);
-    await expect(received).toHaveCSS('border-bottom-width', '0px');
+    // Redesign 1.2.0: item é card com borda de 1px (antes linha sem borda).
+    await expect(received).toHaveCSS('border-bottom-width', '1px');
     const pending = await create(page, 'Synthetic pending', 50);
     await expect(received.locator('.recebido-receita')).toBeChecked();
     await expect(received.locator('.situacao')).toHaveText('Recebido');

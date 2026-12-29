@@ -89,8 +89,8 @@ test('restored mobile session reveals the account cache before remote synchroniz
     await expect.poll(() => page.evaluate(() => window.__startupAudit.reveal)).toEqual({ theme: 'rosa', incomes: 1, busy: null });
     const audit = await page.evaluate(() => window.__startupAudit);
     expect(audit.loadingSeen).toBe(true);
-    expect(audit.prePaintTheme).toBe('escuro');
-    expect(audit.reveal).toEqual({ theme: 'escuro', incomes: 1, busy: null });
+    expect(audit.prePaintTheme).toBe('rosa');
+    expect(audit.reveal).toEqual({ theme: 'rosa', incomes: 1, busy: null });
     expect((await idbState(page, uid)).dados.meses[month].receitas).toHaveLength(1);
 
     await context.setOffline(false);
